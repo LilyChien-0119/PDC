@@ -1235,6 +1235,13 @@ body { background: var(--bg); }
 .m-big:disabled { opacity: .4; }
 #sigFull { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9; background: #fff; display: flex; flex-direction: column; }
 #sigFull[hidden] { display: none; }
+.m-req { border: 2px solid var(--brand); border-radius: 10px; background: var(--panel); padding: 10px 14px; margin: 10px 0; }
+.m-req > b { font-size: 16px; }
+.m-req dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 8px 0; font-size: 17px; }
+.m-req dt { color: var(--muted); }
+.m-req dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.m-req p { margin: 4px 0 0; font-size: 14px; color: var(--l3); font-weight: 600; }
+.sf-who { flex: none; margin: 0; padding: 6px 10px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.4; background: #fff6dc; color: #4d3b00; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .sf-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel); flex: none; }
 .sf-hint { flex: 1; min-width: 0; font-size: 15px; color: var(--muted); text-align: center; line-height: 1.3; }
 .sf-hint.err { color: var(--l4); font-weight: 600; }
@@ -1262,6 +1269,7 @@ body { background: var(--bg); }
 </div>
 <section id="sigFull" hidden aria-label="簽名">
 <div class="sf-bar"><button type="button" class="m-btn" id="sfBack">取消</button><span class="sf-hint" id="sfHint" role="status" aria-live="polite">請在下面簽名</span><button type="button" class="m-btn" id="sfClear">清除</button><button type="button" class="m-btn m-pri" id="sfDone">完成</button></div>
+<p class="sf-who" id="sfWho"></p>
 <div class="sf-pad"><canvas id="sigCv" role="img" aria-label="簽名板"></canvas><span class="sig-x" aria-hidden="true">✕</span><span class="sig-base"></span></div>
 </section>
 <section id="qr" hidden>
@@ -4018,14 +4026,92 @@ function qrMerge(kind, cur, c) {
   return out;
 }
 // ---------- 平板簽名：簽名板的筆畫 ↔ 一串字（QR code 傳過來、紀錄裡存）↔ 圖（畫面、Word）----------
-// 只有筆畫，沒有姓名、編號（是誰的簽名，由電腦上按的那一格決定）；簡化後存差值
-// CHCSG2.：開頭記簽名板大小（長邊最多 900 格，手機、平板、直放橫放都可以）和線條粗細；CHCSG1.（舊的）：固定 900×450
+// 筆畫簡化後存差值；沒有姓名
+// CHCSG3.核對資料.筆畫：跟問卷 QR 一樣帶資料（表單代號、簽名欄、員工編號或單位、表單日期、隨機碼），掃描時核對
+// CHCSG2.、CHCSG1.（以前存進紀錄的簽名，沒有核對資料）：只用來顯示、印 Word，掃描時不收
+// 筆畫開頭記簽名板大小（長邊最多 900 格，手機、平板、直放橫放都可以）和線條粗細；CHCSG1. 固定 900×450
 const SIG_W = 900, SIG_H = 450, SIG_PFX = "CHCSG", SIG_LW = 4;
 const SIG_CONSENT = ["本人知悉並同意，本工作場所雇主依「職業安全衛生法」「勞工健康保護規則」等相關規定之立法意旨，辦理勞工健康管理，為選配工與職業傷病預防。" +
   "對於可能之肌肉骨骼傷害、異常工作負荷促發疾病、工作場所母性健康保護及執行職務因他人行為遭受身體或精神不法侵害預防之危害辨識、評估、適性工作安排等作為之義務，" +
   "其規定之目的係為保障工作者安全及健康，有關應採行之安全衛生措施，公告各項預防計畫及相關管理辦法，並委託特約臨場健康服務醫事人員依各該計畫書及管理辦法所附調查表採取健康管理措施，" +
   "與收集相關個人資料以利執行、紀錄等，及依據所定期限及項目之檢查結果，得依法進行紀錄之保存、處理及利用，不得逾越前開特定目的範圍，且須依相關規則規定保障勞工隱私權，以符個資法之規定。",
 "本人瞭解並簽名同意符合個人資料保護法及相關法規之要求，具有書面同意蒐集、處理及利用立書人的個人資料之效果。"];
+// 有簽名欄的表單：代號、名稱、簽名欄（unit＝整個單位一張的表單，核對單位不是員工編號）
+const SIG_FORMS = {
+  HC: { name: "健康諮詢紀錄", slots: { emp: "受諮詢人員簽名", staff: "職護／職醫簽名" } },
+  RT: { name: "適性配工復工追蹤紀錄", slots: { tr1_staff: "第一次追蹤：醫護人員簽章", tr1_emp: "第一次追蹤：員工簽章",
+    tr2_staff: "第二次追蹤：醫護人員簽章", tr2_emp: "第二次追蹤：員工簽章", tr_close: "結案：醫護人員簽章" } },
+  F8: { name: "附表八", unit: true, slots: { s_doc: "醫師簽章", s_nurse: "護理人員簽章", s_ot: "職能治療師簽章", s_pt: "物理治療師簽章",
+    s_psy: "心理師簽章", s_ph: "公共衛生師簽章", s_osh: "職業安全衛生人員簽章", s_hr: "人力資源管理人員簽章", boss: "部門主管簽章" } },
+};
+const SIG_EMP_SLOTS = ["HC.emp", "RT.tr1_emp", "RT.tr2_emp"];       // 員工本人簽的格子：簽之前要先同意個資蒐集
+const sigIsEmp = (f, s) => SIG_EMP_SLOTS.includes(`${f}.${s}`);
+const sigHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const sigB64 = (bytes) => { let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const sigUnB64 = (s) => Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0));
+// 隨機碼：12 個字（拿掉容易看錯的 0、1、i、l、o）
+function sigNonce() {
+  const abc = "23456789abcdefghjkmnpqrstuvwxyz", b = new Uint8Array(12);
+  globalThis.crypto.getRandomValues(b);
+  return Array.from(b, (x) => abc[x % abc.length]).join("");
+}
+// q＝{ f: 表單代號, s: 簽名欄, id: 員工編號（附表八＝單位）, d: 表單日期, n: 隨機碼 }
+const sigReqMake = (f, s, id, d) => ({ f, s, id: String(id), d, n: sigNonce() });
+const sigReqToken = (q) => sigB64(new TextEncoder().encode(JSON.stringify([q.f, q.s, q.id, q.d, q.n])));
+function sigReqParse(token) {
+  try {
+    const a = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(sigUnB64(token)));
+    if (!Array.isArray(a) || a.length !== 5 || a.some((x) => typeof x !== "string")) return null;
+    const [f, s, id, d, n] = a;
+    if (!sigHas(SIG_FORMS, f) || !sigHas(SIG_FORMS[f].slots, s) || !id.trim() || id.length > 40 || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^[a-z0-9]{8,24}$/.test(n)) return null;
+    return { f, s, id, d, n };
+  } catch (e) { return null; }
+}
+// 簽名裡的核對資料（舊版簽名沒有 → null）
+function sigMeta(v) {
+  const m = /^CHCSG3\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/.exec(String(v || "").trim());
+  return m ? sigReqParse(m[1]) : null;
+}
+const sigRoc = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${+m[1] - 1911}.${m[2]}.${m[3]}` : d || "（沒填）"; };
+const sigWhoName = (f) => (SIG_FORMS[f].unit ? "單位" : "員工編號");
+const sigDesc = (q) => `${sigWhoName(q.f)} ${q.id}・${SIG_FORMS[q.f].name}・${SIG_FORMS[q.f].slots[q.s]}・日期 ${sigRoc(q.d)}`;
+// got（簽名帶的）跟 want（現在這一格）哪裡不一樣，全部列出來；一樣 → ""。same(a, b)：兩個員工編號是不是同一人（工號改過的）
+function sigDiff(got, want, same) {
+  const G = SIG_FORMS[got.f], W = SIG_FORMS[want.f], bad = [];
+  if (!!G.unit === !!W.unit && !(got.id === want.id || (!W.unit && same && same(got.id, want.id))))
+    bad.push(`${sigWhoName(want.f)}不同（簽名是 ${got.id}，這裡是 ${want.id}）`);
+  if (got.f !== want.f) bad.push(`表單不同（簽名是「${G.name}」，這裡是「${W.name}」）`);
+  else if (got.s !== want.s) bad.push(`簽名欄不同（簽名是「${G.slots[got.s]}」，這裡是「${W.slots[want.s]}」）`);
+  if (got.d !== want.d) bad.push(`日期不同（簽名時是 ${sigRoc(got.d)}，表單現在是 ${sigRoc(want.d)}）`);
+  return bad.join("；");
+}
+// 追蹤紀錄每一格對的日期：第一次、第二次追蹤看那次的「已追蹤日期」，結案看「結案日期」；其他表單看最上面的日期（回傳 ""）
+const sigDateKey = (f, s) => (f !== "RT" ? "" : s === "tr_close" ? "t_close" : s.replace(/^tr(\d)_.*$/, "t$1_done"));
+// 一筆紀錄 → { f, id, vals: 簽名欄的值, date(簽名欄) }；沒有簽名欄的紀錄 → null
+function sigRecord(rec) {
+  const c = (rec && rec["內容"]) || {}, k = rec && rec["種類"], day = String((rec && rec["日期"]) || "");
+  if (k === "健康諮詢") return { f: "HC", id: String(rec["職工編號"] || ""), vals: c["畫面"] || {}, date: () => day };
+  if (k === "附表八") return { f: "F8", id: String(c.company || "").trim() || "中聯資源", vals: c, date: () => day };
+  if (k === "適性配工評估" || k === "適性配工追蹤") return { f: "RT", id: String(rec["職工編號"] || ""), vals: c, date: (s) => String(c[sigDateKey("RT", s)] || "") };
+  return null;
+}
+// 紀錄裡每一個有核對資料的簽名 → [{ s: 簽名欄, label, q }]
+function sigList(rec) {
+  const E = sigRecord(rec);
+  if (!E) return [];
+  return Object.entries(SIG_FORMS[E.f].slots).map(([s, label]) => ({ s, label, q: sigMeta(E.vals[`sig_${s}`]) })).filter((x) => x.q);
+}
+// 紀錄裡的簽名跟紀錄本身對不上的、同一張放在兩格的 → [說明]
+function sigCheck(rec, same) {
+  const E = sigRecord(rec), out = [], seen = new Map();
+  for (const { s, label, q } of sigList(rec)) {
+    if (seen.has(q.n)) out.push(`「${label}」和「${seen.get(q.n)}」是同一張簽名`);
+    seen.set(q.n, label);
+    const why = sigDiff(q, { f: E.f, s, id: E.id, d: E.date(s) }, same);
+    if (why) out.push(`「${label}」${why}`);
+  }
+  return out;
+}
 function sigSimplify(pts, eps) {            // 拿掉幾乎在直線上的點（Ramer–Douglas–Peucker）
   if (pts.length < 3) return pts.slice();
   const keep = new Uint8Array(pts.length);
@@ -4062,17 +4148,26 @@ function sigEncode(strokes, eps, meta) {
   for (const b of out) bin += String.fromCharCode(b);
   return "CHCSG2." + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-// 放進 QR code：太長就再簡化一點（QR code 太密，鏡頭不好掃）
-function sigPack(strokes, meta, max) {
+// 放進 QR code：太長就再簡化一點（QR code 太密，鏡頭不好掃）；token＝電腦給的核對資料（有的話做成 CHCSG3.）
+function sigPack(strokes, meta, max, token) {
   let s = "";
-  for (const eps of [1, 1.6, 2.5, 4, 6]) { s = sigEncode(strokes, eps, meta); if (s.length <= (max || 1000)) return s; }
+  for (const eps of [1, 1.6, 2.5, 4, 6]) {
+    s = sigEncode(strokes, eps, meta);
+    if (s && token) s = `CHCSG3.${token}.${s.slice("CHCSG2.".length)}`;
+    if (s.length <= (max || 1000)) return s;
+  }
   return s;
 }
 // → 筆畫陣列（另外帶 .W、.H 簽名板大小、.lw 線條粗細）；讀不出來 → null
 function sigDecode(s) {
   s = String(s || "").trim();
-  const m = /^CHCSG([12])\.([A-Za-z0-9_-]+)$/.exec(s);
-  if (!m) return null;
+  let m = /^CHCSG([12])\.([A-Za-z0-9_-]+)$/.exec(s), req = null;
+  if (!m) {
+    const m3 = /^CHCSG3\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(s);
+    req = m3 ? sigReqParse(m3[1]) : null;
+    if (!req) return null;
+    m = [s, "2", m3[2]];
+  }
   let bytes;
   try { bytes = Uint8Array.from(atob(m[2].replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0)); } catch (e) { return null; }
   let p = 0;
@@ -4094,7 +4189,7 @@ function sigDecode(s) {
       S.push(st);
     }
     if (p !== bytes.length) return null;
-    return Object.assign(S, { W, H, lw });
+    return Object.assign(S, { W, H, lw, req });
   } catch (e) { return null; }
 }
 // 畫筆畫（k＝放大倍數；點跟點之間用曲線接，比較順）
@@ -4136,7 +4231,7 @@ function sigPng(s, hCm, maxWCm) {
   if (cx > mx) { cy = Math.round(cy * mx / cx); cx = mx; }
   return { bytes, cx, cy };
 }
-// 表單上的簽名欄：按「平板簽名」用鏡頭掃平板簽名板的 QR code；簽名存在隱藏欄位，跟其他欄位一起存
+// 表單上的簽名欄：按「手機/平板簽名」→ 手機掃畫面上這次專用的 QR → 簽完用鏡頭掃手機上的 QR code；簽名存在隱藏欄位，跟其他欄位一起存
 // note："emp"＝員工簽名：簽名頁先顯示個資蒐集同意，員工勾選同意才能簽
 function sigField(k, label, note) {
   return `<div class="sig-f" data-sig="${k}"${note ? ` data-sig-note="${note}"` : ""}><span class="sig-l">${esc(label)}</span><span class="sig-v"></span>` +
@@ -4148,13 +4243,15 @@ function sigPaint(el) {
   const list = el.matches && el.matches(".sig-f") ? [el] : el.querySelectorAll(".sig-f");
   list.forEach((box) => {
     const v = box.querySelector("input[type=hidden]").value, url = v ? sigDataUrl(v, 180) : "";
-    box.querySelector(".sig-v").innerHTML = url ? `<img src="${url}" alt="已簽名">` : `<span class="f-muted">${v ? "簽名讀不出來，請重新簽" : "未簽"}</span>`;
+    const q = url ? sigMeta(v) : null, tip = q ? `簽名核對資料：${sigDesc(q)}・隨機碼 ${q.n}` : "舊版簽名（沒有核對資料）";
+    box.querySelector(".sig-v").innerHTML = url ? `<img src="${url}" alt="已簽名" title="${esc(tip)}">` : `<span class="f-muted">${v ? "簽名讀不出來，請重新簽" : "未簽"}</span>`;
     box.querySelector("[data-sig-del]").hidden = !v;
     box.classList.toggle("on", !!url);
   });
 }
 const sig = { W: SIG_W, H: SIG_H, PFX: SIG_PFX, CONSENT: SIG_CONSENT, pack: sigPack, decode: sigDecode, draw: sigDraw, canvas: sigCanvas, dataUrl: sigDataUrl, png: sigPng,
-  field: sigField, paint: sigPaint };
+  field: sigField, paint: sigPaint, FORMS: SIG_FORMS, isEmp: sigIsEmp, reqMake: sigReqMake, reqToken: sigReqToken, reqParse: sigReqParse, meta: sigMeta, desc: sigDesc, diff: sigDiff,
+  roc: sigRoc, dateKey: sigDateKey, record: sigRecord, list: sigList, check: sigCheck };
 const qr = { KINDS: QR_KINDS, schema: qrSchema, pack: qrPack, unpack: qrUnpack, merge: qrMerge };
 root.PRForms = { owqr, qr, sig, render, collect, fill, setHead, burnout, bsrs, shiftHeader, owFields, OW_EXTRA, FORMS, RADIO, riskEval, EVAL_TABLES: { T1_ROWS, T2_ROWS, T3_ROWS, T5, T6 },
   renderEval, evalCollect, withAutoRisk, EVAL_KEYS, T5, T6, EMPLOYEE, missing, showMissing, ivDone, empDone, rosa, baua, nmq, kim, manual,
@@ -4241,9 +4338,16 @@ const hideQr = () => { $("qr").hidden = true; $("qrImg").innerHTML = ""; };
 function page() {
   hideQr(); msg("");
   const k = decodeURIComponent(location.hash.replace(/^#/, ""));
-  signing = k === "sign" || k === "sign-emp" || k === "sign-rtw";      // sign-rtw：舊的網址（員工簽名）
+  const sm = /^sign(?:-emp|-rtw)?(?:~(.*))?$/.exec(k);                  // sign~核對資料（電腦上每次產生的簽名 QR）
+  signing = !!sm;
   $("go").disabled = false;
-  if (signing) { signPage(k !== "sign"); return; }
+  if (signing) {
+    const token = sm[1] || "", req = token ? F.sig.reqParse(token) : null;
+    // 網址列不留這次的核對資料（免得之後從瀏覽紀錄打開舊的那一次）
+    if (req) history.replaceState(null, "", `#${F.sig.isEmp(req.f, req.s) ? "sign-emp" : "sign"}`);
+    signPage(req, token);
+    return;
+  }
   sfClose();
   kind = K[k] ? k : "";
   editing = "";
@@ -4287,8 +4391,7 @@ function renderMenu() {
   $("menu").innerHTML = `<h2>員工自填問卷</h2><ul>${EMP.map((k) => `<li><a href="#${k}">${esc(K[k].name)}</a></li>`).join("")}</ul>` +
     `<h2>現場評估（職護用）</h2><ul>${NURSE.map((k) => `<li><a href="#${k}">${esc(K[k].name)}</a></li>`).join("")}` +
     `<li><a href="#list">現場評估清單 <small>（${n ? `${n} 份還沒刪` : "沒有"}）</small></a></li></ul>` +
-    `<h2>手機/平板簽名</h2><ul><li><a href="#sign-emp">員工簽名 <small>（先看個資蒐集同意，勾選同意才能簽）</small></a></li>` +
-    `<li><a href="#sign">職護、職醫、主管簽名 <small>（附表八、諮詢表的職護／職醫簽名…）</small></a></li></ul>`;
+    `<h2>手機/平板簽名</h2><p class="f-muted">要簽名時，用手機或平板的相機掃職護電腦上的簽名 QR code。每一格、每一次都要重新掃。</p>`;
 }
 function renderList() {
   const a = drafts();
@@ -4340,30 +4443,45 @@ $("go").addEventListener("click", () => {
   renderList();
   window.scrollTo(0, 0);
 });
-// ---------- 手機/平板簽名（#sign：職護、職醫、主管；#sign-emp：員工，先顯示個資蒐集同意、勾選同意才能簽）----------
-// 簽名用整個螢幕（手機橫放更寬）；只有筆畫，不顯示是誰；簽名不存、不傳，按「完成」只在畫面上產生 QR code 給職護的筆電掃
+// ---------- 手機/平板簽名（#sign~核對資料：職護、職醫、主管；#sign-emp~核對資料：員工，先顯示個資蒐集同意、勾選同意才能簽）----------
+// 一定要掃電腦上這次產生的簽名 QR 才能簽：畫面上顯示這次要簽的員工編號（附表八是單位）、表單、簽名欄、日期，結果 QR code 帶著同一組資料給電腦核對
+// 簽名用整個螢幕（手機橫放更寬）；沒有姓名；簽名不存、不傳，按「完成」只在畫面上產生 QR code 給職護的筆電掃
 const SG = F.sig, LW = 3;                    // 線條粗細（螢幕上的像素）
-let sgStrokes = [], sgCur = null, sgPen = false, sgId = null, sgType = "", sgConsent = false;
+let sgStrokes = [], sgCur = null, sgPen = false, sgId = null, sgType = "", sgConsent = false, sgReq = null, sgToken = "";
 const cv = $("sigCv");
-function signPage(consent) {
-  kind = ""; editing = ""; sgConsent = consent;
+function reqCard(q) {
+  const form = SG.FORMS[q.f];
+  return `<div class="m-req"><b>這次要簽的是</b><dl><dt>${form.unit ? "單位" : "員工編號"}</dt><dd>${esc(q.id)}</dd><dt>表單</dt><dd>${esc(form.name)}</dd>` +
+    `<dt>簽名欄</dt><dd>${esc(form.slots[q.s])}</dd><dt>表單日期</dt><dd>${esc(SG.roc(q.d))}</dd></dl><p>資料不對請不要簽，先跟職護確認。</p></div>`;
+}
+function signPage(req, token, note) {
+  sfClose();
+  kind = ""; editing = ""; sgReq = req; sgToken = req ? token : ""; sgConsent = !!req && SG.isEmp(req.f, req.s);
   $("menu").hidden = true; $("idBar").hidden = true; $("list").hidden = true;
-  $("backLink").hidden = false; $("doneBar").hidden = false;
-  $("ttl").textContent = consent ? "員工簽名" : "簽名";
-  $("sub").textContent = consent ? "請先看過下面的個資蒐集同意，勾選「我已閱讀並同意」，再按「同意並開始簽名」。" : "按「開始簽名」，在整個螢幕上簽名；手機可以橫放，簽名的地方比較大。";
-  $("safe").textContent = "這個網頁不會把簽名傳到網路，也不會存在手機裡；職護掃好後按「清除（換下一位）」就清掉了。";
+  $("backLink").hidden = false; $("doneBar").hidden = !req;
+  $("ttl").textContent = sgConsent ? "員工簽名" : "簽名";
+  $("safe").textContent = "這個網頁不會把簽名傳到網路，也不會存在手機裡；職護掃好後按「掃好了，清除」就清掉了。";
   $("safe").className = "m-safe";
-  $("go").textContent = consent ? "同意並開始簽名" : "開始簽名";
-  // 適性配工復工追蹤紀錄：要先勾「我已閱讀並同意」才能按（每一位都要自己勾）
-  el.innerHTML = consent ? `<div class="m-consent"><b>個資蒐集同意</b>${SG.CONSENT.map((x) => `<p>${esc(x)}</p>`).join("")}</div>` +
-    `<label class="m-agree"><input type="checkbox" id="sgAgree"><span>我已閱讀並同意上述個資蒐集、處理及利用說明</span></label>` : "";
-  $("go").disabled = consent;
-  if (consent) $("sgAgree").addEventListener("change", (e) => { $("go").disabled = !e.target.checked; });
   sgStrokes = []; sgCur = null; sgId = null; sgPen = false; dirty = false;
   window.scrollTo(0, 0);
-  if (!consent) sfOpen();
+  if (!req) {
+    $("sub").textContent = note || (token ? "這個簽名網址不完整，讀不出來：請重新掃職護電腦上的簽名 QR code。"
+      : "要簽名時，請用手機或平板的相機掃職護電腦上的簽名 QR code。每一格、每一次都要重新掃。");
+    el.innerHTML = "";
+    return;
+  }
+  $("sub").textContent = sgConsent ? "請先確認下面的資料、看過個資蒐集同意，勾選「我已閱讀並同意」，再按「同意並開始簽名」。"
+    : "請先確認下面的資料，再在整個螢幕上簽名；手機可以橫放，簽名的地方比較大。";
+  $("go").textContent = sgConsent ? "同意並開始簽名" : "開始簽名";
+  // 員工簽名：要先勾「我已閱讀並同意」才能按（每一位都要自己勾）
+  el.innerHTML = reqCard(req) + (sgConsent ? `<div class="m-consent"><b>個資蒐集同意</b>${SG.CONSENT.map((x) => `<p>${esc(x)}</p>`).join("")}</div>` +
+    `<label class="m-agree"><input type="checkbox" id="sgAgree"><span>我已閱讀並同意上述個資蒐集、處理及利用說明</span></label>` : "");
+  $("go").disabled = sgConsent;
+  if (sgConsent) $("sgAgree").addEventListener("change", (e) => { $("go").disabled = !e.target.checked; });
+  if (!sgConsent) sfOpen();
 }
 function sfOpen() {
+  $("sfWho").textContent = sgReq ? `請確認：${SG.desc(sgReq)}` : "";
   $("sigFull").hidden = false;
   document.documentElement.style.overflow = "hidden";
   sfHint();
@@ -4425,16 +4543,19 @@ $("sfBack").addEventListener("click", () => { sfClose(); });
 // 轉方向：簽名板大小跟著變（已經簽的筆畫位置不動）
 window.addEventListener("resize", () => { if (!$("sigFull").hidden) { sgLayout(); if (!sgStrokes.length) sfHint(); } });
 $("sfDone").addEventListener("click", () => {
+  if (!sgReq) { sfClose(); return; }
   if (!sgStrokes.length) { sfHint("還沒有簽名：請在下面簽名"); return; }
   const r = cv.getBoundingClientRect();
   let W = r.width, H = r.height;
   for (const s of sgStrokes) for (const [x, y] of s) { W = Math.max(W, x + LW); H = Math.max(H, y + LW); }
-  const s = SG.pack(sgStrokes, { W, H, lw: LW });
-  showQr("請把畫面對著職護的筆電鏡頭", "螢幕亮度調高，距離鏡頭約 15～30 公分，對準後拿穩。", s,
-    [{ t: "掃好了，清除（換下一位）", f: () => { hideQr(); sgClear(); if (sgConsent) { sfClose(); $("sgAgree").checked = false; $("go").disabled = true; window.scrollTo(0, 0); } } },
+  const s = SG.pack(sgStrokes, { W, H, lw: LW }, 1000, sgToken);
+  if (s.length > 1800) { sfHint("筆畫太多，QR code 太密、電腦掃不到：請按「清除」，簽簡單一點"); $("sfHint").className = "sf-hint err"; return; }
+  showQr("請把畫面對著職護的筆電鏡頭", `${SG.desc(sgReq)}。這張只能用在這一格、只能用一次。螢幕亮度調高，距離鏡頭約 15～30 公分，對準後拿穩。`, s,
+    [{ t: "掃好了，清除", f: () => { hideQr(); sgClear(); signPage(null, "", "已經清除。下一次簽名（或換下一位）請重新掃職護電腦上的簽名 QR code。"); } },
       { t: "回去重簽", f: hideQr }]);
 });
 function signDone() {
+  if (!sgReq) return;
   if (sgConsent && !($("sgAgree") && $("sgAgree").checked)) { msg("請先勾選「我已閱讀並同意」"); return; }
   sfOpen();
 }
