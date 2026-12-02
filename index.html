@@ -1261,7 +1261,7 @@ body { background: var(--bg); }
 #qr { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; background: #fff; overflow: auto; text-align: center; padding: 16px 12px 24px; }
 #qr h2 { font-size: 20px; margin: 6px 0; color: var(--brand); }
 #qr p { margin: 6px 0; font-size: 15px; }
-#qrImg svg { width: min(94vw, 62vh, 520px); height: auto; display: block; margin: 8px auto; }
+#qrImg svg { width: min(96vw, 72vh, 640px); height: auto; display: block; margin: 6px auto; }
 #qr .m-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
 /* 簽名頁：簽名用整個螢幕（手機直放、橫放都可以，橫放比較寬） */
 .m-consent { font-size: 15px; line-height: 1.8; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
@@ -4439,6 +4439,7 @@ function qrMerge(kind, cur, c) {
 // ---------- 平板簽名：簽名板的筆畫 ↔ 一串字（QR code 傳過來、紀錄裡存）↔ 圖（畫面、Word）----------
 // 筆畫簡化後存差值；沒有姓名
 // CHCSG3.核對資料.筆畫：跟問卷 QR 一樣帶資料（表單代號、簽名欄、員工編號或單位、表單日期、隨機碼），掃描時核對
+// CHCSG4.：同樣的資料，壓得比較小、用 QR code 英數字模式（新版手機頁用這個；CHCSG3. 也照收）
 // CHCSG2.、CHCSG1.（以前存進紀錄的簽名，沒有核對資料）：只用來顯示、印 Word，掃描時不收
 // 筆畫開頭記簽名板大小（長邊最多 900 格，手機、平板、直放橫放都可以）和線條粗細；CHCSG1. 固定 900×450
 const SIG_W = 900, SIG_H = 450, SIG_PFX = "CHCSG", SIG_LW = 4;
@@ -4483,7 +4484,9 @@ function sigReqParse(token) {
 }
 // 簽名裡的核對資料（舊版簽名沒有 → null）
 function sigMeta(v) {
-  const m = /^CHCSG3\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/.exec(String(v || "").trim());
+  const t = String(v || "").trim();
+  if (t.startsWith("CHCSG4.")) { const S = sig4Decode(t); return S ? S.req : null; }
+  const m = /^CHCSG3\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/.exec(t);
   return m ? sigReqParse(m[1]) : null;
 }
 const sigRoc = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${+m[1] - 1911}.${m[2]}.${m[3]}` : d || "（沒填）"; };
@@ -4564,12 +4567,97 @@ function sigEncode(strokes, eps, meta) {
   for (const b of out) bin += String.fromCharCode(b);
   return "CHCSG2." + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-// 放進 QR code：太長就再簡化一點（QR code 太密，鏡頭不好掃）；token＝電腦給的核對資料（有的話做成 CHCSG3.）
+// CHCSG4.（新版手機頁）：核對資料＋筆畫一起壓成位元（筆畫用二階差分＋Exp-Golomb 編碼），再用 QR code 的英數字模式（44 個字，不含空白）
+// 同一個簽名，QR code 的格子數比 CHCSG3. 少三成左右（一格比較大），筆電鏡頭比較遠也掃得到；筆畫的點跟 CHCSG3. 完全一樣，畫出來沒差
+const SIG_B44 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$%*+-./:";
+function sigB44(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 2) {
+    if (i + 1 < bytes.length) { let n = bytes[i] * 256 + bytes[i + 1]; s += SIG_B44[n % 44]; n = Math.floor(n / 44); s += SIG_B44[n % 44] + SIG_B44[Math.floor(n / 44)]; }
+    else { const n = bytes[i]; s += SIG_B44[n % 44] + SIG_B44[Math.floor(n / 44)]; }
+  }
+  return s;
+}
+function sigUnB44(s) {
+  const out = [];
+  for (let i = 0; i < s.length; i += 3) {
+    const c = s.slice(i, i + 3), v = [...c].map((ch) => SIG_B44.indexOf(ch));
+    if (c.length === 1 || v.some((x) => x < 0)) return null;
+    if (c.length === 3) { const n = v[0] + v[1] * 44 + v[2] * 1936; if (n > 65535) return null; out.push(n >> 8, n & 255); }
+    else { const n = v[0] + v[1] * 44; if (n > 255) return null; out.push(n); }
+  }
+  return Uint8Array.from(out);
+}
+const sigZz = (v) => (v < 0 ? -2 * v - 1 : 2 * v), sigUnZz = (v) => (v % 2 ? -(v + 1) / 2 : v / 2);
+// token＝電腦給的核對資料（base64url）；回傳 CHCSG4.…；做不出來（沒有筆畫、核對資料太長）→ ""
+function sig4Encode(strokes, eps, meta, token) {
+  const m = meta || { W: SIG_W, H: SIG_H, lw: SIG_LW };
+  const g = Math.min(1, 900 / Math.max(m.W, m.H, 1)), W = Math.max(1, Math.ceil(m.W * g)), H = Math.max(1, Math.ceil(m.H * g));
+  const cl = (v, mx) => Math.max(0, Math.min(mx, Math.round(v * g)));
+  const S = (strokes || []).map((s) => sigSimplify(s.map(([x, y]) => [cl(x, W), cl(y, H)])
+    .filter((q, i, a) => !i || q[0] !== a[i - 1][0] || q[1] !== a[i - 1][1]), eps || 1)).filter((s) => s.length);
+  let tb;
+  try { tb = sigUnB64(token); } catch (e) { return ""; }
+  if (!S.length || S.length > 500 || !tb.length || tb.length > 255) return "";
+  const bytes = [tb.length, ...tb];
+  let cur = 0, nb = 0;
+  const put = (v, k) => { for (let i = k - 1; i >= 0; i--) { cur = (cur << 1) | (Math.floor(v / 2 ** i) & 1); if (++nb === 8) { bytes.push(cur); cur = 0; nb = 0; } } };
+  const eg = (v, k) => { v += 2 ** k; const L = Math.floor(Math.log2(v)) + 1; put(0, L - k - 1); put(v, L); };   // Exp-Golomb（k 階）
+  put(W, 11); put(H, 11); put(Math.max(1, Math.min(255, Math.round((m.lw || SIG_LW) * g * 10))), 8); eg(S.length - 1, 2);
+  let px = 0, py = 0;
+  for (const s of S) {
+    eg(s.length - 1, 3);
+    let dx0 = 0, dy0 = 0;
+    s.forEach(([x, y], i) => {
+      const dx = x - px, dy = y - py;
+      if (i === 0) { eg(sigZz(dx), 5); eg(sigZz(dy), 5); }                 // 一筆的起點：跟上一筆終點的差
+      else { eg(sigZz(dx - dx0), 2); eg(sigZz(dy - dy0), 2); dx0 = dx; dy0 = dy; }   // 筆畫中：這一步跟上一步的差（順的筆畫幾乎都是很小的數）
+      if (i === 0) { dx0 = 0; dy0 = 0; }
+      px = x; py = y;
+    });
+  }
+  if (nb) bytes.push(cur << (8 - nb));
+  return "CHCSG4." + sigB44(bytes);
+}
+function sig4Decode(s) {
+  const b = sigUnB44(String(s).slice("CHCSG4.".length));
+  if (!b || !b.length || b.length < 1 + b[0]) return null;
+  const req = sigReqParse(sigB64(b.slice(1, 1 + b[0])));
+  if (!req) return null;
+  let p = (1 + b[0]) * 8;
+  const bit = () => { const x = b[p >> 3]; if (x === undefined) throw new Error("短少"); const r = (x >> (7 - (p & 7))) & 1; p++; return r; };
+  const get = (k) => { let v = 0; for (let i = 0; i < k; i++) v = v * 2 + bit(); return v; };
+  const eg = (k) => { let z = 0; while (!bit()) if (++z > 24) throw new Error("太長"); return get(z + k) + 2 ** (z + k) - 2 ** k; };
+  try {
+    const W = get(11), H = get(11), lw = get(8) / 10, n = eg(2) + 1;
+    if (!W || !H || W > 2000 || H > 2000 || !lw || lw > 40 || n > 500) return null;
+    const S = [];
+    let x = 0, y = 0, tot = 0;
+    for (let i = 0; i < n; i++) {
+      const c = eg(3) + 1;
+      tot += c;
+      if (tot > 20000) return null;
+      const st = [];
+      let dx0 = 0, dy0 = 0;
+      for (let j = 0; j < c; j++) {
+        let dx, dy;
+        if (j === 0) { dx = sigUnZz(eg(5)); dy = sigUnZz(eg(5)); } else { dx = dx0 + sigUnZz(eg(2)); dy = dy0 + sigUnZz(eg(2)); dx0 = dx; dy0 = dy; }
+        x += dx; y += dy;
+        if (x < 0 || y < 0 || x > W || y > H) return null;
+        st.push([x, y]);
+      }
+      S.push(st);
+    }
+    if (b.length * 8 - p >= 8) return null;
+    return Object.assign(S, { W, H, lw, req });
+  } catch (e) { return null; }
+}
+// 放進 QR code：太長就再簡化一點（QR code 太密，鏡頭不好掃）；token＝電腦給的核對資料（有的話做成 CHCSG4.，做不出來才用 CHCSG3.）
 function sigPack(strokes, meta, max, token) {
   let s = "";
   for (const eps of [1, 1.6, 2.5, 4, 6]) {
-    s = sigEncode(strokes, eps, meta);
-    if (s && token) s = `CHCSG3.${token}.${s.slice("CHCSG2.".length)}`;
+    s = token ? sig4Encode(strokes, eps, meta, token) : "";
+    if (!s) { s = sigEncode(strokes, eps, meta); if (s && token) s = `CHCSG3.${token}.${s.slice("CHCSG2.".length)}`; }
     if (s.length <= (max || 1000)) return s;
   }
   return s;
@@ -4577,6 +4665,7 @@ function sigPack(strokes, meta, max, token) {
 // → 筆畫陣列（另外帶 .W、.H 簽名板大小、.lw 線條粗細）；讀不出來 → null
 function sigDecode(s) {
   s = String(s || "").trim();
+  if (s.startsWith("CHCSG4.")) return sig4Decode(s);
   let m = /^CHCSG([12])\.([A-Za-z0-9_-]+)$/.exec(s), req = null;
   if (!m) {
     const m3 = /^CHCSG3\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(s);
@@ -4737,8 +4826,9 @@ el.addEventListener("change", () => { dirty = true; });
 window.addEventListener("beforeunload", (e) => { if (dirty && $("qr").hidden) { e.preventDefault(); e.returnValue = ""; } });
 // ---------- QR code ----------
 function qrSvg(s) {
-  for (const lv of ["M", "L"]) {
-    try { const q = window.qrcode(0, lv); q.addData(s); q.make(); return q.createSvgTag({ cellSize: 8, margin: 4, scalable: true }); }
+  const mode = /^CHCSG4\.[0-9A-Z$%*+\-./:]+$/.test(s) ? "Alphanumeric" : "Byte";
+  for (const lv of s.length > 200 ? ["L"] : ["M", "L"]) {
+    try { const q = window.qrcode(0, lv); q.addData(s, mode); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }
     catch (e) { /* 太長：換低一點的容錯 */ }
   }
   return "";
@@ -4970,7 +5060,7 @@ $("sfDone").addEventListener("click", () => {
   for (const s of sgStrokes) for (const [x, y] of s) { W = Math.max(W, x + LW); H = Math.max(H, y + LW); }
   const s = SG.pack(sgStrokes, { W, H, lw: LW }, 1000, sgToken);
   if (s.length > 1800) { sfHint("筆畫太多，QR code 太密、電腦掃不到：請按「清除」，簽簡單一點"); $("sfHint").className = "sf-hint err"; return; }
-  showQr("請把畫面對著職護的筆電鏡頭", `${SG.desc(sgReq)}。這張只能用在這一格、只能用一次。螢幕亮度調高，距離鏡頭約 15～30 公分，對準後拿穩。`, s,
+  showQr("請把畫面對著職護的筆電鏡頭", `${SG.desc(sgReq)}。這張只能用在這一格、只能用一次。螢幕亮度調高，放進電腦畫面中間的框框，距離鏡頭約 20～35 公分，拿穩。`, s,
     [{ t: "掃好了，清除", f: () => { hideQr(); sgClear(); signPage(null, "", "已經清除。下一次簽名（或換下一位）請重新掃職護電腦上的簽名 QR code。"); } },
       { t: "回去重簽", f: hideQr }]);
 });
