@@ -530,6 +530,42 @@ button.badge.fx-undo.sure { background: var(--l4-bg); color: var(--l4); border-c
 .rtwf .f-q.f-col .f-rd { display: flex; flex-direction: column; align-items: flex-start; }
 .rtwf .f-q.f-miss, .rtwf .f-sec.f-miss, .rtwf .rtw-it.f-miss, .rtwf .f-line.f-miss, .rtwf [data-g].f-miss { outline: 2px solid var(--l4); outline-offset: 4px; border-radius: 6px; background: var(--l4-bg); }
 .rtwf .rtw-it { margin: 3px 0; line-height: 2; }
+/* 母性健康保護：① 危害評估表（有／無／可能有影響）、③ 工作適性建議表、參考表 */
+.mhf .mh-c, .mh-ref .mh-c { text-align: center; }
+.mhf table.mh-wa { border-collapse: collapse; width: 100%; font-size: 14px; }
+.mhf .mh-wa th, .mhf .mh-wa td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: middle; font-weight: normal; }
+.mhf .mh-wa thead th { font-weight: 600; text-align: center; background: var(--grid); }
+.mhf .mh-wa thead th:not(:first-child) { width: 6.5em; white-space: nowrap; }
+.mhf .mh-wa td { text-align: center; }
+.mhf .mh-wa td .f-ck { margin: 0; justify-content: center; padding: 4px; }
+.mhf .mh-wa tr.mh-cat th { background: var(--grid); font-weight: 700; }
+.mhf .mh-wa tr.mh-note td { text-align: left; color: var(--muted); font-size: 13px; }
+.mhf .mh-wa tr.f-miss th { color: var(--l4); font-weight: 600; }
+.mhf .mh-wa .f-in { margin-left: 4px; }
+.mhf .mh-blk { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.mhf .mh-blk h4 { margin: 6px 0 2px; font-size: 15px; }
+.mhf .mh-blk h4:first-child { margin-top: 0; }
+.mhf .mh-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px 24px; }
+.mhf .mh-sub { color: var(--muted); font-size: 13px; }
+.mhf .mh-grp { margin: 4px 0 0; font-weight: 600; }
+.mhf .mh-blk .f-col > * { margin: 1px 0; }
+.mhf .mh-blk .f-sub { margin: 0 0 2px 16px; line-height: 1.9; }
+@media (max-width: 720px) { .mhf .mh-2col { grid-template-columns: 1fr; } }
+.ow-steps button.mh-refbtn { border-style: dashed; }
+.mh-ref table.mh-rt { border-collapse: collapse; width: 100%; font-size: 14px; }
+.mh-ref .mh-rt th, .mh-ref .mh-rt td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; font-weight: normal; }
+.mh-ref .mh-rt tr.mh-rc th { background: color-mix(in srgb, var(--brand) 12%, transparent); font-weight: 700; font-size: 15px; }
+.mh-ref .mh-rt tr.mh-rh th { background: var(--grid); font-weight: 600; text-align: center; }
+.mh-ref .mh-rt tbody > tr > th[scope=row] { width: 20%; }
+.mh-ref .mh-rt td ol { margin: 0; padding-left: 1.4em; }
+.mh-ref table.mh-in { border-collapse: collapse; width: 100%; font-size: 13px; }
+.mh-ref .mh-in th, .mh-ref .mh-in td { border: 1px solid var(--line); padding: 3px 6px; text-align: center; font-weight: normal; }
+.mh-ref .mh-in thead th { background: var(--grid); }
+.mh-ref .mh-in tbody th { text-align: left; }
+.mh-ref .mh-in td[colspan] { text-align: left; }
+.mh-ref .mh-in td.mh-c { text-align: center; }
+.pr .pr-mh td:last-child .btn { white-space: nowrap; }
+.mhf .mh-sigs { margin-top: 8px; }
 .rpf .rp-yn-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0 4px; font-weight: 600; }
 .rpf table.rp-yn, .rpf table.rp-ex, .rpf table.rp-fit { border-collapse: collapse; width: 100%; font-size: 14px; }
 .rpf .rp-yn th, .rpf .rp-yn td, .rpf .rp-ex th, .rpf .rp-ex td, .rpf .rp-fit th, .rpf .rp-fit td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; font-weight: normal; }
@@ -1360,7 +1396,6 @@ window.PersonalRecord = { NMQ_IMG: {
 } };
 </script>
 <script>
-
 // 電子問卷：過負荷評估問卷、過勞量表、心情溫度計、過負荷預防面談結果及採行措施表
 // （畫面、計分、對應到總覽的欄位；匯出的網頁和「個人健康檔案」網頁版共用）
 (function (root) {
@@ -3166,7 +3201,9 @@ const MANUAL_GROUPS = [
   ["尿液", [["ubld", "尿潛血", "尿潛血", "", "urine"], ["upro", "尿蛋白", "尿蛋白", "", "urine"]]],
   ["肝炎", [["hbsag", "B型肝炎表面抗原", "HBsAg", "", "", "陰性／陽性"], ["hbsab", "B型肝炎表面抗體", "Anti-HBs", "mIU/mL", "", "數值或陰性"],
     ["hcv", "C型肝炎抗體", "Anti-HCV", "", "", "陰性／陽性"], ["hbvh", "B肝病史", "B肝病史", "", "has"], ["hcvh", "C肝病史", "C肝病史", "", "has"]]],
-  ["胸部X光、腹部超音波、肺功能（照報告的文字打）", [["xray", "胸部X光", "胸部X光", "", "text"], ["us", "腹部超音波", "腹部超音波", "", "text"], ["lung", "肺功能", "肺功能", "", "text"]]],
+  ["胸部X光、腹部超音波、肺功能（照報告的文字打）", [["xray", "胸部X光", "胸部X光", "", "text"], ["us", "腹部超音波", "腹部超音波", "", "text"],
+    ["gus", "婦科腹部超音波", "婦科腹部超音波", "", "text", "女性才有；照報告的文字打", "女"], ["lung", "肺功能", "肺功能", "", "text"]]],
+  ["附加檢查項目（照報告的文字打）", [["bmd", "骨質密度(超音波)", "骨質密度", "", "text", "例：T值 -1.2，骨質缺乏"]]],
   ["病史、生活習慣", [["hist", "既往病史", "既往病史", "", "text", "例：高血壓服藥中；沒有就打「無」"], ["hhtn", "高血壓病史", "高血壓病史", "", "has"], ["hdm", "糖尿病病史", "糖尿病病史", "", "has"],
     ["hcvd", "心血管疾病病史", "心血管疾病病史", "", "has"], ["smoke", "生活習慣(菸)", "抽菸", "", "habit"], ["drink", "生活習慣(酒)", "喝酒", "", "habit"], ["betel", "生活習慣(檳榔)", "嚼檳榔", "", "habit"]]],
 ];
@@ -3203,6 +3240,20 @@ function manualRow(c, parse) {
   const row = [s("m_id"), s("m_name"), s("m_sex"), parse(s("m_birth")) || "", s("m_dept"), parse(s("x_date")) || ""].concat(all.map((x) => manualVal(c, x[0])));
   return { heads, row, exam: all.some((x) => s(`x_${x[0]}`) !== "") };
 }
+// 英文縮寫的中文名稱：手動輸入畫面上跟標準值寫在同一行（小字）
+const MANUAL_ZH = {
+  BMI: "身體質量指數", HbA1c: "糖化血色素", LDL: "低密度脂蛋白膽固醇", HDL: "高密度脂蛋白膽固醇",
+  "SGPT (ALT)": "麩胺酸丙酮酸轉胺酶（肝功能）", "SGOT (AST)": "麩胺酸草醋酸轉胺酶（肝功能）", eGFR: "估算腎絲球過濾率",
+  HBsAg: "B型肝炎表面抗原", "Anti-HBs": "B型肝炎表面抗體", "Anti-HCV": "C型肝炎抗體",
+  MCV: "平均紅血球體積", MCH: "平均紅血球血色素量", MCHC: "平均紅血球血色素濃度", "A/G 比": "白蛋白／球蛋白比值",
+  ALP: "鹼性磷酸酶", "γ-GT": "丙麩胺酸轉移酶", LDH: "乳酸脫氫酶", CPK: "肌酸磷酸激酶", BUN: "血中尿素氮",
+  TSH: "甲狀腺刺激素", T3: "三碘甲狀腺素", T4: "甲狀腺素", "Free T4": "游離甲狀腺素",
+  AFP: "甲型胎兒蛋白（肝癌腫瘤標記）", CEA: "癌胚抗原（大腸直腸癌等腫瘤標記）", SCC: "鱗狀上皮細胞癌抗原（腫瘤標記）",
+  "CA15-3": "乳癌腫瘤標記", "CA19-9": "胰臟、膽道腫瘤標記", CA125: "卵巢癌腫瘤標記", PSA: "攝護腺特異抗原（攝護腺癌腫瘤標記）",
+  RF: "類風濕因子", "hs-CRP": "高敏感度C反應蛋白", "骨質密度": "超音波檢測",
+  FVC: "用力肺活量", "FVC%預測值": "用力肺活量占預測值百分比", FEV1: "第一秒用力呼氣量", "FEV1%預測值": "第一秒用力呼氣量占預測值百分比",
+  "FEV1/FVC": "一秒率（第一秒用力呼氣量／用力肺活量）",
+};
 function manualForm(content) {
   const sel = (k, opts) => `<select class="f-in f-s" data-k="${k}"><option value=""></option>${opts.map((o) => `<option>${esc(o)}</option>`).join("")}</select>`;
   // 菸酒檳榔：頻率（舊的「有」也留著選得到）＋平均每天幾支＋幾年
@@ -3219,11 +3270,11 @@ function manualForm(content) {
     const m = V.refOf(name, "男"), f = V.refOf(name, "女");
     return !m && !f ? "" : m === f ? `參考 ${m}` : `參考 男 ${m}／女 ${f}`;
   };
-  const field = ([k, , label, unit, kind, ph], extra) => {
-    const key = `x_${k}`, ref = extra ? refText(label) : "";
+  const field = ([k, , label, unit, kind, ph, sex], extra) => {
+    const key = `x_${k}`, ref = [MANUAL_ZH[label] || "", extra ? refText(label) : ""].filter(Boolean).join("　");
     const input = kind === "urine" ? sel(key, MANUAL_URINE) : kind === "has" ? sel(key, MANUAL_HAS) : kind === "habit" ? habit(k)
       : kind === "text" ? tx(key, "f-wide-in", ph) : `<input type="text" class="f-in f-num" data-k="${key}" autocomplete="off"${ph ? ` placeholder="${esc(ph)}"` : ""}>`;
-    return `<label class="mx-f${kind === "text" || kind === "habit" ? " mx-wide" : ""}" data-g="${key}"><span class="mx-l">${esc(label)}</span>${input}` +
+    return `<label class="mx-f${kind === "text" || kind === "habit" ? " mx-wide" : ""}" data-g="${key}"${sex ? ` data-sex="${sex}"` : ""}><span class="mx-l">${esc(label)}</span>${input}` +
       `${unit ? `<span class="mx-u">${esc(unit)}</span>` : ""}${ref ? `<span class="mx-ref"><small>${esc(ref)}</small></span>` : ""}</label>`;
   };
   const extraG = manualExtraGroups();
@@ -3245,6 +3296,8 @@ function manualForm(content) {
 }
 function manualUpdate(el) {
   const c = collect(el);
+  // 婦科腹部超音波：性別選女才出現（已經打了字的照樣顯示）
+  el.querySelectorAll(".mx [data-sex]").forEach((x) => { const v = x.querySelector("[data-k]"); x.hidden = c.m_sex !== x.dataset.sex && !(v && v.value.trim()); });
   // BMI：身高、體重打了就自動算（自己改過就不動）
   const b = el.querySelector('[data-k="x_bmi"]'), h = parseFloat(c.x_height), w = parseFloat(c.x_weight);
   if (b && (b.value === "" || b.dataset.auto === "1")) {
@@ -3525,7 +3578,7 @@ function rtwtrForm() {
     sigField("sig_tr_close", "結案：醫護人員簽章") +
     round(1, "第一次追蹤") + round(2, "第二次追蹤") +
     `<details class="sig-consent"><summary>個資蒐集同意（印在 Word 下面；員工用手機/平板簽名前會先看到這段，勾選同意才能簽）</summary>${SIG_CONSENT.map((x) => `<p>${esc(x)}</p>`).join("")}</details>` +
-    `<p class="f-note">簽章可以用手機或平板簽（按「手機/平板簽名」，員工的簽名頁上面會顯示個資蒐集同意），沒有簽的格子印出來再簽。</p></section>`;
+    `<p class="f-note">簽章可以用手機或平板簽（按「手機/平板簽名」，每次都用手機掃畫面上那次專用的 QR code；員工的簽名頁上面會顯示個資蒐集同意）。要先填那一次的「已追蹤日期」（結案要先填「結案日期」）才能簽；簽完改了日期，要清除重簽。沒有簽的格子印出來再簽。</p></section>`;
 }
 function rtwtrMissing(el) {
   const c = collect(el);
@@ -3724,7 +3777,7 @@ function rpMedForm() {
   h += `<fieldset class="f-sec"><legend>一、個人健康資料</legend><p class="f-note">(一) 基本資料（股別、性別、身高、體重、聯絡電話）照「② 員工自填」。</p>` +
     `<div class="f-line">(二) 健檢報告評估 <span class="f-muted">（自動帶最近一次健檢，可以修改）</span></div><table class="rp-ex"><thead><tr><th scope="col">檢查項目</th><th scope="col">檢查日期</th><th scope="col">報告</th></tr></thead><tbody>` +
     RP_EXAM.map(([k, name, rs]) => `<tr><th scope="row">${esc(name)}</th><td>${tx(`${k}_d`, "f-m", "例：115.03.20")}</td><td>${rs.map(([rk, rl]) => `<label class="rp-exr">${rl ? `${esc(rl)} ` : ""}${tx(rk, rl ? "f-m" : "f-l")}</label>`).join("")}</td></tr>`).join("") +
-    `<tr><th scope="row">BMI</th><td colspan="2">${tx("pm_bmi", "f-m")}</td></tr><tr><th scope="row">其他補述</th><td colspan="2">${ta("pm_other", 2)}</td></tr></tbody></table></fieldset>`;
+    `<tr><th scope="row">BMI</th><td>${tx("pm_bmi_d", "f-m", "例：115.03.20")}</td><td>${tx("pm_bmi", "f-m")}</td></tr><tr><th scope="row">其他補述</th><td colspan="2">${ta("pm_other", 2)}</td></tr></tbody></table></fieldset>`;
   h += `<fieldset class="f-sec" data-g="pm_eval"><legend>二、個人呼吸防護具使用評估</legend>` +
     `<div class="f-line">(一) 經評估勞工之調查表或進一步醫學評估，能夠使用以下呼吸防護具：</div><div class="f-sub f-col">${RP_USE.map(([k, l]) => ck(k, esc(l))).join("")}</div>` +
     `<div class="f-q f-col" data-g="pm_load"><div>(二) 戴用呼吸防護具時，已告知人員限定於下列何項工作負荷等級以下執行工作：</div>` +
@@ -3754,7 +3807,7 @@ function rpFitForm() {
     `</tbody></table></div><p class="f-note">施測者、職安單位、護理人員的簽名在印出來的 Word 上簽。</p></section>`;
 }
 const rpAnyOf = (re) => (c) => !!c && Object.keys(c).some((k) => re.test(k) && c[k] !== "" && c[k] !== false);
-const RP_ANY = { rpseg: rpAnyOf(/^sg_(?!date$)/), rpself: rpAnyOf(/^ps_(?!date$)/), rpmed: rpAnyOf(/^pm_(?!date$|t1$|t2$|pft_d$|cbc_d$|cxr_d$|ekg_d$|fev1$|fvc$|ratio$|hb$|cxr_r$|ekg_r$|bmi$)/), rpfit: rpAnyOf(/^pf\d_/) };
+const RP_ANY = { rpseg: rpAnyOf(/^sg_(?!date$)/), rpself: rpAnyOf(/^ps_(?!date$)/), rpmed: rpAnyOf(/^pm_(?!date$|t1$|t2$|pft_d$|cbc_d$|cxr_d$|ekg_d$|fev1$|fvc$|ratio$|hb$|cxr_r$|ekg_r$|bmi$|bmi_d$)/), rpfit: rpAnyOf(/^pf\d_/) };
 function rpSelfMissing(el) {
   const c = collect(el), out = [];
   for (const g of ["dis", "lung", "heart", "lsym", "hsym", "med", "mask"]) for (const [k, l] of RPQ[g]) if (!c[k]) out.push([k, l]);
@@ -3823,7 +3876,12 @@ function rpMedShown(c, exam) {
   const out = Object.assign({}, c || {});
   if (!exam || !exam.d) return out;
   const has = Object.keys(out).some((k) => /^pm_(pft|cbc|cxr|ekg)_d$|^pm_(fev1|fvc|ratio|hb|cxr_r|ekg_r|bmi)$/.test(k) && out[k]);
-  if (has) return out;
+  if (has) {
+    // 之前存過、但還沒有 BMI 檢查日期的紀錄：BMI 跟最近一次健檢一樣才補日期（不一樣可能是更早那次，不亂帶）
+    const b = exam.d["BMI"];
+    if (out.pm_bmi && !out.pm_bmi_d && b !== undefined && b !== null && Number(String(b).trim()) === Number(String(out.pm_bmi).trim())) out.pm_bmi_d = isoRoc(exam.date);
+    return out;
+  }
   const v = (n) => { const x = exam.d[n]; return x === undefined || x === null ? "" : String(x).trim(); };
   const d = isoRoc(exam.date);
   for (const [k, , rs, grp] of RP_EXAM) {
@@ -3832,7 +3890,7 @@ function rpMedShown(c, exam) {
     if (!any && grp && v(grp)) { out[rs[0][0]] = v(grp); any = true; }
     if (any && d) out[`${k}_d`] = d;
   }
-  if (v("BMI")) out.pm_bmi = v("BMI");
+  if (v("BMI")) { out.pm_bmi = v("BMI"); if (d) out.pm_bmi_d = d; }
   return out;
 }
 // 自動帶的基本資料、健檢報告評估：性別（基本資料）、身高、體重、最近一次健檢的肺功能、血色素、胸部X光、心電圖、BMI
@@ -3848,11 +3906,363 @@ function rpAuto(sex, exam) {
   return out;
 }
 // 畫面、Word 用：自動帶的欄位，沒填的才補（填過的照填的）
-const rpWithAuto = (c, auto) => { const out = Object.assign({}, c || {}); for (const [k, v] of Object.entries(auto || {})) if (out[k] === undefined || out[k] === "") out[k] = v; return out; };
+const rpWithAuto = (c, auto) => {
+  const out = Object.assign({}, c || {});
+  // 填過的 BMI 跟自動帶的不一樣：不能配上自動帶的日期
+  const otherBmi = !!(out.pm_bmi && auto && auto.pm_bmi && Number(out.pm_bmi) !== Number(auto.pm_bmi));
+  for (const [k, v] of Object.entries(auto || {})) if (!(k === "pm_bmi_d" && otherBmi) && (out[k] === undefined || out[k] === "")) out[k] = v;
+  return out;
+};
 const rpApi = (kind) => ({ any: RP_ANY[kind], render: (el, c, o) => { rtwRender(kind, el, c, o); rpBind(el); }, missing: RTW_FORM[kind][1], showMissing: rtwShowMissing });
 const rp = { Q: RPQ, LOAD: RP_LOAD, FREQ: RP_FREQ, Y0M: RP_Y0M, OTH: RP_OTH, ENV: RP_ENV, TYPE: RP_TYPE, FILTER: RP_FILTER, USE: RP_USE, BY: RP_BY, EXAM: RP_EXAM,
   PE: RP_PE, FIT_ROWS: RP_FIT_ROWS, brief: rpBrief, medShown: rpMedShown, auto: rpAuto, withAuto: rpWithAuto, any: (c) => Object.values(RP_ANY).some((f) => f(c)),
   rpseg: rpApi("rpseg"), rpself: rpApi("rpself"), rpmed: rpApi("rpmed"), rpfit: rpApi("rpfit") };
+// ---------- 母性健康保護：① 工作場所環境及作業危害評估表（S2-038-01）② 妊娠及分娩後未滿一年之勞工健康情形自我評估表（S2-038-03）----------
+// ③ 母性健康保護面談及工作適性安排建議表（S2-038-04）；參考：母性健康保護風險危害分級參考表（S2-038-02，只看不填）
+// 一次評估＝一筆紀錄（種類「母性健康保護評估」）：① wa_ ② sa_ ③ mi_ 都在同一筆
+const MH_YN3 = ["有", "無", "可能有影響"];
+// ① 危害類型：[代號, 名稱, 題目（[欄位, 題目, 有沒有說明欄]）]
+const MH_WA = [
+  ["p", "物理性危害", [["wa_p1", "1.工作性質須經常上下階梯或梯架"], ["wa_p2", "2.工作性質須搬抬物件上下階梯或梯架"],
+    ["wa_p3", "3.工作場所可能有遭遇物品掉落或移動性物品造成衝擊衝撞"], ["wa_p4", "4.暴露於有害輻射散布場所之工作"], ["wa_p5", "5.暴露於噪音作業環境(TWA≧85dB)"],
+    ["wa_p6", "6.暴露於會引發不適之環境溫度 (熱或冷)"], ["wa_p7", "7.暴露於高溫作業之環境"], ["wa_p8", "8.暴露於極大溫差地區之作業環境"],
+    ["wa_p9", "9.暴露於全身振動或局部振動之作業"], ["wa_p10", "10.暴露於異常氣壓之工作"], ["wa_p11", "11. 作業場所為地下坑道或空間狹小"],
+    ["wa_p12", "12. 工作場所之地板、通道、樓梯或台階有安全防護措施"]]],
+  ["c", "化學性危害", [["wa_c1", "1. 暴露於依國家標準CNS 15030分類屬生殖毒性物質第一級之作業環境", true],
+    ["wa_c2", "2. 暴露於依國家標準CNS 15030分類屬生殖細胞致突變性物質第一級之作業環境", true], ["wa_c3", "3. 暴露於鉛及其化合物散布場所之作業環境"],
+    ["wa_c4", "4. 暴露於對哺乳功能有不良影響致危害嬰兒健康之作業環境", true]]],
+  ["e", "人因性危害", [["wa_e1", "1. 工作性質為處理一定重量以上之重物處理作業"], ["wa_e2", "2. 工作須經常提舉或移動（推拉）大型重物或物件"],
+    ["wa_e3", "3. 搬抬物件之作業姿勢具困難度或經常反覆不正常或不自然的姿勢"], ["wa_e4", "4. 工作姿勢經常為重覆性之動作"],
+    ["wa_e5", "5. 工作姿勢會受空間不足而影響（活動或伸展空間狹小）"], ["wa_e6", "6. 工作台之設計不符合人體力學，易造成肌肉骨骼不適症狀"]]],
+  ["s", "工作壓力", [["wa_s1", "1. 工作性質須輪班或夜間工作"], ["wa_s2", "2. 工作性質須經常加班或出差"], ["wa_s3", "3. 工作性質為獨自作業"],
+    ["wa_s4", "4. 工作性質較無法彈性調整工作時間或安排休假"], ["wa_s5", "5. 工作性質易受暴力攻擊"], ["wa_s6", "6. 工作性質屬工作負荷較大或常伴隨精神緊張"]]],
+  ["o", "其他", [["wa_o1", "1. 工作中須長時間站立"], ["wa_o2", "2. 工作中須長時間靜坐"], ["wa_o3", "3. 工作需頻繁變換不同姿勢，如經常由低位變換至高位之姿勢"],
+    ["wa_o4", "4. 工作中須穿戴個人防護具或防護衣或制服"], ["wa_o5", "5. 工作性質須經常駕駛車輛或騎乘摩拖車外出"],
+    ["wa_o6", "6. 作業場所對於如廁、進食、飲水或休憩之地點便利性不足"], ["wa_o7", "7. 工作場所未設置哺乳室或友善度不足"],
+    ["wa_o8", "8.工作中暴露到生物性(弓形蟲、德國麻疹、水痘、B型或C型肝炎、肺結核) 感染之作業"], ["wa_o9", "9. 其他：", true]]],
+];
+const MH_WA_ITEMS = MH_WA.flatMap(([, , items]) => items);
+const MH_LEVELS = ["第一級", "第二級", "第三級"];
+const MH_SUM = [["定期追蹤", "定期追蹤，現場單位應說明危害資訊並將分級結果告知育齡女性勞工。"],
+  ["應採取安全健康管理措施", "應採取安全健康管理措施，建議安排現場訪視並告知影響生殖或胎（嬰）兒生長發育因子。"]];
+// ② 自我評估表
+const MH_HX = [["0", "無"], ["1", "氣喘"], ["2", "高血壓"], ["3", "糖尿病"], ["4", "心血管疾病"], ["5", "蠶豆症"], ["6", "腎臟或泌尿系統疾病"], ["7", "其他"]];
+const MH_IM = [["sa_im1", "B型肝炎"], ["sa_im2", "水痘"], ["sa_im3", "MMR (痲疹-腮腺炎-德國麻疹)"]];
+const MH_OB = [["sa_ob1", "先天性子宮異常"], ["sa_ob2", "子宮肌瘤"], ["sa_ob3", "子宮頸手術病史"], ["sa_ob4", "曾有第2孕期 (14週) 以上之流產"], ["sa_ob5", "早產 (懷孕未滿37週之生產)史"]];
+const MH_RISK = [["sa_r1", "沒有規律產檢"], ["sa_r2", "抽菸"], ["sa_r3", "喝酒"], ["sa_r4", "藥物"], ["sa_r5", "年齡 (未滿18歲或大於40歲)"],
+  ["sa_r6", "生活環境因素 (例如熱、空氣汙染)"], ["sa_r7", "孕前體重未滿45公斤、身高未滿150公分"], ["sa_r8", "個人心理狀況"], ["sa_r9", "睡眠"]];
+const MH_PSY = [["sa_r8a", "焦慮症"], ["sa_r8b", "憂鬱症"]];
+const MH_SLP = [["sa_sl1", "正常"], ["sa_sl2", "失眠"], ["sa_sl3", "需使用藥物"], ["sa_sl4", "其他"]];
+const MH_SY = [["sa_sy0", "無"], ["sa_sy1", "出血"], ["sa_sy2", "腹痛"], ["sa_sy3", "痙攣"], ["sa_sy4", "其他症狀"]];
+// ③ 工作適性建議表：危害類型（[欄位, 危害項目, 有說明欄]）＋工作改善及預防（act：人因性危害、工作壓力/職場暴力共用一格，跟紙本一樣）
+const MH_MI = [
+  { k: "ph", name: "物理性危害", act: "pa", items: [["mi_ph0", "無"], ["mi_ph1", "游離輻射"], ["mi_ph2", "噪音TWA ≧85分貝"],
+    ["mi_ph3", "衝擊(shock)、振動(vibration)或移動(movement)"], ["mi_ph4", "非游離輻射(如電磁輻射)"], ["mi_ph5", "高溫作業"],
+    ["mi_ph6", "低溫或氣溫明顯變動之作業"], ["mi_ph7", "電擊"], ["mi_ph8", "滑倒、絆倒或跌倒"], ["mi_ph9", "其他", true]] },
+  { k: "ch", name: "化學性危害", act: "ca", items: [["mi_ch0", "無"], ["mi_ch1", "生殖毒性第一級之物質", true], ["mi_ch2", "生殖細胞致突變第一級之物質", true],
+    ["mi_ch3", "對哺乳功能有不良影響之物質", true], ["mi_ch4", "可經皮膚吸收之毒性化學物質，包括某些殺蟲劑"], ["mi_ch5", "一氧化碳或其它窒息性氣體之空間"], ["mi_ch6", "其他", true]] },
+  { k: "er", name: "人因性危害", act: "ea", items: [["mi_er0", "無"], ["mi_er1", "人工重物處理"], ["mi_er2", "空間狹小"], ["mi_er3", "動作(movement)或姿勢"],
+    ["mi_er4", "工作之儀器設備操作(如終端機或工作站監視..等)"], ["mi_er5", "其他", true]] },
+  { k: "ps", name: "工作壓力/職場暴力", act: "ea", items: [["mi_ps0", "無"], ["mi_ps1", "工作壓力"], ["mi_ps2", "職場暴力"], ["mi_ps3", "其他", true]] },
+  { k: "ot", name: "其他", act: "oa", items: [["mi_ot1", "工作時間"], ["mi_ot2", "工作姿勢(久站或久坐..等)"], ["mi_ot3", "個人防護具或制服之穿戴"],
+    ["mi_ot4", "如廁、進食、飲水或休憩地點便利性不足"], ["mi_ot5", "未設置哺乳室"],
+    ["mi_ot6", "生物性(弓形蟲、德國麻疹B型肝炎或水痘、C型肝炎或人類免疫缺乏病毒、或肺結核)危害"], ["mi_ot7", "其他", true]] },
+];
+// 工作改善及預防：[小標, [[欄位, 文字, "t"＝後面有說明欄／"d"＝休假起訖日]]]
+const MH_ACT = {
+  pa: [["1.工作環境", [["mi_pa1", "提供適當防護具"], ["mi_pa2", "管制暴露量及時間"], ["mi_pa3", "調整工作環境(包括空間、照明、電腦桌椅等)"]]],
+    ["2.工時調整", [["mi_pa4", "增加休息時間及頻率"], ["mi_pa5", "調整輪班及班別時間"]]],
+    ["3.其他預防措施", [["mi_pa6", "告知勞工其作業之危害及預防"], ["mi_pa7", "禁止此作業"]]],
+    ["4.職務內容", [["mi_pa8", "調整", "t"], ["mi_pa9", "休假", "d"]]]],
+  ca: [["1.工作環境", [["mi_ca1", "調整工作環境(如通氣設備)"], ["mi_ca2", "提供適當防護衣及防護具"], ["mi_ca3", "管制暴露量及時間"]]],
+    ["2.工時調整", [["mi_ca4", "增加休息時間及頻率"], ["mi_ca5", "調整輪班及班別時間"]]],
+    ["3.其他預防措施", [["mi_ca6", "告知勞工其作業之危害及預防"], ["mi_ca7", "禁止此作業"]]],
+    ["4.職務內容", [["mi_ca8", "調整", "t"], ["mi_ca9", "休假", "d"]]]],
+  ea: [["1.工作環境", [["mi_ea1", "調整工作環境(包括空間、照明、電腦桌椅等)"], ["mi_ea2", "提供適當的座位"], ["mi_ea3", "提供寬敞環境可經常活動"], ["mi_ea4", "避免獨立作業"]]],
+    ["2.工時調整", [["mi_ea5", "增加休息時間及頻率"], ["mi_ea6", "調整輪班及班別時間"]]],
+    ["3.其他預防措施", [["mi_ea7", "告知勞工其作業之危害及預防"], ["mi_ea8", "壓力諮詢或管理"], ["mi_ea9", "禁止此作業"]]],
+    ["4.職務內容", [["mi_ea10", "調整", "t"], ["mi_ea11", "休假", "d"]]]],
+  oa: [["1.工作環境", [["mi_oa1", "調整工作環境"], ["mi_oa2", "提供適當的座位"], ["mi_oa3", "提供寬敞環境可經常活動"], ["mi_oa4", "提供哺集乳室"],
+    ["mi_oa5", "提供臨近浴廁"], ["mi_oa6", "提供適當防護衣及防護具"], ["mi_oa7", "避免獨立作業"]]],
+    ["2.工時調整", [["mi_oa8", "增加休息時間及頻率"], ["mi_oa9", "調整輪班及班別時間"]]],
+    ["3.職務內容", [["mi_oa10", "調整", "t"], ["mi_oa11", "休假", "d"]]]],
+};
+const MH_ACT_ITEMS = Object.values(MH_ACT).flatMap((gs) => gs.flatMap(([, xs]) => xs));
+const MH_MG = [["第一級管理", "第一級管理：提供健康指導，並提醒定期產檢與追蹤管理其個人之健康狀況。"],
+  ["第二級管理", "第二級管理：維持良好衛生習慣，正確使用防護具及相關可運用之資源。"],
+  ["第三級管理", "第三級管理：依醫師適性評估建議，採取變更工作條件、調整工時、調換工作等母性健康保護措施"]];
+// 簽名欄（手機/平板簽；表單代號 MH）：① 七格、② 勞工、③ 面談四格＋工作適性安排意願兩格
+const MH_SIG_WA = [["wa_s1", "承辦人"], ["wa_s2", "二級主管"], ["wa_s3", "一級主管"], ["wa_s4", "副總"], ["wa_s5", "安全衛生人員"], ["wa_s6", "勞工健康服務醫師"], ["wa_s7", "勞工健康服務護理人員"]];
+const MH_SIG_NOTE = "簽名可以用手機/平板簽（按「手機/平板簽名」，每一格、每一次都用手機掃畫面上那次專用的 QR code），沒簽的格子印出來再簽。";
+const MH_WILL = [["mi_w1", "維持原工作"], ["mi_w2", "調整職務"], ["mi_w3", "調整工作時間"], ["mi_w4", "變更工作場所"], ["mi_w5", "其他"]];
+// 勾「無」就把同一題的其他選項取消，反過來也一樣：[無的欄位, 同一題其他選項]
+const MH_NONE = [["sa_hx0", MH_HX.slice(1).map(([n]) => `sa_hx${n}`)], ["sa_fh0", MH_HX.slice(1).map(([n]) => `sa_fh${n}`)],
+  ["sa_sy0", MH_SY.slice(1).map(([k]) => k)], ["sa_sl1", ["sa_sl2", "sa_sl3", "sa_sl4"]]]
+  .concat(MH_MI.filter((G) => G.items[0][1] === "無").map((G) => [G.items[0][0], G.items.slice(1).map(([k]) => k)]));
+// 打了說明就勾前面的方框
+Object.assign(RTW_TEXTBOX, { sa_hx7_t: "sa_hx7", sa_fh7_t: "sa_fh7", sa_r4_t: "sa_r4", sa_sl4_t: "sa_sl4", sa_sy4_t: "sa_sy4", mi_w5_t: "mi_w5" });
+for (const G of MH_MI) for (const [k, , t] of G.items) if (t) RTW_TEXTBOX[`${k}_t`] = k;
+for (const [k, , t] of MH_ACT_ITEMS) { if (t === "t") RTW_TEXTBOX[`${k}_t`] = k; if (t === "d") { RTW_TEXTBOX[`${k}_from`] = k; RTW_TEXTBOX[`${k}_to`] = k; } }
+// 勾了子項目自動勾上一層（個人心理狀況、睡眠）
+for (const [k] of MH_PSY) RTW_PARENT[k] = "sa_r8";
+for (const [k] of MH_SLP) RTW_PARENT[k] = "sa_r9";
+// 填了妊娠／分娩後那一行的欄位：自動選那一個
+const MH_STAGE_OF = { sa_wk: "妊娠", sa_edd: "妊娠", sa_multi: "妊娠", sa_dlv: "分娩後", sa_bf: "分娩後",
+  mi_wk: "妊娠", mi_edd: "妊娠", mi_dlv: "分娩後", mi_bf: "分娩後" };
+// 自動帶的欄位（基本資料、日期、從 ①② 帶到 ③ 的）不算「有填」
+const MH_AUTO = new Set(["wa_unit", "wa_date", "sa_date", "sa_age", "sa_title", "mi_date", "mi_age", "mi_title", "mi_stage", "mi_wk", "mi_edd", "mi_dlv", "mi_bf", "mi_level"]);
+const mhAnyOf = (re) => (c) => !!c && Object.keys(c).some((k) => re.test(k) && !MH_AUTO.has(k) && c[k] !== "" && c[k] !== false);
+const MH_ANY = { mhwork: mhAnyOf(/^wa_/), mhself: mhAnyOf(/^sa_/), mhiv: mhAnyOf(/^mi_/) };
+// 表格裡的單選（有／無／可能有影響）：只有圓圈，欄名在表頭
+const mhRd3 = (k, label) => { const n = `f${++uid}_${k}`; return MH_YN3.map((v) => `<td><label class="f-ck f-c"><input type="radio" name="${n}" data-k="${k}" value="${v}" aria-label="${esc(label)}：${v}"></label></td>`).join(""); };
+function mhWorkForm() {
+  let h = `<section class="f-form rtwf mhf" data-form="mhwork"><h3>母性健康保護工作場所環境及作業危害評估表</h3>`;
+  h += `<div class="f-line">評估單位 ${tx("wa_unit", "f-l")} <span class="f-muted">（以各二級單位並分廠站進行評估；自動帶這個人的單位，可以修改）</span></div>`;
+  h += `<div class="rp-yn-h"><span>危害類型（每一項選「有」「無」或「可能有影響」）</span><button type="button" class="btn small" data-mh-allno>沒選的都選「無」</button></div>`;
+  h += `<div class="tbl-wrap"><table class="mh-wa"><thead><tr><th scope="col">危害類型</th>${MH_YN3.map((v) => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [g, name, items] of MH_WA) {
+    h += `<tr class="mh-cat"><th scope="rowgroup" colspan="4">${esc(name)}</th></tr>`;
+    for (const [k, label, t] of items) {
+      const note = t ? (k === "wa_o9" ? ` ${tx(`${k}_t`, "f-l")}` : `：（請敘明物質）${tx(`${k}_t`, "f-l")}`) : "";
+      h += `<tr data-g="${k}"><th scope="row">${esc(label)}${note}</th>${mhRd3(k, label.replace(/：$/, ""))}</tr>`;
+    }
+    if (g === "c") h += `<tr class="mh-note"><td colspan="4">備註：第1、2題請參閱附件8.6「具有生殖毒性、生殖細胞致突變性物質」</td></tr>`;
+  }
+  h += `</tbody></table></div>`;
+  h += `<fieldset class="f-sec"><legend>評估結果（風險等級）</legend>` +
+    `<div class="f-q" data-g="wa_level">${rd("wa_level", MH_LEVELS)}<div class="f-note">請參閱「參考：風險危害分級參考表」進行單位風險等級評估。</div></div>` +
+    `<div class="f-line">單位育齡期(15-49歲)之女性勞工人數 ${num("wa_n", "f-s")} 人</div>` +
+    `<div class="f-line">其中 <span data-g="wa_preg">${rd("wa_preg", ["無", "有"])}（${num("wa_preg_n", "f-s")} 人）妊娠</span>，` +
+    `<span data-g="wa_post">${rd("wa_post", ["無", "有"])}（${num("wa_post_n", "f-s")} 人）分娩後未滿1年及哺乳中</span>。</div>` +
+    `<div class="f-line">評估日期 ${dt("wa_date")}</div>` + MH_SIG_WA.slice(0, 4).map(([k, l]) => sigField(`sig_${k}`, l)).join("") +
+    `<p class="f-note">${MH_SIG_NOTE}</p></fieldset>`;
+  h += `<fieldset class="f-sec"><legend>安全衛生室(醫護人員)評估填寫</legend>` +
+    `<div class="f-q f-col" data-g="wa_sum"><div>總結</div>${rd("wa_sum", MH_SUM.map((x) => x[0]), MH_SUM.map((x) => x[1]))}</div>` +
+    MH_SIG_WA.slice(4).map(([k, l]) => sigField(`sig_${k}`, l)).join("") + `<p class="f-note">${MH_SIG_NOTE}</p></fieldset>`;
+  return h + "</section>";
+}
+// 妊娠／分娩後那兩行（② ③ 共用；p＝欄位字首 sa_／mi_）
+const mhStageHtml = (p, multi) => `<div class="f-q" data-g="${p}stage"><div>目前狀況</div>${rd(`${p}stage`, ["妊娠", "分娩後"], ["妊娠中", "分娩後（未滿一年）"])}</div>` +
+  `<div class="f-sub">妊娠：週數 ${num(`${p}wk`, "f-s")} 週；預產期 ${dt(`${p}edd`)}` +
+  (multi ? `<span data-g="${p}multi">；本次妊娠有無多胎情形 ${rd(`${p}multi`, ["無", "有"], ["無", "有（多胞胎）"])}</span>` : "") + `</div>` +
+  `<div class="f-sub">分娩後：分娩日期 ${dt(`${p}dlv`)} <span data-g="${p}bf">${rd(`${p}bf`, ["哺乳", "未哺乳"])}</span></div>`;
+function mhSelfForm() {
+  const hx = (p) => `<div class="f-wrap" data-g="${p}">${MH_HX.map(([n, l]) => ck(`${p}${n}`, esc(l))).join("")}${tx(`${p}7_t`, "f-m", "其他")}</div>`;
+  let h = `<section class="f-form rtwf mhf" data-form="mhself"><h3>妊娠及分娩後未滿一年之勞工健康情形自我評估表</h3>` +
+    `<p class="f-note mh-c">（勞工本人填寫，可參閱孕婦健康手冊）</p>`;
+  h += `<div class="f-line">填寫日期 ${dt("sa_date")}</div>`;
+  h += `<fieldset class="f-sec"><legend>一、基本資料</legend><div class="f-grid">` +
+    `<label>年齡 ${num("sa_age", "f-s")} 歲</label><label>職務 ${tx("sa_title", "f-m")}</label><label>目前班別 ${tx("sa_shift", "f-m")}</label></div>` +
+    `<p class="f-note">姓名、單位照最上面的基本資料；年齡、職務自動帶，可以修改。</p>${mhStageHtml("sa_", true)}</fieldset>`;
+  h += `<fieldset class="f-sec"><legend>二、過去疾病史</legend>${hx("sa_hx")}</fieldset>`;
+  h += `<fieldset class="f-sec"><legend>三、家族病史</legend>${hx("sa_fh")}</fieldset>`;
+  h += `<fieldset class="f-sec"><legend>四、婦產科相關病史（參閱孕婦健康手冊）</legend>` +
+    `<div class="f-line">1. 免疫狀況（曾接受疫苗注射或具有抗體）：${MH_IM.map(([k, l]) => ck(k, esc(l))).join("")}</div>` +
+    `<div class="f-line">2. 生產史：懷孕次數 ${num("sa_g", "f-s")} 次，生產次數 ${num("sa_p", "f-s")} 次，流產次數 ${num("sa_ab", "f-s")} 次</div>` +
+    `<div class="f-line">3. 生產方式：自然產 ${num("sa_nsd", "f-s")} 次，剖腹產 ${num("sa_cs", "f-s")} 次，併發症 ${rd("sa_cx", ["否", "是"])} ${tx("sa_cx_t", "f-m", "是：說明")}</div>` +
+    `<div class="f-line">4. 過去懷孕病史：</div><div class="f-sub f-wrap">${MH_OB.map(([k, l]) => ck(k, esc(l))).join("")}</div>` +
+    `<div class="f-line">5. 其他 ${tx("sa_ob_t", "f-l")}</div></fieldset>`;
+  h += `<fieldset class="f-sec"><legend>五、妊娠及分娩後風險因子評估</legend><div class="f-col">` +
+    `<div>${MH_RISK.slice(0, 3).map(([k, l]) => ck(k, esc(l))).join("")}${ck("sa_r4", "藥物，請敘明：")}${tx("sa_r4_t", "f-m")}</div>` +
+    `<div>${MH_RISK.slice(4, 6).map(([k, l]) => ck(k, esc(l))).join("")}</div><div>${ck("sa_r7", esc(MH_RISK[6][1]))}</div>` +
+    `<div>${ck("sa_r8", "個人心理狀況：")}${MH_PSY.map(([k, l]) => ck(k, l)).join("")}</div>` +
+    `<div>${ck("sa_r9", "睡眠：")}${MH_SLP.map(([k, l]) => ck(k, l)).join("")}${tx("sa_sl4_t", "f-m")}</div></div></fieldset>`;
+  h += `<fieldset class="f-sec"><legend>六、自覺徵狀</legend><div class="f-wrap" data-g="sa_sy">${MH_SY.map(([k, l]) => ck(k, l + (k === "sa_sy4" ? "：" : ""))).join("")}${tx("sa_sy4_t", "f-m")}</div></fieldset>`;
+  return h + `<p class="f-note">備註：請於面談時將此表單及孕婦健康手冊交予勞工健康服務醫師或護理人員。</p>` +
+    `<div class="mh-sigs">${sigField("sig_sa_emp", "勞工簽名", "emp")}</div><p class="f-note">${MH_SIG_NOTE}要先填「填寫日期」才能簽。</p></section>`;
+}
+function mhActHtml(act) {
+  return MH_ACT[act].map(([head, xs]) => `<div class="mh-grp">${esc(head)}</div><div class="f-sub f-col">` + xs.map(([k, l, t]) =>
+    (t === "t" ? `<div>${ck(k, `${esc(l)}：`)}${tx(`${k}_t`, "f-l")}</div>` : t === "d" ? `<div>${ck(k, `${esc(l)}：`)}${dt(`${k}_from`)} 至 ${dt(`${k}_to`)}</div>` : ck(k, esc(l)))).join("") + "</div>").join("");
+}
+function mhIvForm() {
+  const items = (G) => `<div class="f-col" data-g="mi_${G.k}">${G.items.map(([k, l, t]) => (t ? `<div>${ck(k, `${esc(l)}：`)}${tx(`${k}_t`, "f-m")}</div>` : ck(k, esc(l)))).join("")}</div>`;
+  const blk = (Gs, act) => `<div class="mh-blk"><div class="mh-2col"><div>${Gs.map((G) => `<h4>${esc(G.name)}</h4><div class="mh-sub">危害項目</div>${items(G)}`).join("")}</div>` +
+    `<div><h4 class="mh-acth">工作改善及預防${Gs.length > 1 ? `<span class="f-muted">（${Gs.map((G) => G.name).join("、")}共用）</span>` : ""}</h4>${mhActHtml(act)}</div></div></div>`;
+  let h = `<section class="f-form rtwf mhf" data-form="mhiv"><h3>母性健康保護面談及工作適性安排建議表</h3><p class="f-note mh-c">（由職醫或勞工健康服務醫師填寫）</p>`;
+  h += `<div class="f-line">評估日期 ${dt("mi_date")}</div>`;
+  h += `<fieldset class="f-sec"><legend>基本資料</legend><div class="f-grid"><label>年齡 ${num("mi_age", "f-s")} 歲</label><label>職務 ${tx("mi_title", "f-m")}</label></div>` +
+    `<p class="f-note">姓名、單位照最上面的基本資料；年齡、職務、妊娠／分娩後的資料自動帶「② 員工自填」的，可以修改。</p>${mhStageHtml("mi_", false)}` +
+    `<div class="f-line" data-g="mi_level">工作場所環境風險等級為 ${rd("mi_level", MH_LEVELS)} <span class="f-muted">（自動帶「① 工作場所評估」的評估結果）</span></div></fieldset>`;
+  h += `<fieldset class="f-sec"><legend>工作適性建議表</legend>` +
+    `<div class="rp-yn-h"><span>危害項目沒有的請勾「無」</span><button type="button" class="btn small" data-mh-ivnone>沒勾的類別都勾「無」</button></div>` +
+    blk([MH_MI[0]], "pa") + blk([MH_MI[1]], "ca") + blk([MH_MI[2], MH_MI[3]], "ea") + blk([MH_MI[4]], "oa") + `</fieldset>`;
+  h += `<fieldset class="f-sec"><legend>面談指導及母性健康管理分級採行分級管理</legend>` +
+    `<div class="f-q f-col" data-g="mi_mg">${rd("mi_mg", MH_MG.map((x) => x[0]), MH_MG.map((x) => x[1]))}</div>` +
+    `<label class="f-wide">健康指導 ${ta("mi_guide", 4)}</label>` +
+    `<div class="f-grid"><label>面談醫師(含醫師字號) ${tx("mi_doc", "f-m")}</label><label>健康服務護理人員 ${tx("mi_nurse", "f-m")}</label><label>職業安全衛生人員 ${tx("mi_osh", "f-m")}</label></div>` +
+    `<div class="mh-sigs">${sigField("sig_mi_emp", "勞工簽名", "emp")}${sigField("sig_mi_doc", "面談醫師")}${sigField("sig_mi_nurse", "健康服務護理人員")}${sigField("sig_mi_osh", "職業安全衛生人員")}</div>` +
+    `<p class="f-note">醫師、護理人員、職安人員可以先打名字，也可以用手機/平板簽（要先填「評估日期」）；都沒有的印出來再簽。</p></fieldset>`;
+  h += `<fieldset class="f-sec"><legend>「第三級管理者」工作適性安排意願（此欄位由評估單位填寫）</legend>` +
+    `<label class="f-wide">健康關懷 ${ta("mi_care", 3)}</label>` +
+    `<div class="f-line">本人（員工）已於 ${dt("mi_w_date")} 與 ${tx("mi_w_who", "f-m")} 面談，並已清楚所處作業環境對健康之影響，及公司所採取之措施，本人同意接受下述之建議：</div>` +
+    `<div class="f-wrap">${MH_WILL.map(([k, l]) => ck(k, l)).join("")}${tx("mi_w5_t", "f-m")}</div>` +
+    `<div class="mh-sigs">${sigField("sig_mi_w_emp", "勞工簽名", "emp")}${sigField("sig_mi_w_boss", "單位主管簽名")}</div>` +
+    `<p class="f-note">勞工、單位主管可以用手機/平板簽（要先填上面的面談日期），沒簽的印出來再簽。</p></fieldset>`;
+  return h + "</section>";
+}
+// 參考：母性健康保護風險危害分級參考表（S2-038-02，照原本的表）
+function mhRefHtml() {
+  const hd = (a) => `<tr class="mh-rh"><th scope="col">${a}</th><th scope="col">第一級管理</th><th scope="col">第二級管理</th><th scope="col">第三級管理</th></tr>`;
+  const cat = (t) => `<tr class="mh-rc"><th colspan="4" scope="colgroup">${t}</th></tr>`;
+  const row = (a, b, c, d) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const ol = (xs) => `<ol>${xs.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+  const chem = `<table class="mh-in"><thead><tr><th rowspan="2" scope="col">有害物＼濃度</th><th colspan="2" scope="colgroup">規定值</th></tr><tr><th scope="col">ppm</th><th scope="col">mg/m<sup>3</sup></th></tr></thead><tbody>` +
+    [["二硫化碳", "5", "15.5"], ["三氯乙烯", "25", "134.5"], ["環氧乙烷", "0.5", "0.9"], ["丙烯醯胺", "", "0.015"], ["次乙亞胺", "0.25", "0.44"],
+      ["砷及其無機化合物（以砷計）", "", "0.005"], ["汞及其無機化合物（以汞計）", "", "0.025"]].map(([a, b, c]) => `<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join("") +
+    `<tr><td colspan="3">註：經採取母性健康保護措施，可改列第二級</td></tr></tbody></table>`;
+  const wt = `<table class="mh-in"><thead><tr><th scope="col">作業別＼重量</th><th scope="col">妊娠中</th><th scope="col">分娩未滿六個月者</th><th scope="col">分娩滿六個月但未滿一年者</th></tr></thead><tbody>` +
+    `<tr><td colspan="4" class="mh-c">規定值（公斤）</td></tr><tr><th scope="row">斷續性作業</th><td>10</td><td>15</td><td>30</td></tr><tr><th scope="row">持續性作業</th><td>6</td><td>10</td><td>20</td></tr>` +
+    `<tr><td colspan="4">註1：該作業佔勞動時間50%以上，即為持續性作業，低於50%則屬斷續性作業。<br>註2：經採取母性健康保護措施，可改列第二級</td></tr></tbody></table>`;
+  return `<section class="f-form mh-ref"><h3>母性健康保護風險危害分級參考表</h3>` +
+    `<p class="f-note">「① 工作場所環境及作業危害評估表」的評估結果（風險等級）、「③ 面談及工作適性安排建議表」的管理分級，照這張表判斷。只供參考，不用填。</p>` +
+    `<div class="tbl-wrap"><table class="mh-rt"><tbody>` +
+    cat("物理性危害") + hd("風險等級") + row("噪音", "TWA&lt;80分貝", "TWA 80~85分貝", "TWA ≧85分貝") +
+    `<tr><th scope="row">游離輻射</th><td colspan="3">請依照「游離輻射防護安全標準」之規定辦理</td></tr>` +
+    row("異常氣壓作業", "-", "-", "暴露於高壓室內或潛水作業") +
+    cat("化學性危害") + hd("危害項目") +
+    row("鉛作業", "血中鉛濃度低於5μg/dl 者", "血中鉛濃度在5μg/dl以上未達10μg/dl", "血中鉛濃度在10μg/dl 以上者或<br>空氣中鉛及其化合物濃度，超過0.025mg/m<sup>3</sup>") +
+    `<tr><th scope="row" rowspan="2">危害性化學品</th><td>-</td><td>暴露於具有依國家標準CNS15030分類屬生殖性毒性物質、生殖性細胞致突變性，或其他對哺乳功能有不良影響之化學品</td>` +
+    `<td>暴露於屬生殖性毒性物質第一級、生殖性細胞致突變性物質第一級之化學品(請參考附件二化學品清單)</td></tr>` +
+    `<tr><td>作業場所空氣中暴露濃度低於容許暴露標準十分之一。</td><td>作業場所空氣中暴露濃度在容許暴露標準十分之一以上未達二分之一。</td><td>作業場所空氣中暴露濃度在容許暴露標準二分之一以上。</td></tr>` +
+    row("處理危害性化學品，其工作場所空氣中危害性化學品濃度，超過表定規定值者。", "-", "-", chem) +
+    cat("生物性危害") + hd("危害項目") +
+    row("微生物", "", ol(["暴露於德國麻疹、B型肝炎或水痘感染之作業，但已具免疫力。", "暴露於於B型肝炎、C型肝炎或人類免疫缺乏病毒感染之作業，但無從事會有血液或體液風險感染之工作。",
+      "暴露於肺結核感染之作業，經醫師評估可能影響母體、胎兒或嬰兒健康者。"]),
+    ol(["暴露於弓形蟲感染之作業。", "暴露於德國麻疹感染之作業，且無免疫力者。", "暴露於B型肝炎、C型肝炎或人類免疫缺乏病毒感染之作業，且從事會有血液或體液風險感染之工作。",
+      "暴露於水痘感染之作業，且無免疫力者。", "暴露於肺結核感染之作業，經醫師評估有危害母體、胎兒或嬰兒健康者。"])) +
+    cat("人因性危害") + hd("危害項目") +
+    row("以人工提舉、放、推、拉、搬運或移動重物", "-", "以人工提舉、放、推、拉、搬運或移動重物，，經醫師評估可能影響母體、胎兒或嬰兒健康者。", "以人工提舉、放、推、拉、搬運或移動重物，經醫師評估有危害母體、胎兒或嬰兒健康者") +
+    row("一定重量以上重物處理工作<br>(以工作性質是否經常以徒手搬運重物為原則)", "-", "-", wt) +
+    cat("其他") + hd("危害項目") +
+    row("職業安全衛生法第30條第1項第5款至第14款或第2項第3至第5款之危險性或有害性工作", "-", "-",
+      "從事「妊娠與分娩後女性及未滿18歲勞工禁止從事危險性或有害性工作認定標準」之附表二或附表三所列項目；經採取母性健康保護措施者，可改列第二級。") +
+    `</tbody></table></div><p class="f-note">表單編號S2-038-02</p></section>`;
+}
+function mhWorkMissing(el) {
+  const c = collect(el), out = [];
+  for (const [k, l, t] of MH_WA_ITEMS) if (!c[k] && (k !== "wa_o9" || c[`${k}_t`])) out.push([k, l.replace(/^\d+\.\s*/, "")]);
+  if (!c.wa_level) out.push(["wa_level", "評估結果（風險等級）"]);
+  return out;
+}
+function mhSelfMissing(el) {
+  const c = collect(el), out = [];
+  if (!c.sa_stage) out.push(["sa_stage", "目前狀況（妊娠中或分娩後）"]);
+  for (const [g, l] of [["sa_hx", "二、過去疾病史"], ["sa_fh", "三、家族病史"]]) if (!MH_HX.some(([n]) => c[`${g}${n}`])) out.push([g, `${l}（沒有請勾「無」）`]);
+  if (!MH_SY.some(([k]) => c[k])) out.push(["sa_sy", "六、自覺徵狀（沒有請勾「無」）"]);
+  return out;
+}
+function mhIvMissing(el) {
+  const c = collect(el), out = [];
+  for (const G of MH_MI.slice(0, 4)) if (!G.items.some(([k]) => c[k])) out.push([`mi_${G.k}`, `${G.name}的危害項目（沒有請勾「無」）`]);
+  if (!c.mi_mg) out.push(["mi_mg", "面談指導及母性健康管理分級"]);
+  return out;
+}
+Object.assign(RTW_FORM, {
+  mhwork: [mhWorkForm, mhWorkMissing, "＊每一項危害都要選「有」「無」或「可能有影響」（可以先按「沒選的都選無」，再把有的改掉）；評估結果（風險等級）一定要選。"],
+  mhself: [mhSelfForm, mhSelfMissing, "＊目前狀況、二、三、六一定要填（沒有的勾「無」）；其他照實際情形填。"],
+  mhiv: [mhIvForm, mhIvMissing, "＊物理性、化學性、人因性、工作壓力/職場暴力的危害項目都要勾（沒有的勾「無」）；管理分級一定要選。"],
+});
+// 母性健康保護表單另外的動作：「無」跟其他選項互斥、沒選的都選無、填了妊娠／分娩後的欄位自動選那一個
+function mhBind(el) {
+  if (el._mhBind) return;
+  el._mhBind = true;
+  const pick = (k, v) => { const y = el.querySelector(`[data-k="${k}"][value="${v}"]`); if (y && !y.checked) { y.checked = true; return true; } return false; };
+  el.addEventListener("click", (e) => {
+    if (e.target.closest("[data-mh-allno]")) {
+      for (const [k] of MH_WA_ITEMS) if (k !== "wa_o9" && !el.querySelector(`[data-k="${k}"]:checked`)) pick(k, "無");
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (e.target.closest("[data-mh-ivnone]")) {
+      for (const G of MH_MI.slice(0, 4)) if (!G.items.some(([k]) => (el.querySelector(`[data-k="${k}"]`) || {}).checked)) { const y = el.querySelector(`[data-k="${G.items[0][0]}"]`); if (y) y.checked = true; }
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  const stage = (t) => {
+    const k = t && t.dataset ? t.dataset.k : "", s = MH_STAGE_OF[k];
+    if (s && String(t.type === "radio" ? (t.checked ? t.value : "") : t.value || "").trim()) pick(k.slice(0, 3) + "stage", s);
+    if (k === "sa_cx_t" && String(t.value || "").trim()) pick("sa_cx", "是");
+    if (k === "wa_preg_n" && +t.value > 0) pick("wa_preg", "有");
+    if (k === "wa_post_n" && +t.value > 0) pick("wa_post", "有");
+  };
+  el.addEventListener("input", (e) => stage(e.target));
+  el.addEventListener("change", (e) => {
+    const t = e.target, k = t && t.dataset ? t.dataset.k : "";
+    stage(t);
+    if (t.type === "checkbox" && t.checked) for (const [none, others] of MH_NONE) {
+      if (k === none) others.forEach((x) => { const y = el.querySelector(`[data-k="${x}"]`); if (y) y.checked = false; });
+      else if (others.includes(k)) { const y = el.querySelector(`[data-k="${none}"]`); if (y) y.checked = false; }
+    }
+  });
+}
+// 年齡（那一天的實歲）：birth、day＝yyyy-mm-dd
+const mhAge = (birth, day) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth || ""), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || "");
+  return m && d ? String(+d[1] - +m[1] - (+d[2] * 100 + +d[3] < +m[2] * 100 + +m[3] ? 1 : 0)) : "";
+};
+// 畫面、Word 要顯示的內容：沒填的先帶（填過的照填的）。P＝{ birth, unit, title }；today＝yyyy-mm-dd
+// ① 評估單位、評估日期；② 填寫日期、年齡、職務；③ 評估日期、年齡、職務、妊娠／分娩後（照 ②）、風險等級（照 ①）
+function mhShown(step, c, P, today) {
+  const out = Object.assign({}, c || {});
+  const set = (k, v) => { if ((out[k] === undefined || out[k] === "") && v !== undefined && v !== "") out[k] = v; };
+  P = P || {};
+  if (step === "mhwork") { set("wa_unit", P.unit); if (!MH_ANY.mhwork(c)) set("wa_date", today); }
+  if (step === "mhself") {
+    if (!MH_ANY.mhself(c)) set("sa_date", today);
+    set("sa_age", mhAge(P.birth, out.sa_date || today)); set("sa_title", P.title);
+  }
+  if (step === "mhiv") {
+    if (!MH_ANY.mhiv(c)) set("mi_date", today);
+    set("mi_age", out.sa_age || mhAge(P.birth, out.mi_date || today)); set("mi_title", out.sa_title || P.title);
+    for (const k of ["stage", "wk", "edd", "dlv", "bf"]) set(`mi_${k}`, out[`sa_${k}`]);
+    set("mi_level", out.wa_level);
+  }
+  return out;
+}
+// 保護期間到哪一天：分娩日期（沒有就預產期）後滿一年；都沒填 → 紀錄日期後一年（yyyy-mm-dd；算不出來 → ""）
+function mhEnd(c, date) {
+  c = c || {};
+  const base = [c.sa_dlv, c.mi_dlv, c.sa_edd, c.mi_edd, date].find((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || ""));
+  return base ? `${+base.slice(0, 4) + 1}${base.slice(4)}` : "";
+}
+// 健康總覽、月曆用的摘要
+function mhBrief(c) {
+  c = c || {};
+  const pick = (list) => list.filter(([k]) => c[k] === true);
+  const work = MH_ANY.mhwork(c) ? {
+    level: c.wa_level || "", sum: c.wa_sum || "",
+    hits: MH_WA_ITEMS.filter(([k]) => c[k] === "有" || c[k] === "可能有影響").map(([k, l]) => `${l.replace(/^\d+\.\s*/, "").replace(/：$/, "")}${c[`${k}_t`] ? `（${c[`${k}_t`]}）` : ""}${c[k] === "可能有影響" ? "（可能有影響）" : ""}`),
+  } : null;
+  const stageOf = (p) => (c[`${p}stage`] === "妊娠" ? `妊娠${c[`${p}wk`] ? ` ${c[`${p}wk`]} 週` : ""}${c[`${p}edd`] ? `，預產期 ${isoRoc(c[`${p}edd`])}` : ""}${c[`${p}multi`] === "有" ? "，多胞胎" : ""}`
+    : c[`${p}stage`] === "分娩後" ? `分娩後${c[`${p}dlv`] ? `（${isoRoc(c[`${p}dlv`])} 分娩）` : ""}${c[`${p}bf`] ? `，${c[`${p}bf`]}` : ""}` : "");
+  const hx = (g) => MH_HX.slice(1).filter(([n]) => c[`${g}${n}`]).map(([n, l]) => (n === "7" && c[`${g}7_t`] ? `其他：${c[`${g}7_t`]}` : l));
+  const self = MH_ANY.mhself(c) ? {
+    stage: stageOf("sa_"), hx: hx("sa_hx"), fh: hx("sa_fh"),
+    ob: pick(MH_OB).map(([, l]) => l).concat(c.sa_cx === "是" ? [`生產併發症${c.sa_cx_t ? `：${c.sa_cx_t}` : ""}`] : []),
+    risk: pick(MH_RISK).map(([k, l]) => (k === "sa_r4" && c.sa_r4_t ? `藥物：${c.sa_r4_t}` : k === "sa_r8" ? `心理狀況${pick(MH_PSY).length ? `：${pick(MH_PSY).map((x) => x[1]).join("、")}` : ""}`
+      : k === "sa_r9" ? `睡眠${pick(MH_SLP).length ? `：${pick(MH_SLP).map(([x, y]) => (x === "sa_sl4" && c.sa_sl4_t ? c.sa_sl4_t : y)).join("、")}` : ""}` : l)),
+    sym: MH_SY.slice(1).filter(([k]) => c[k]).map(([k, l]) => (k === "sa_sy4" && c.sa_sy4_t ? c.sa_sy4_t : l)),
+  } : null;
+  const iv = MH_ANY.mhiv(c) ? {
+    mg: c.mi_mg || "", level: c.mi_level || "",
+    hz: MH_MI.flatMap((G) => G.items.filter(([k, l]) => c[k] && l !== "無").map(([k, l, t]) => `${l}${t && c[`${k}_t`] ? `：${c[`${k}_t`]}` : ""}`)),
+    act: [...new Set(MH_ACT_ITEMS.filter(([k]) => c[k]).map(([k, l, t]) => (t === "t" && c[`${k}_t`] ? `${l}：${c[`${k}_t`]}` : t === "d" && (c[`${k}_from`] || c[`${k}_to`]) ? `休假 ${isoRoc(c[`${k}_from`]) || "　"}～${isoRoc(c[`${k}_to`]) || "　"}` : l)))],
+    will: MH_WILL.filter(([k]) => c[k]).map(([k, l]) => (k === "mi_w5" && c.mi_w5_t ? `其他：${c.mi_w5_t}` : l)),
+  } : null;
+  return { work, self, iv };
+}
+// 小視窗上每一頁的標籤
+function mhTag(step, c) {
+  c = c || {};
+  if (step === "mhref") return "";
+  if (step === "mhwork" && c.wa_level) return `（${c.wa_level}）`;
+  if (step === "mhiv" && c.mi_mg) return `（${c.mi_mg}）`;
+  return MH_ANY[step](c) ? "（已填）" : "（未填）";
+}
+const mhApi = (kind) => ({ any: MH_ANY[kind], render: (el, c, o) => { rtwRender(kind, el, c, o); mhBind(el); }, missing: RTW_FORM[kind][1], showMissing: rtwShowMissing });
+const mh = { WA: MH_WA, WA_ITEMS: MH_WA_ITEMS, LEVELS: MH_LEVELS, SUM: MH_SUM, HX: MH_HX, IM: MH_IM, OB: MH_OB, RISK: MH_RISK, PSY: MH_PSY, SLP: MH_SLP, SY: MH_SY,
+  MI: MH_MI, ACT: MH_ACT, MG: MH_MG, WILL: MH_WILL, AUTO: MH_AUTO, SIG_WA: MH_SIG_WA, brief: mhBrief, shown: mhShown, end: mhEnd, age: mhAge, tag: mhTag, refHtml: mhRefHtml,
+  any: (c) => Object.values(MH_ANY).some((f) => f(c)), mhwork: mhApi("mhwork"), mhself: mhApi("mhself"), mhiv: mhApi("mhiv") };
 
 
 // ---------- 手機填寫的員工自填問卷 → QR code（過負荷評估）----------
@@ -3939,6 +4349,7 @@ const QR_KINDS = {
   nmq: { name: "肌肉骨骼症狀調查表", short: "肌肉骨骼調查", who: "emp", api: () => nmq, skip: /^(b_|e_|mj_)/, meta: ["date"] },
   rpself: { name: "呼吸防護生理評估問卷(I)（員工自填）", short: "呼吸防護問卷", who: "emp", api: () => rpApi("rpself"), skip: /^(b_|e_|ps_date$|ps_sex$|ps_ht$|ps_wt$)/, meta: ["date"] },
   wai: { name: "工作適能指數（員工自填）", short: "工作適能指數", who: "emp", api: () => wai, skip: /^(b_|e_|w_date$)/, meta: ["date"] },
+  mhself: { name: "妊娠及分娩後未滿一年之勞工健康情形自我評估表（員工自填）", short: "母性健康自評", who: "emp", api: () => mhApi("mhself"), skip: /^(b_|e_|sa_date$)/, soft: /^(sa_age|sa_title)$/, meta: ["date"] },
   rosa: { name: "ROSA 辦公作業人因檢核表", short: "ROSA", who: "nurse", api: () => rosa, skip: /^e_/, soft: /^b_/, meta: ["date", "id"] },
   baua: { name: "BAuA 身體負荷初篩", short: "BAuA 初篩", who: "nurse", api: () => baua, skip: /^e_/, soft: /^(b_|bu_place$)/, meta: ["date", "id"] },
 };
@@ -4043,8 +4454,11 @@ const SIG_FORMS = {
     tr2_staff: "第二次追蹤：醫護人員簽章", tr2_emp: "第二次追蹤：員工簽章", tr_close: "結案：醫護人員簽章" } },
   F8: { name: "附表八", unit: true, slots: { s_doc: "醫師簽章", s_nurse: "護理人員簽章", s_ot: "職能治療師簽章", s_pt: "物理治療師簽章",
     s_psy: "心理師簽章", s_ph: "公共衛生師簽章", s_osh: "職業安全衛生人員簽章", s_hr: "人力資源管理人員簽章", boss: "部門主管簽章" } },
+  MH: { name: "母性健康保護評估", slots: { wa_s1: "① 承辦人", wa_s2: "① 二級主管", wa_s3: "① 一級主管", wa_s4: "① 副總", wa_s5: "① 安全衛生人員",
+    wa_s6: "① 勞工健康服務醫師", wa_s7: "① 勞工健康服務護理人員", sa_emp: "② 勞工簽名", mi_emp: "③ 勞工簽名", mi_doc: "③ 面談醫師",
+    mi_nurse: "③ 健康服務護理人員", mi_osh: "③ 職業安全衛生人員", mi_w_emp: "③ 工作適性安排意願：勞工簽名", mi_w_boss: "③ 工作適性安排意願：單位主管簽名" } },
 };
-const SIG_EMP_SLOTS = ["HC.emp", "RT.tr1_emp", "RT.tr2_emp"];       // 員工本人簽的格子：簽之前要先同意個資蒐集
+const SIG_EMP_SLOTS = ["HC.emp", "RT.tr1_emp", "RT.tr2_emp", "MH.sa_emp", "MH.mi_emp", "MH.mi_w_emp"];       // 員工本人簽的格子：簽之前要先同意個資蒐集
 const sigIsEmp = (f, s) => SIG_EMP_SLOTS.includes(`${f}.${s}`);
 const sigHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const sigB64 = (bytes) => { let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
@@ -4086,13 +4500,15 @@ function sigDiff(got, want, same) {
   return bad.join("；");
 }
 // 追蹤紀錄每一格對的日期：第一次、第二次追蹤看那次的「已追蹤日期」，結案看「結案日期」；其他表單看最上面的日期（回傳 ""）
-const sigDateKey = (f, s) => (f !== "RT" ? "" : s === "tr_close" ? "t_close" : s.replace(/^tr(\d)_.*$/, "t$1_done"));
+// 母性健康保護：① 評估日期、② 填寫日期、③ 評估日期（工作適性安排意願的兩格看那邊的面談日期）
+const sigDateKey = (f, s) => (f === "MH" ? (/^mi_w_/.test(s) ? "mi_w_date" : `${s.slice(0, 2)}_date`) : f !== "RT" ? "" : s === "tr_close" ? "t_close" : s.replace(/^tr(\d)_.*$/, "t$1_done"));
 // 一筆紀錄 → { f, id, vals: 簽名欄的值, date(簽名欄) }；沒有簽名欄的紀錄 → null
 function sigRecord(rec) {
   const c = (rec && rec["內容"]) || {}, k = rec && rec["種類"], day = String((rec && rec["日期"]) || "");
   if (k === "健康諮詢") return { f: "HC", id: String(rec["職工編號"] || ""), vals: c["畫面"] || {}, date: () => day };
   if (k === "附表八") return { f: "F8", id: String(c.company || "").trim() || "中聯資源", vals: c, date: () => day };
   if (k === "適性配工評估" || k === "適性配工追蹤") return { f: "RT", id: String(rec["職工編號"] || ""), vals: c, date: (s) => String(c[sigDateKey("RT", s)] || "") };
+  if (k === "母性健康保護評估") return { f: "MH", id: String(rec["職工編號"] || ""), vals: c, date: (s) => String(c[sigDateKey("MH", s)] || "") };
   return null;
 }
 // 紀錄裡每一個有核對資料的簽名 → [{ s: 簽名欄, label, q }]
@@ -4256,9 +4672,8 @@ const qr = { KINDS: QR_KINDS, schema: qrSchema, pack: qrPack, unpack: qrUnpack, 
 root.PRForms = { owqr, qr, sig, render, collect, fill, setHead, burnout, bsrs, shiftHeader, owFields, OW_EXTRA, FORMS, RADIO, riskEval, EVAL_TABLES: { T1_ROWS, T2_ROWS, T3_ROWS, T5, T6 },
   renderEval, evalCollect, withAutoRisk, EVAL_KEYS, T5, T6, EMPLOYEE, missing, showMissing, ivDone, empDone, rosa, baua, nmq, kim, manual,
   kim_lhc: kimApi("lhc"), kim_mho: kimApi("mho"), kim_pp: kimApi("pp"), kim_bf: kimApi("bf"), kim_bm: kimApi("bm"), kim_abp: kimApi("abp"),
-  wai, rtw, rtwtr, rp };
+  wai, rtw, rtwtr, rp, mh };
 })(typeof window !== "undefined" ? window : globalThis);
-
 
 </script>
 <script>
@@ -4299,6 +4714,11 @@ function trim(k) {
     el.querySelectorAll(".f-muted, .f-note, p, small").forEach((x) => { if (/^性別、身高、體重自動帶/.test(x.textContent.trim())) x.remove(); });
   }
   if (k === "wai") rm("w_date", ".f-line");
+  if (k === "mhself") {                          // 母性健康保護 ② 員工自填：填寫日期、簽名欄平台會處理；姓名、單位平台會帶
+    rm("sa_date", ".f-line");
+    el.querySelectorAll(".sig-f, .mh-sigs").forEach((x) => x.remove());
+    el.querySelectorAll(".f-note").forEach((x) => { if (/^(姓名、單位照最上面|簽名可以用手機)/.test(x.textContent.trim())) x.remove(); });
+  }
   el.querySelectorAll("input, textarea").forEach((x) => x.setAttribute("autocomplete", "off"));
 }
 function draw(k, c) {
