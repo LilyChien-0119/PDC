@@ -4341,7 +4341,9 @@ const owqr = { PREFIX: OWQR_PREFIX, schema: owqrSchemaOf, schemaOf: owqrSchema, 
 // 每一種表單：手機上要填的題目＝平台畫出來的欄位，扣掉平台會帶的（skip）；soft＝手機上可以填、空白的話平台照原本帶的（性別、年齡）
 // meta：放在資料前面的文字（date 填寫／評估日期、id 員工編號）
 // 內容：「CHC2.表單.題目版本.資料」；資料＝meta 文字 → 方框（1 bit）→ 單選（剛好放得下選項數的 bit 數）→ 文字（長度＋UTF-8），base64url
-// （「CHCOW1.」：第一版手機頁的過負荷問卷，照舊讀得懂）
+// （「CHCOW1.」：第一版手機頁的過負荷問卷）
+// 員工自填（who: emp）：「CHC3.表單.題目版本.核對資料.資料」；核對資料＝員工編號（員工在手機上填）＋隨機碼（每次按「完成」重新產生），
+// 掃回平台時核對工號跟現在打開的人、名冊上有沒有這個人、同一張有沒有掃過；資料跟 CHC2./CHCOW1. 一樣。沒有核對資料的（舊版手機頁）不收
 const QR_KINDS = {
   ow: { name: "過負荷評估問卷（員工自填）", short: "過負荷問卷", who: "emp", note: "包含過負荷評估問卷、過勞量表、心情溫度計",
     render: (el, c, o) => render(el, c || {}, Object.assign({}, o || {}, { forms: EMPLOYEE })), missing: (el) => missing(el), showMissing: (el, m, s) => showMissing(el, m, s),
@@ -4383,7 +4385,17 @@ function qrSchema(kind) {
 const b64u = (bytes) => { let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const bitsOf = (n) => { let w = 1; while ((1 << w) < n + 1) w++; return w; };
 function qrPack(kind, c, meta) {
-  const S = qrSchema(kind);
+  const S = qrSchema(kind), body = qrPack2(kind, c, meta, S);
+  if (QR_KINDS[kind].who !== "emp") return body;
+  const mb = [], enc = new TextEncoder();
+  for (const v of [String((meta || {}).id || "").trim().toUpperCase().slice(0, 40), (meta || {}).n || sigNonce()]) {
+    const u = enc.encode(v); let n = u.length;
+    do { mb.push((n & 0x7f) | (n > 0x7f ? 0x80 : 0)); n >>= 7; } while (n);
+    mb.push(...u);
+  }
+  return `CHC3.${kind}.${S.ver}.${b64u(mb)}.${body.slice(body.lastIndexOf(".") + 1)}`;
+}
+function qrPack2(kind, c, meta, S) {
   if (kind === "ow") return owqrPack(c, S);              // 過負荷問卷：跟第一版一樣的格式
   const bytes = [], enc = new TextEncoder();
   const str = (v, max) => { const u = enc.encode(String(v ?? "").trim().slice(0, max)); let n = u.length; do { bytes.push((n & 0x7f) | (n > 0x7f ? 0x80 : 0)); n >>= 7; } while (n); bytes.push(...u); };
@@ -4399,7 +4411,31 @@ function qrPack(kind, c, meta) {
   return `CHC2.${kind}.${S.ver}.${b64u(bytes)}`;
 }
 // → { kind, c, meta }；不是平台的 QR code → { bad }；題目版本不一樣 → { kind, old }
+// 員工自填的：多帶 meta.id（員工編號）、meta.n（隨機碼）；舊版手機頁做的（沒有核對資料）→ { kind, noid }
 function qrUnpack(s) {
+  s = String(s || "").trim();
+  const m3 = /^CHC3\.([a-z_]+)\.([0-9a-f]{8})\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]*)$/.exec(s);
+  if (m3) {
+    const kind = m3[1];
+    if (!QR_KINDS[kind] || QR_KINDS[kind].who !== "emp") return { bad: true };
+    if (m3[2] !== qrSchema(kind).ver) return { kind, old: true };
+    let id = "", n = "";
+    try {
+      const b = Uint8Array.from(atob(m3[3].replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0)), dec = new TextDecoder();
+      let p = 0;
+      const str = () => { let k = 0, sh = 0, x; do { x = b[p++]; if (x === undefined) throw new Error("短少"); k |= (x & 0x7f) << sh; sh += 7; } while (x & 0x80); const v = dec.decode(b.slice(p, p + k)); p += k; return v; };
+      id = str(); n = str();
+    } catch (e) { return { bad: true }; }
+    if (!id || !/^[a-z0-9]{8,24}$/.test(n)) return { bad: true };
+    const r = qrUnpack2(kind === "ow" ? `CHCOW1.${m3[2]}.${m3[4]}` : `CHC2.${kind}.${m3[2]}.${m3[4]}`);
+    if (r.bad || r.old) return r;
+    return Object.assign(r, { kind, meta: Object.assign({}, r.meta, { id, n }) });
+  }
+  const r = qrUnpack2(s);
+  if (r.kind && QR_KINDS[r.kind] && QR_KINDS[r.kind].who === "emp" && !r.bad && !r.old) return { kind: r.kind, noid: true };
+  return r;
+}
+function qrUnpack2(s) {
   s = String(s || "").trim();
   if (/^CHCOW1\./.test(s)) { const r = owqrUnpack(s, qrSchema("ow")); return r.c ? { kind: "ow", c: r.c, meta: {} } : Object.assign({ kind: "ow" }, r); }
   const m = /^CHC2\.([a-z_]+)\.([0-9a-f]{8})\.([A-Za-z0-9_-]*)$/.exec(s);
@@ -4863,7 +4899,7 @@ function page() {
   editing = "";
   const nurse = kind && K[kind].who === "nurse", menu = !kind;
   $("menu").hidden = !(menu || k === "list");
-  $("idBar").hidden = !nurse;
+  $("idBar").hidden = !kind;                                  // 員工自填、現場評估都要員工編號
   $("doneBar").hidden = !kind;
   $("backLink").hidden = !(nurse || k === "list");
   $("list").hidden = !(nurse || k === "list" || (menu && drafts().length));
@@ -4884,6 +4920,7 @@ function page() {
     $("safe").textContent = "這個網頁不會把你的回答傳到網路，也不會存在手機裡；關掉網頁就清除了。";
     $("safe").className = "m-safe";
     $("go").textContent = "完成，產生 QR code";
+    $("pid").value = ""; $("editNote").textContent = "";
   } else {
     $("sub").textContent = "現場評估：填好員工編號、評估項目，按「存到清單」。回到筆電打開那個人的表單按「掃描手機」，再在清單按「顯示 QR code」。";
     $("safe").textContent = "評估結果會暫存在這支手機的瀏覽器（不會傳到網路）；掃進電腦後請在清單刪除。";
@@ -4937,9 +4974,12 @@ $("go").addEventListener("click", () => {
   msg("");
   const Q = K[kind], c = F.collect(el);
   if (Q.who === "emp") {
-    showQr("請把手機螢幕對著職護的筆電鏡頭", "螢幕亮度調高，距離鏡頭約 15～25 公分，對準後拿穩。",
-      F.qr.pack(kind, c, { date: todayIso() }),
-      [{ t: "回去修改", f: hideQr }, { t: "清除重填", danger: true, f: () => { if (confirm("確定要清除這份問卷的所有回答嗎？")) { hideQr(); draw(kind, {}); msg(""); window.scrollTo(0, 0); } } }]);
+    const eid = $("pid").value.trim().toUpperCase();
+    if (!eid) { msg("請在最上面填你的員工編號（工號）"); $("pid").focus(); window.scrollTo(0, 0); return; }
+    $("pid").value = eid;
+    showQr(`員工編號 ${eid}：請把手機螢幕對著職護的筆電鏡頭`, "螢幕亮度調高，放進電腦畫面中間的框框，距離鏡頭約 20～35 公分，拿穩。工號填錯的話，按「回去修改」改好再按一次完成（答案不用重填）。",
+      F.qr.pack(kind, c, { date: todayIso(), id: eid }),
+      [{ t: "回去修改", f: hideQr }, { t: "清除重填", danger: true, f: () => { if (confirm("確定要清除這份問卷的所有回答嗎？")) { hideQr(); draw(kind, {}); $("pid").value = ""; msg(""); window.scrollTo(0, 0); } } }]);
     return;
   }
   const id = $("pid").value.trim();
