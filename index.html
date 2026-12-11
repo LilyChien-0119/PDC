@@ -4888,7 +4888,15 @@ function page() {
   signing = !!sm;
   $("go").disabled = false;
   if (signing) {
-    const token = sm[1] || "", req = token ? F.sig.reqParse(token) : null;
+    // ~核對資料~姓名（姓名只顯示在確認資料上，不算在簽名的核對資料裡）
+    const parts = String(sm[1] || "").split("~"), token = parts[0] || "", req = token ? F.sig.reqParse(token) : null;
+    sgName = "";
+    if (req && parts[1]) {
+      try {
+        const b = Uint8Array.from(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0));
+        sgName = new TextDecoder("utf-8", { fatal: true }).decode(b).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40);
+      } catch (e) { sgName = ""; }
+    }
     // 網址列不留這次的核對資料（免得之後從瀏覽紀錄打開舊的那一次）
     if (req) history.replaceState(null, "", `#${F.sig.isEmp(req.f, req.s) ? "sign-emp" : "sign"}`);
     signPage(req, token);
@@ -4995,13 +5003,16 @@ $("go").addEventListener("click", () => {
 });
 // ---------- 手機/平板簽名（#sign~核對資料：職護、職醫、主管；#sign-emp~核對資料：員工，先顯示個資蒐集同意、勾選同意才能簽）----------
 // 一定要掃電腦上這次產生的簽名 QR 才能簽：畫面上顯示這次要簽的員工編號（附表八是單位）、表單、簽名欄、日期，結果 QR code 帶著同一組資料給電腦核對
-// 簽名用整個螢幕（手機橫放更寬）；沒有姓名；簽名不存、不傳，按「完成」只在畫面上產生 QR code 給職護的筆電掃
+// 簽名用整個螢幕（手機橫放更寬）；員工簽名的確認資料顯示姓名（只在畫面上，不放進簽名）；簽名不存、不傳，按「完成」只在畫面上產生 QR code 給職護的筆電掃
 const SG = F.sig, LW = 3;                    // 線條粗細（螢幕上的像素）
-let sgStrokes = [], sgCur = null, sgPen = false, sgId = null, sgType = "", sgConsent = false, sgReq = null, sgToken = "";
+let sgStrokes = [], sgCur = null, sgPen = false, sgId = null, sgType = "", sgConsent = false, sgReq = null, sgToken = "", sgName = "";
 const cv = $("sigCv");
 function reqCard(q) {
   const form = SG.FORMS[q.f];
-  return `<div class="m-req"><b>這次要簽的是</b><dl><dt>${form.unit ? "單位" : "員工編號"}</dt><dd>${esc(q.id)}</dd><dt>表單</dt><dd>${esc(form.name)}</dd>` +
+  // 員工簽名：個人資料確認（員工編號、姓名、表單、日期）
+  if (SG.isEmp(q.f, q.s) && sgName) return `<div class="m-req"><b>個人資料確認</b><dl><dt>員工編號</dt><dd>${esc(q.id)}</dd><dt>姓名</dt><dd>${esc(sgName)}</dd>` +
+    `<dt>表單</dt><dd>${esc(form.name)}</dd><dt>表單日期</dt><dd>${esc(SG.roc(q.d))}</dd></dl><p>資料不對請不要簽，先跟職護確認。</p></div>`;
+  return `<div class="m-req"><b>${SG.isEmp(q.f, q.s) ? "個人資料確認" : "這次要簽的是"}</b><dl><dt>${form.unit ? "單位" : "員工編號"}</dt><dd>${esc(q.id)}</dd><dt>表單</dt><dd>${esc(form.name)}</dd>` +
     `<dt>簽名欄</dt><dd>${esc(form.slots[q.s])}</dd><dt>表單日期</dt><dd>${esc(SG.roc(q.d))}</dd></dl><p>資料不對請不要簽，先跟職護確認。</p></div>`;
 }
 function signPage(req, token, note) {
