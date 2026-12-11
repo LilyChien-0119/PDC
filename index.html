@@ -4917,7 +4917,7 @@ function page() {
     $("ttl").textContent = k === "list" ? "現場評估清單" : "CHC 手機填寫";
     $("sub").textContent = k === "list" ? "存在這支手機的評估：回到筆電打開那個人的表單，按「掃描手機」，再按這裡的「顯示 QR code」。" : "請選要填的問卷。員工自填的問卷通常是掃職護電腦上的 QR code 直接打開。";
     $("safe").textContent = "這個網頁不會把資料傳到網路。";
-    $("safe").className = "m-safe";
+    $("safe").hidden = false; $("safe").className = "m-safe";
     renderMenu(); renderList();
     return;
   }
@@ -4926,13 +4926,13 @@ function page() {
   if (Q.who === "emp") {
     $("sub").textContent = `${Q.note ? Q.note + "。" : ""}每一題都要填，填完按最下面的「完成，產生 QR code」，再讓職護用電腦掃描。`;
     $("safe").textContent = "這個網頁不會把你的回答傳到網路，也不會存在手機裡；關掉網頁就清除了。";
-    $("safe").className = "m-safe";
+    $("safe").hidden = false; $("safe").className = "m-safe";
     $("go").textContent = "完成，產生 QR code";
     $("pid").value = ""; $("editNote").textContent = "";
   } else {
     $("sub").textContent = "現場評估：填好員工編號、評估項目，按「存到清單」。回到筆電打開那個人的表單按「掃描手機」，再在清單按「顯示 QR code」。";
     $("safe").textContent = "評估結果會暫存在這支手機的瀏覽器（不會傳到網路）；掃進電腦後請在清單刪除。";
-    $("safe").className = "m-safe warn";
+    $("safe").hidden = false; $("safe").className = "m-safe warn";
     $("go").textContent = "存到清單";
     $("pid").value = "";
     $("editNote").textContent = "";
@@ -5021,8 +5021,7 @@ function signPage(req, token, note) {
   $("menu").hidden = true; $("idBar").hidden = true; $("list").hidden = true;
   $("backLink").hidden = false; $("doneBar").hidden = !req;
   $("ttl").textContent = sgConsent ? "員工簽名" : "簽名";
-  $("safe").textContent = "這個網頁不會把簽名傳到網路，也不會存在手機裡；職護掃好後按「掃好了，清除」就清掉了。";
-  $("safe").className = "m-safe";
+  $("safe").textContent = ""; $("safe").hidden = true;          // 簽名頁不放這行說明
   sgStrokes = []; sgCur = null; sgId = null; sgPen = false; dirty = false;
   window.scrollTo(0, 0);
   if (!req) {
