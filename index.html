@@ -1220,6 +1220,60 @@ table.list th .th-sort:focus-visible { outline: 2px solid var(--focus); outline-
 .sig-open .owqr-box svg { width: min(240px, 70vw); }
 @media print { .sig-f .sig-b { display: none !important; } .sig-f .sig-v { border-bottom-color: #000; } .sig-consent summary { display: none; } .sig-consent:not([open]) { display: none; } }
 
+/* ---- 現場危害辨識 css ---- */
+/* 現場危害辨識 */
+.hzf h3 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted, #666); margin-top: 2px; }
+.hzf .hz-base { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.hzf .hz-grp { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.hzf .hz-grp label { white-space: nowrap; }
+.hz-tbl { margin: 12px 0; border: 1px solid var(--line, #ccc); border-radius: 8px; overflow: hidden; }
+.hz-row { display: grid; grid-template-columns: 7.5em minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1fr) 5.5em; border-top: 1px solid var(--line, #ccc); }
+.hz-row:first-child { border-top: 0; }
+.hz-row > div { padding: 8px 10px; border-left: 1px solid var(--line, #ccc); min-width: 0; }
+.hz-row > div:first-child { border-left: 0; }
+.hz-hd { background: #b5432f; color: #fff; font-weight: 700; text-align: center; }
+.hz-hd small { display: block; font-weight: 400; font-size: 11px; opacity: .9; }
+.hz-cat { grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: #fbf1ee; }
+.hz-cat b { font-size: 16px; }
+.hz-cat small { font-size: 11px; color: var(--muted, #666); }
+.hz-c .f-wrap { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.hz-c .f-col { display: flex; flex-direction: column; gap: 2px; }
+.hz-c .f-col > div { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+.hz-c .f-col .f-in.f-s { width: 4.2em; }
+.hz-obs { display: block; margin-top: 6px; background: #f3f4f6; border-left: 3px solid #8a94a6; border-radius: 4px; padding: 4px 6px; font-size: 13px; }
+.hz-obs > span { font-weight: 700; display: block; margin-bottom: 2px; }
+.hz-obs .f-ta { width: 100%; font-size: 13px; }
+.hz-lv { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.hz-lv .f-rd { display: flex; flex-direction: column; gap: 4px; }
+.hz-lv label { white-space: nowrap; }
+.hz-row:has(input[data-k$="_lv"][value="低"]:checked) .hz-lv { background: #e3f6ea; }
+.hz-row:has(input[data-k$="_lv"][value="中"]:checked) .hz-lv { background: #fff4cc; }
+.hz-row:has(input[data-k$="_lv"][value="高"]:checked) .hz-lv { background: #fde1e1; }
+.hz-adv { grid-column: 2 / -1; border-left: 1px solid var(--line, #ccc); border-top: 1px dashed var(--line, #ccc); padding: 6px 10px; font-size: 13px; }
+.hz-adv > span { display: block; font-weight: 600; margin-bottom: 2px; }
+.hz-adv small { font-weight: 400; color: var(--muted, #666); }
+.hz-adv .f-ta { width: 100%; }
+.hz-l { display: none; }
+.hz-plan { border: 2px solid #b5432f; border-radius: 8px; padding: 8px 12px !important; }
+.hz-plan legend { color: #b5432f; font-weight: 700; padding: 0 4px; }
+.hz-plan .f-wrap { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+@media (max-width: 760px) {
+  .hz-hd { display: none; }
+  .hz-row { grid-template-columns: 1fr; }
+  .hz-row > div, .hz-adv { border-left: 0; grid-column: auto; }
+  .hz-cat { grid-row: auto; flex-direction: row; gap: 8px; justify-content: flex-start; }
+  .hz-l { display: block; font-size: 12px; color: var(--muted, #666); font-weight: 600; margin-bottom: 2px; }
+  .hz-lv .f-rd { flex-direction: row; gap: 14px; }
+}
+@media print { .hz-row { break-inside: avoid; } }
+/* 附表八 四、建議採行措施的表格 */
+.f8-hr { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.f8-hr th, .f8-hr td { border: 1px solid var(--line, #ccc); padding: 4px; vertical-align: top; }
+.f8-hr th { background: var(--grid, #f3f4f6); font-weight: 600; text-align: center; }
+.f8-hr td .f-ta, .f8-hr td .f-in { width: 100%; }
+.f8-hr col.c1 { width: 16%; } .f8-hr col.c2 { width: 40%; } .f8-hr col.c3 { width: 40%; } .f8-hr col.c4 { width: 4%; }
+.f8-hz-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* ---- 現場危害辨識 css end ---- */
 </style>
 <style>
 html { -webkit-text-size-adjust: 100%; }
@@ -1300,7 +1354,7 @@ body { background: var(--bg); }
 <p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
 <script>
 // 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
-(function () { var PAGE_VER = "11512162"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+(function () { var PAGE_VER = "11512163"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
   if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
 </script>
 <style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
@@ -4491,6 +4545,106 @@ function owqrSchemaOf() {
 }
 const owqr = { PREFIX: OWQR_PREFIX, schema: owqrSchemaOf, schemaOf: owqrSchema, pack: owqrPack, unpack: owqrUnpack };
 
+// ---------- 現場危害辨識（整合現場觀察、作業環境監測數據、健康檢查結果之綜合評估）：一個單位／作業一份（欄位 hz_）----------
+// 每一類：[代號, 名稱, 副標, 危害辨識與觀察重點, 護理觀察提示, 健康效應與監測指標（[標籤, 單位]，單位＝人／件 有數字格）, 現有防護措施]
+const HZ_CATS = [
+  ["phy", "物理性", "參閱環測報告", ["噪音（>85dB）", "高溫／低溫／溫差", "游離／非游離輻射", "異常氣壓", "全身或局部振動", "安全（感電／跌倒／墜落）"],
+    "現場溝通是否需大聲吼叫？是否有明顯熱源或冷源？地板是否濕滑？",
+    [["聽力異常", "人"], ["輻射異常", "人"], ["職業傷害案件", "件"], ["相關主訴症狀", ""]], ["耳塞／耳罩", "防振手套", "通風／防護衣", "防墜／絕緣設備"]],
+  ["chem", "化學性", "參閱SDS／CCB", ["粉塵／燻煙", "有機溶劑", "特定化學／酸鹼", "生殖毒性／致突變性物質", "影響哺乳功能物質", "抗細胞分裂／細胞毒性藥物"],
+    "有無異味？有無提供SDS？化學品容器是否有標示？",
+    [["特殊健檢異常", "人"], ["洩漏意外事件", "件"], ["皮膚／呼吸道症狀", ""]], ["密閉／局部排氣", "防毒面具／手套", "洗眼器／淋浴設備"]],
+  ["bio", "生物性", "感染預防", ["血液／體液暴露（針扎）", "暴露弓形蟲／德國麻疹作業", "致病微生物（肝炎／HIV／水痘／TB）", "接觸傳染病原（如疥瘡）"],
+    "是否有針具、體液或傳染病個案接觸？感染控制設備是否足夠？",
+    [["針扎通報", "人"], ["疥瘡通報", "人"], ["X光異常", "人"]], ["隔離衣／手套", "呼吸防護（N95）", "疫苗接種"]],
+  ["erg", "人因性", "肌肉骨骼", ["重複性動作", "搬運重物／過度施力", "不良姿勢（跪、蹲、扭轉）", "長時間久坐／久站"],
+    "員工是否頻繁甩手、扭腰？座椅是否可調？搬運是否有人協助？",
+    [["肌肉骨骼問卷異常", "人"], ["痠痛主訴／就醫紀錄", ""]], ["機械輔助搬運", "職務再設計／輪調"]],
+  ["psy", "心理社會", "過勞／暴力", ["輪班／夜間工作", "長時間工作／無法調休", "獨自作業", "易受暴力攻擊作業", "高心理壓力（責任制）"],
+    "是否常加班、輪班？是否有民眾或客戶衝突？主管、同事支持是否足夠？",
+    [["異常負荷中／高風險", "人"], ["心情溫度計異常", "人"], ["不法侵害問卷高風險", "人"], ["主管／人資通報關懷", "人"]], ["護／醫／心理師面談", "門禁／監視器", "保全設備與人員"]],
+];
+const HZ_GROUPS = [["fert", "育齡女性"], ["preg", "妊娠中"], ["post", "產後一年"], ["old", "中高齡（45+）"], ["for", "外籍勞工"], ["u18", "未滿18歲"], ["dis", "身心障礙者"]];
+const HZ_PLANS = ["聽力保護計畫", "呼吸防護計畫", "人因性危害預防計畫", "異常工作負荷促發疾病預防計畫", "執行職務遭受不法侵害預防計畫", "職場母性健康保護計畫", "職場防疫計畫", "健康促進計畫"];
+const HZ_LV = ["低", "中", "高"];
+const HZ_SIGN = [["hz_s_nurse", "評估人員（護理師）"], ["hz_s_osh", "會同人員（職安／主管）"], ["hz_s_boss", "單位主管簽核"]];
+function hzForm() {
+  const n = (k) => num(k, "f-s");
+  let h = `<section class="f-form rtwf hzf" data-form="hzid"><h3>現場危害辨識</h3><p class="f-note hz-sub">整合現場觀察、作業環境監測數據、健康檢查結果之綜合評估</p>` +
+    `<fieldset class="f-sec"><legend>基本資料</legend><div class="hz-base">` +
+    `<label class="f-line" data-g="hz_dept">部門／單位 ${tx("hz_dept", "f-l")}</label><label class="f-line">作業名稱 ${tx("hz_job", "f-l")}</label>` +
+    `<label class="f-line">單位人數 共 ${n("hz_n")} 人</label></div>` +
+    `<div class="f-line hz-grp"><b>特殊族群</b>${HZ_GROUPS.map(([k, l]) => `<label>${l} ${n(`hz_g_${k}`)} 人</label>`).join("")}</div></fieldset>`;
+  h += `<div class="hz-tbl" role="table" aria-label="危害分類評估"><div class="hz-row hz-hd" role="row"><div role="columnheader">危害分類</div><div role="columnheader">危害辨識與觀察重點<small>（現場觀察＋職安數據）</small></div>` +
+    `<div role="columnheader">健康效應與監測指標<small>（健檢＋問卷）</small></div><div role="columnheader">現有防護措施<small>（工程／行政／護具）</small></div><div role="columnheader">風險等級</div></div>`;
+  for (const [c, name, sub, hz, tip, ind, prot] of HZ_CATS) {
+    h += `<div class="hz-row hz-${c}" role="row"><div class="hz-cat" role="rowheader"><b>${name}</b><small>${sub}</small></div>` +
+      `<div class="hz-c" role="cell"><span class="hz-l">危害辨識與觀察重點</span><div class="f-wrap">${hz.map((l, i) => ck(`hz_${c}_h${i}`, esc(l))).join("")}</div>` +
+      `<label class="hz-obs"><span>護理觀察</span>${ta(`hz_${c}_obs`, 2, tip)}</label></div>` +
+      `<div class="hz-c" role="cell"><span class="hz-l">健康效應與監測指標</span><div class="f-col">${ind.map(([l, u], i) => `<div>${ck(`hz_${c}_m${i}`, esc(l) + (u ? "：" : ""))}${u ? `${n(`hz_${c}_m${i}_n`)} ${u}` : ""}</div>`).join("")}</div></div>` +
+      `<div class="hz-c" role="cell"><span class="hz-l">現有防護措施</span><div class="f-col">${prot.map((l, i) => ck(`hz_${c}_p${i}`, esc(l))).join("")}</div></div>` +
+      `<div class="hz-lv" role="cell" data-g="hz_${c}_lv"><span class="hz-l">風險等級</span>${rd(`hz_${c}_lv`, HZ_LV)}</div>` +
+      `<label class="hz-adv"><span>建議改善措施<small>（帶入附表八「四、建議採行措施」）</small></span>${ta(`hz_${c}_adv`, 2)}</label></div>`;
+  }
+  h += `</div><fieldset class="f-sec hz-plan"><legend>綜合評估結果與優先啟動計畫（可複選）</legend><div class="f-wrap">` +
+    HZ_PLANS.map((l, i) => ck(`hz_pl${i}`, esc(l))).join("") + `<span>${ck("hz_pl_ot", "其他：")}${tx("hz_pl_ot_t", "f-m")}</span></div></fieldset>` +
+    `<fieldset class="f-sec"><legend>評估人員</legend><div class="hz-base">${HZ_SIGN.map(([k, l]) => `<label class="f-line">${l} ${tx(k, "f-m")}</label>`).join("")}</div>` +
+    `<p class="f-note">存好後，在附表八「四、建議採行措施」按「帶入現場危害辨識」，會依每一類的危害、監測指標、護理觀察、風險等級和建議改善措施排成表格。</p></fieldset></section>`;
+  return h;
+}
+function hzMissing(el) {
+  const c = collect(el), out = [];
+  if (!String(c.hz_dept || "").trim()) out.push(["hz_dept", "部門／單位"]);
+  return out;
+}
+// 有填內容（日期、部門、人數這些不算）
+const hzAny = (c) => Object.keys(c || {}).some((k) => /^hz_(phy|chem|bio|erg|psy)_/.test(k) || /^hz_pl/.test(k));
+function hzBind(el) {
+  if (el._hzBind) return;
+  el._hzBind = true;
+  el.addEventListener("input", (e) => {
+    const t = e.target, k = (t && t.dataset && t.dataset.k) || "";
+    const m = /^(hz_\w+_m\d+)_n$/.exec(k) || (k === "hz_pl_ot_t" ? [k, "hz_pl_ot"] : null);
+    if (m && String(t.value || "").trim()) { const b = el.querySelector(`[data-k="${m[1]}"]`); if (b && !b.checked) b.checked = true; }
+    if (el._rtwMiss) rtwShowMissing(el, hzMissing(el), false);
+  });
+}
+function hzRender(el, c, o) {
+  o = o || {};
+  el.innerHTML = `<div class="f-wrapall${o.readonly ? " f-ro" : ""}">${o.readonly ? "" : `<p class="f-req">＊部門／單位一定要填；其他依現場情形勾選、填寫。</p>`}${hzForm()}</div>`;
+  el._rtwMiss = false;
+  fill(el, c || {});
+  if (o.readonly) readOnly(el);
+  hzBind(el);
+}
+// 一份現場危害辨識 → 附表八「四、建議採行措施」的表格列 [危害類型, 現況, 建議改善措施]
+function hzRows(c) {
+  c = c || {};
+  const t = (k) => String(c[k] === undefined || c[k] === null || c[k] === true ? "" : c[k]).trim();
+  const where = [t("hz_dept"), t("hz_job")].filter(Boolean).join("　");
+  const rows = [];
+  for (const [k, name, , hz, , ind, prot] of HZ_CATS) {
+    const hs = hz.filter((_, i) => c[`hz_${k}_h${i}`] === true);
+    const ms = ind.filter((_, i) => c[`hz_${k}_m${i}`] === true).map(([l, u]) => {
+      const i = ind.findIndex((x) => x[0] === l), v = t(`hz_${k}_m${i}_n`);
+      return u && v ? `${l} ${v} ${u}` : l;
+    });
+    const ps = prot.filter((_, i) => c[`hz_${k}_p${i}`] === true);
+    const obs = t(`hz_${k}_obs`), lv = t(`hz_${k}_lv`), adv = t(`hz_${k}_adv`);
+    if (!hs.length && !ms.length && !ps.length && !obs && !adv && !lv) continue;
+    const now = [hs.length ? hs.join("、") : "", ms.length ? `健康監測：${ms.join("、")}` : "", ps.length ? `現有防護：${ps.join("、")}` : "",
+      obs ? `現場觀察：${obs}` : "", lv ? `風險等級：${lv}` : ""].filter(Boolean).join("；");
+    rows.push([`${name}危害`, now, adv]);
+  }
+  const pl = HZ_PLANS.filter((_, i) => c[`hz_pl${i}`] === true);
+  if (c.hz_pl_ot === true) pl.push(t("hz_pl_ot_t") || "其他");
+  if (pl.length) rows.push(["綜合評估", "優先啟動計畫", `建議啟動：${pl.join("、")}`]);
+  if (where && rows.length) rows[0][1] = `【${where}】${rows[0][1]}`;
+  return rows;
+}
+// 清單上顯示的風險等級：物理 中／化學 低…
+const hzLvText = (c) => HZ_CATS.map(([k, name]) => (c && c[`hz_${k}_lv`] ? `${name.replace("心理社會", "心理")} ${c[`hz_${k}_lv`]}` : "")).filter(Boolean).join("、");
+const hz = { CATS: HZ_CATS, GROUPS: HZ_GROUPS, PLANS: HZ_PLANS, LV: HZ_LV, render: hzRender, missing: hzMissing, showMissing: rtwShowMissing, any: hzAny, rows: hzRows, lvText: hzLvText };
 // ---------- 手機填寫（員工自填問卷）、手機/平板現場評估（ROSA、KIM）→ QR code ----------
 // 每一種表單：手機上要填的題目＝平台畫出來的欄位，扣掉平台會帶的（skip）；soft＝手機上可以填、空白的話平台照原本帶的（性別、年齡）
 // meta：放在資料前面的文字（date 填寫／評估日期、id 員工編號）
@@ -4508,6 +4662,7 @@ const QR_KINDS = {
   mhself: { name: "妊娠及分娩後未滿1年之勞工健康情形自我評估表（員工自填）", short: "母性健康自評", who: "emp", api: () => mhApi("mhself"), skip: /^(b_|e_|sa_date$)/, soft: /^(sa_age|sa_title)$/, meta: ["date"] },
   rosa: { name: "ROSA 辦公作業人因檢核表", short: "ROSA", who: "nurse", api: () => rosa, skip: /^e_/, soft: /^b_/, meta: ["date", "id"] },
   baua: { name: "BAuA 身體負荷初篩", short: "BAuA 初篩", who: "nurse", api: () => baua, skip: /^e_/, soft: /^(b_|bu_place$)/, meta: ["date", "id"] },
+  hzid: { name: "現場危害辨識（整合現場觀察、環測、健檢之綜合評估）", short: "現場危害辨識", who: "nurse", unit: true, api: () => hz, skip: /(?!)/, meta: ["date", "id"] },
 };
 for (const K of KIM_FORMS) QR_KINDS[`kim_${K.k}`] = { name: `KIM-${K.code} ${K.name}`, short: `KIM-${K.code}`, who: "nurse", api: () => kimApi(K.k), skip: /^e_/, soft: /^b_/, meta: ["date", "id"] };
 for (const [k, Q] of Object.entries(QR_KINDS)) {
@@ -4950,7 +5105,7 @@ const qr = { KINDS: QR_KINDS, schema: qrSchema, pack: qrPack, unpack: qrUnpack, 
 root.PRForms = { owqr, qr, sig, render, collect, fill, setHead, burnout, bsrs, shiftHeader, owFields, OW_EXTRA, FORMS, RADIO, riskEval, EVAL_TABLES: { T1_ROWS, T2_ROWS, T3_ROWS, T5, T6 },
   renderEval, evalCollect, withAutoRisk, EVAL_KEYS, T5, T6, EMPLOYEE, missing, showMissing, ivDone, empDone, rosa, baua, nmq, kim, manual,
   kim_lhc: kimApi("lhc"), kim_mho: kimApi("mho"), kim_pp: kimApi("pp"), kim_bf: kimApi("bf"), kim_bm: kimApi("bm"), kim_abp: kimApi("abp"),
-  wai, rtw, rtwtr, rp, mh };
+  wai, rtw, rtwtr, rp, mh, hz };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -5060,7 +5215,7 @@ function page() {
   editing = "";
   const nurse = kind && K[kind].who === "nurse", menu = !kind;
   $("menu").hidden = !(menu || k === "list");
-  $("idBar").hidden = !kind;                                  // 員工自填、現場評估都要員工編號
+  $("idBar").hidden = !kind || !!K[kind].unit;                // 員工自填、現場評估都要員工編號（現場危害辨識：一個單位一份，不用）
   $("doneBar").hidden = !kind;
   $("backLink").hidden = !(nurse || k === "list");
   $("list").hidden = !(nurse || k === "list" || (menu && drafts().length));
@@ -5083,7 +5238,8 @@ function page() {
     $("go").textContent = "完成，產生 QR code";
     $("pid").value = ""; $("editNote").textContent = "";
   } else {
-    $("sub").textContent = "現場評估：填好員工編號、評估項目，按「存到清單」。回到筆電打開那個人的表單按「掃描手機」，再在清單按「顯示 QR code」。";
+    $("sub").textContent = Q.unit ? "現場評估：填好部門／單位和評估內容，按「存到清單」。回到筆電打開「現場危害辨識」按「掃描手機」，再在清單按「顯示 QR code」。"
+      : "現場評估：填好員工編號、評估項目，按「存到清單」。回到筆電打開那個人的表單按「掃描手機」，再在清單按「顯示 QR code」。";
     $("safe").textContent = "評估結果會暫存在這支手機的瀏覽器（不會傳到網路）；掃進電腦後請在清單刪除。";
     $("safe").hidden = false; $("safe").className = "m-safe warn";
     $("go").textContent = "存到清單";
@@ -5125,7 +5281,7 @@ $("list").addEventListener("click", (e) => {
     return;
   }
   const data = F.qr.pack(d.kind, d.c, { date: d.date, id: d.id });
-  showQr(`${d.id || "（沒有員工編號）"}・${K[d.kind].short}`, "在筆電打開這個人的表單，按「掃描手機」，把這個畫面對著鏡頭（亮度調高，距離約 15～25 公分）。",
+  showQr(`${d.id || "（沒有員工編號）"}・${K[d.kind].short}`, K[d.kind].unit ? "在筆電打開「現場危害辨識」，按「掃描手機」，把這個畫面對著鏡頭（亮度調高，距離約 15～25 公分）。" : "在筆電打開這個人的表單，按「掃描手機」，把這個畫面對著鏡頭（亮度調高，距離約 15～25 公分）。",
     data, [{ t: "掃好了，從清單刪除", f: () => { putDrafts(drafts().filter((x) => x.uid !== d.uid)); hideQr(); renderList(); if (!kind) renderMenu(); } },
       { t: "先不要刪，關閉", f: hideQr }]);
 });
@@ -5143,13 +5299,13 @@ $("go").addEventListener("click", () => {
       [{ t: "回去修改", f: hideQr }, { t: "清除重填", danger: true, f: () => { if (confirm("確定要清除這份問卷的所有回答嗎？")) { hideQr(); draw(kind, {}); $("pid").value = ""; msg(""); window.scrollTo(0, 0); } } }]);
     return;
   }
-  const id = $("pid").value.trim();
-  if (!id) { msg("請填員工編號（回到筆電掃描時用來核對是誰）"); $("pid").focus(); return; }
+  const id = Q.unit ? String(c.hz_dept || "").trim() : $("pid").value.trim();
+  if (!id) { msg(Q.unit ? "請填部門／單位" : "請填員工編號（回到筆電掃描時用來核對是誰）"); if (!Q.unit) $("pid").focus(); return; }
   const a = drafts(), old = editing && a.find((x) => x.uid === editing);
   if (old) Object.assign(old, { id, c });
   else a.push({ uid: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, kind, id, date: todayIso(), time: nowHm(), c });
   if (!putDrafts(a)) { msg("存不進這支手機（可能是無痕模式）：請改用一般模式打開。"); return; }
-  msg(`${old ? "已更新" : "已存到清單"}：${id}・${Q.short}。可以接著評下一位。`, true);
+  msg(`${old ? "已更新" : "已存到清單"}：${id}・${Q.short}。${Q.unit ? "可以接著評下一個單位。" : "可以接著評下一位。"}`, true);
   draw(kind, {}); editing = ""; $("pid").value = ""; $("editNote").textContent = ""; $("go").textContent = "存到清單";
   renderList();
   window.scrollTo(0, 0);
