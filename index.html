@@ -4031,8 +4031,10 @@ function mhApMax(c, g) {
 }
 function mhWorkForm() {
   const lines = (list) => list.map(([k, l, t]) => `<div>${ck(k, esc(l) + (t ? "：" : ""))}${t ? tx(`${k}_t`, "f-l") : ""}</div>`).join("");
-  let h = `<section class="f-form rtwf mhf" data-form="mhwork"><h3>附表一、作業場所危害評估及母性健康保護採行措施表</h3>`;
-  h += `<fieldset class="f-sec"><legend>一、作業場所基本資料</legend><div class="f-line">部門名稱 ${tx("a1_dept", "f-l")}</div>` +
+  const co = mhCoOn();
+  let h = `<section class="f-form rtwf mhf" data-form="mhwork"><h3>${co ? "作業場所危害評估（公司版單張）" : "附表一、作業場所危害評估及母性健康保護採行措施表"}</h3>`;
+  h += co ? `<fieldset class="f-sec"><legend>評估單位</legend><div class="f-line">評估單位 ${tx("a1_dept", "f-l")}</div></fieldset>`
+    : `<fieldset class="f-sec"><legend>一、作業場所基本資料</legend><div class="f-line">部門名稱 ${tx("a1_dept", "f-l")}</div>` +
     `<div class="f-line" data-g="a1_shift">作業型態 ${rd("a1_shift", ["常日班", "輪班", "其他"])} ${tx("a1_shift_t", "f-m", "其他：說明")}</div></fieldset>`;
   h += `<fieldset class="f-sec"><legend>附錄一、作業場所危害評估概況（評估結果：風險等級）</legend>` +
     `<div class="rp-yn-h"><span>每一項選第一級（無危害）、第二級（可能有危害）或第三級（有危害）</span><button type="button" class="btn small" data-mh-allno>沒選的都選「第一級」</button></div>` +
@@ -4046,13 +4048,17 @@ function mhWorkForm() {
   }
   h += `</tbody></table></div><p class="f-note">註：1.危害類型主要係參照「職業安全衛生法」第30條及「妊娠與分娩後女性及未滿十八歲勞工禁止從事危險性或有害性工作認定標準」規定，事業單位可依各自風險或特性敘明。` +
     `2.勞工健康保護規則附表一「特別危害健康作業」，需針對具母性健康危害之化學品進行危害評估及風險分級。</p></fieldset>`;
-  if (mhCoOn()) h += `<fieldset class="f-sec mh-co"><legend>單位評估（公司版單張）</legend>` +
+  if (co) return h + `<fieldset class="f-sec"><legend>評估結果（風險等級）</legend><div class="rp-yn-h"><span>請參閱「參考：附表三 危害風險分級參考表」</span>` +
+    `<button type="button" class="btn small" data-mh-fromap>依附錄一帶入</button></div><div class="f-q f-col" data-g="a1_lv">${rd("a1_lv", MH_LEVELS, MH_LV_LABEL)}</div></fieldset>` +
+    `<fieldset class="f-sec mh-co"><legend>單位評估</legend>` +
     `<div class="f-line">單位育齡期(15-49歲)之女性勞工人數 ${num("a1_n", "f-s")} 人</div>` +
     `<div class="f-line">其中 <span data-g="a1_preg">${rd("a1_preg", ["無", "有"])}（${num("a1_preg_n", "f-s")} 人）妊娠</span>，` +
     `<span data-g="a1_post">${rd("a1_post", ["無", "有"])}（${num("a1_post_n", "f-s")} 人）分娩後未滿1年及哺乳中</span>。</div>` +
     MH_CO_SIG.map(([k, l]) => sigField(k, l)).join("") +
-    `<div class="f-q f-col" data-g="a1_sum"><div>安全衛生室(醫護人員)評估：總結</div>${rd("a1_sum", MH_CO_SUM.map((x) => x[0]), MH_CO_SUM.map((x) => x[1]))}</div>` +
-    `<p class="f-note">這一段印在公司版單張上（評估結果照「三、風險等級」、評估日期照「執行日期」、安全衛生人員／醫師／護理人員簽名照「五、執行人員」）。</p></fieldset>`;
+    `<div class="f-line">評估日期 ${dt("a1_date")}</div></fieldset>` +
+    `<fieldset class="f-sec"><legend>安全衛生室（醫護人員）</legend>${MH_EXEC.slice(0, 3).map(([, l, sg]) => sigField(sg, l)).join("")}` +
+    `<div class="f-q f-col" data-g="a1_sum"><div>總結</div>${rd("a1_sum", MH_CO_SUM.map((x) => x[0]), MH_CO_SUM.map((x) => x[1]))}</div>` +
+    `<p class="f-note">已上傳公司版單張：下載 Word 只出公司版單張，不另附附表一。</p></fieldset></section>`;
   h += `<fieldset class="f-sec"><legend>二、作業場所危害類型</legend><div class="rp-yn-h"><span>危害特性評估概況（可參考附錄一、三參考例）</span>` +
     `<button type="button" class="btn small" data-mh-fromap>依附錄一帶入</button></div><div class="f-col">${MH_HZ.map(([k, l]) => `<div>${ck(k, `${esc(l)}：`)}${tx(`${k}_t`, "f-l")}</div>`).join("")}</div></fieldset>`;
   h += `<fieldset class="f-sec"><legend>三、風險等級</legend><div class="f-q f-col" data-g="a1_lv">${rd("a1_lv", MH_LEVELS, MH_LV_LABEL)}</div>` +
@@ -4099,7 +4105,7 @@ function mhIvForm() {
   let h = `<section class="f-form rtwf mhf" data-form="mhiv"><h3>附錄二、母性健康保護面談紀錄</h3>`;
   h += `<div class="f-line">面談日期 ${dt("iv_date")}</div>`;
   h += `<fieldset class="f-sec"><legend>一、基本資料</legend><div class="f-grid"><label>年齡 ${num("iv_age", "f-s")} 歲</label></div>` +
-    `<p class="f-note">姓名照最上面的基本資料；年齡、面談時程、工作環境危害等級自動帶「② 自評表」「① 附表一」的，可以修改。</p></fieldset>`;
+    `<p class="f-note">姓名照最上面的基本資料；年齡、面談時程、工作環境危害等級自動帶「② 自評表」「① 作業場所危害評估」的，可以修改。</p></fieldset>`;
   h += `<fieldset class="f-sec"><legend>二、面談時程</legend><div class="f-col">` +
     `<div>${ck("iv_t1", "妊娠中（妊娠")}${num("iv_t1_wk", "f-s")} 週）</div><div>${ck("iv_t2", "生產後（產後")}${num("iv_t2_m", "f-s")} 月）</div>` +
     `<div>${ck("iv_t3", esc(MH_IVT[2][1]))}</div></div></fieldset>`;
@@ -4183,7 +4189,7 @@ function mhRefHtml() {
     return Array.isArray(v) ? `<ol>${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : esc(v);
   };
   let h = `<section class="f-form mh-ref"><h3>附表三、母性健康保護危害風險分級參考表</h3>` +
-    `<p class="f-note">「① 附表一」的風險等級、「③ 面談紀錄」「④ 附表四」的管理分級，照這張表判斷。只供參考，不用填。</p><div class="tbl-wrap"><table class="mh-rt"><tbody>`;
+    `<p class="f-note">「① 作業場所危害評估」的風險等級、「③ 面談紀錄」「④ 附表四」的管理分級，照這張表判斷。只供參考，不用填。</p><div class="tbl-wrap"><table class="mh-rt"><tbody>`;
   for (const [cat, col1, rows] of MH_REF) {
     h += `<tr class="mh-rc"><th colspan="4" scope="colgroup">${esc(cat)}</th></tr><tr class="mh-rh"><th scope="col">${esc(col1)}</th><th scope="col">第一級管理</th><th scope="col">第二級管理</th><th scope="col">第三級管理</th></tr>`;
     for (const r of rows) {
