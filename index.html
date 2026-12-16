@@ -1273,6 +1273,23 @@ table.list th .th-sort:focus-visible { outline: 2px solid var(--focus); outline-
 .f8-hr td .f-ta, .f8-hr td .f-in { width: 100%; }
 .f8-hr col.c1 { width: 16%; } .f8-hr col.c2 { width: 40%; } .f8-hr col.c3 { width: 40%; } .f8-hr col.c4 { width: 4%; }
 .f8-hz-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hz-rule { margin: 6px 0 2px; font-size: 13px; }
+.hz-rule summary { cursor: pointer; color: var(--brand, #1f4e79); font-weight: 600; }
+.hz-rule dl { margin: 6px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+.hz-rule dt { font-weight: 700; }
+.hz-rule dd { margin: 0; }
+.hz-man { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted, #666); margin-top: 4px; white-space: nowrap; }
+.hz-crit { grid-column: 2 / -1; border-left: 1px solid var(--line, #ccc); border-top: 1px dashed var(--line, #ccc); padding: 6px 10px; font-size: 13px; background: #fafbfc; }
+.hz-ct { display: block; font-weight: 600; margin-bottom: 2px; }
+.hz-cf { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.hz-cf > span, .hz-cf > label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.hz-cf .f-rd { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; }
+.hz-cf .f-in.f-s { width: 4.5em; }
+.hz-hint { color: var(--muted, #666); font-size: 12px; }
+.hz-auto { margin: 4px 0 0; color: #1f4e79; font-weight: 600; }
+.hz-auto.hz-diff { color: #b5432f; }
+.hz-cat { grid-row: span 3; }
+@media (max-width: 760px) { .hz-crit { grid-column: auto; border-left: 0; } .hz-cat { grid-row: auto; } .hz-rule dl { grid-template-columns: 1fr; } }
 /* ---- 現場危害辨識 css end ---- */
 </style>
 <style>
@@ -1354,7 +1371,7 @@ body { background: var(--bg); }
 <p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
 <script>
 // 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
-(function () { var PAGE_VER = "11512163"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+(function () { var PAGE_VER = "11512164"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
   if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
 </script>
 <style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
@@ -4568,9 +4585,94 @@ const HZ_GROUPS = [["fert", "育齡女性"], ["preg", "妊娠中"], ["post", "�
 const HZ_PLANS = ["聽力保護計畫", "呼吸防護計畫", "人因性危害預防計畫", "異常工作負荷促發疾病預防計畫", "執行職務遭受不法侵害預防計畫", "職場母性健康保護計畫", "職場防疫計畫", "健康促進計畫"];
 const HZ_LV = ["低", "中", "高"];
 const HZ_SIGN = [["hz_s_nurse", "評估人員（護理師）"], ["hz_s_osh", "會同人員（職安／主管）"], ["hz_s_boss", "單位主管簽核"]];
+// ---------- 風險等級自動判斷（依「現場危害辨識風險評估基準（職護版）」；判斷依據有填才判斷，可以手動改）----------
+const HZ_GRADE = ["第一級", "第二級", "第三級", "第四級"];
+// 每一類的判斷依據欄位（畫面上「風險判斷依據」那一格）
+function hzCrit(c) {
+  const n = (k) => num(k, "f-s");
+  if (c === "phy") return `<label>現場噪音（8小時日時量平均）${n("hz_phy_db")} dB</label><span>耳塞／耳罩配戴 ${rd("hz_phy_ppe", ["確實", "未落實"])}</span>` +
+    `<span>聽力特殊健檢最高 ${rd("hz_phy_hg", HZ_GRADE)}</span><span class="hz-hint">職業傷害案件有填件數（感電／墜落等）→ 高</span>`;
+  if (c === "chem") return `<span>環境監測值 ${rd("hz_chem_pel", ["＜1/2 PEL", "1/2～1 PEL", "＞1 PEL"])}</span><span>特殊健檢最高 ${rd("hz_chem_hg", HZ_GRADE)}</span>` +
+    ck("hz_chem_sds", "SDS 與容器標示完整") + ck("hz_chem_bad", "現場有異味、化學品未標示或防護具未妥善保管") +
+    `<span class="hz-hint">洩漏意外事件有填件數 → 高；勾「生殖毒性」或「影響哺乳功能物質」且特殊族群有妊娠中／產後一年 → 高</span>`;
+  if (c === "bio") return `<span>疫苗／抗體 ${rd("hz_bio_vac", ["完整（抗體陽性）", "部分陰性或未完成接種"])}</span><span>防護具穿脫 ${rd("hz_bio_ppe", ["落實標準防護", "流程不熟練"])}</span>` +
+    `<span class="hz-hint">過去一年針扎、疥瘡、X光異常有填人數 → 高</span>`;
+  if (c === "erg") return `<span>NMQ 最高疼痛分數 ${rd("hz_erg_pain", ["0", "1", "2", "3", "4", "5"])}</span>` + ck("hz_erg_wk", "有員工疼痛持續 1 週以上") +
+    ck("hz_erg_dx", "經醫師確診職業性肌肉骨骼疾病或通報職災");
+  return `<span>異常工作負荷評估最高 ${rd("hz_psy_ow", ["低度", "中度", "高度"])}</span><label>單月加班最多 ${n("hz_psy_ot")} 小時</label>` +
+    `<label>心情溫度計（BSRS-5）最高 ${n("hz_psy_bsrs")} 分</label>${ck("hz_psy_sui", "有自殺意念")}` +
+    `<span>不法侵害風險評估 ${rd("hz_psy_vio", ["低度", "中度", "高度"])}</span>${ck("hz_psy_ev", "單位曾發生職場不法侵害（暴力）事件")}`;
+}
+// → [等級, 原因] ；判斷依據都沒填 → null
+function hzJudge(c, k) {
+  c = c || {};
+  const t = (x) => String(c[x] === undefined || c[x] === null || c[x] === true ? "" : c[x]).trim();
+  const v = (x) => { const m = /-?\d+(\.\d+)?/.exec(t(x)); return m ? +m[0] : null; };
+  const on = (x) => c[x] === true, gi = (x) => HZ_GRADE.indexOf(t(x)) + 1;
+  const hi = [], mid = [];
+  let any = false;
+  if (k === "phy") {
+    const db = v("hz_phy_db"), ppe = t("hz_phy_ppe"), hg = gi("hz_phy_hg"), inj = v("hz_phy_m2_n");
+    any = db !== null || !!ppe || hg > 0 || (inj || 0) > 0;
+    if (db !== null && db >= 85 && ppe === "未落實") hi.push(`噪音 ${db} dB 且未落實防護`);
+    if (hg >= 3) hi.push(`聽力特殊健檢${t("hz_phy_hg")}管理`);
+    if ((inj || 0) > 0) hi.push(`職業傷害 ${inj} 件`);
+    if (db !== null && db >= 80 && db < 85) mid.push(`噪音 ${db} dB（80～85）`);
+    if (db !== null && db >= 85 && ppe !== "未落實") mid.push(`噪音 ${db} dB，${ppe === "確實" ? "已確實配戴防護具" : "防護情形未填"}`);
+    if (hg === 2) mid.push("聽力特殊健檢第二級管理");
+  } else if (k === "chem") {
+    const pel = t("hz_chem_pel"), hg = gi("hz_chem_hg"), leak = v("hz_chem_m1_n");
+    const repro = (on("hz_chem_h3") || on("hz_chem_h4")) && ((v("hz_g_preg") || 0) > 0 || (v("hz_g_post") || 0) > 0);
+    any = !!pel || hg > 0 || on("hz_chem_sds") || on("hz_chem_bad") || (leak || 0) > 0 || repro;
+    if (pel === "＞1 PEL") hi.push("監測值超過 PEL");
+    if (hg >= 3) hi.push(`特殊健檢${t("hz_chem_hg")}管理`);
+    if ((leak || 0) > 0) hi.push(`洩漏意外 ${leak} 件`);
+    if (repro) hi.push("妊娠／哺乳期女性接觸生殖毒性或影響哺乳功能物質");
+    if (pel === "1/2～1 PEL") mid.push("監測值 1/2～1 PEL");
+    if (on("hz_chem_bad")) mid.push("異味、未標示或防護具未妥善保管");
+    if (hg === 2) mid.push("特殊健檢第二級管理");
+  } else if (k === "bio") {
+    const ev = ["hz_bio_m0_n", "hz_bio_m1_n", "hz_bio_m2_n"].map(v).reduce((a, x) => a + (x || 0), 0);
+    const vac = t("hz_bio_vac"), ppe = t("hz_bio_ppe");
+    any = !!vac || !!ppe || ev > 0;
+    if (ev > 0) hi.push(`過去一年針扎／感染／X光異常通報 ${ev} 人`);
+    const touch = [0, 1, 2, 3].some((i) => on(`hz_bio_h${i}`));
+    if (vac === "部分陰性或未完成接種") mid.push(`${touch ? "需接觸血液／傳染源，" : ""}部分人員抗體陰性或未完成接種`);
+    if (ppe === "流程不熟練") mid.push("防護具穿脫流程不熟練");
+  } else if (k === "erg") {
+    const pain = t("hz_erg_pain") === "" ? null : +t("hz_erg_pain");
+    any = pain !== null || on("hz_erg_wk") || on("hz_erg_dx");
+    if (on("hz_erg_dx")) hi.push("確診職業性肌肉骨骼疾病或通報職災");
+    if (pain !== null && pain >= 4) hi.push(`NMQ 疼痛 ${pain} 分`);
+    const load = on("hz_erg_h1") || on("hz_erg_h2");
+    if (pain === 3 || on("hz_erg_wk")) mid.push(`${load ? "有搬運重物／不良姿勢，" : ""}${pain === 3 ? "NMQ 疼痛 3 分" : "疼痛持續 1 週以上"}`);
+  } else {
+    const ow = t("hz_psy_ow"), ot = v("hz_psy_ot"), bs = v("hz_psy_bsrs"), vio = t("hz_psy_vio");
+    any = !!ow || ot !== null || bs !== null || !!vio || on("hz_psy_sui") || on("hz_psy_ev") || on("hz_psy_h0");
+    if (ow === "高度") hi.push("異常工作負荷高度風險");
+    if (ot !== null && ot > 80) hi.push(`單月加班 ${ot} 小時`);
+    if ((bs !== null && bs >= 10) || on("hz_psy_sui")) hi.push(on("hz_psy_sui") ? "有自殺意念" : `BSRS-5 ${bs} 分`);
+    if (on("hz_psy_ev") || vio === "高度") hi.push(on("hz_psy_ev") ? "曾發生職場不法侵害事件" : "不法侵害風險高度");
+    if (on("hz_psy_h0")) mid.push("輪班／夜間工作");
+    if (ow === "中度") mid.push("異常工作負荷中度風險");
+    if (ot !== null && ot >= 45 && ot <= 80) mid.push(`單月加班 ${ot} 小時`);
+    if (bs !== null && bs >= 6 && bs < 10) mid.push(`BSRS-5 ${bs} 分`);
+    if (vio === "中度") mid.push("不法侵害風險中度");
+  }
+  if (!any) return null;
+  return hi.length ? ["高", hi.join("；")] : mid.length ? ["中", mid.join("；")] : ["低", "判斷依據都在低風險範圍"];
+}
+const HZ_RULE = [
+  ["物理性（以噪音為主）", "低：噪音＜80 dB，無聽力異常。中：噪音 80～85 dB；或≧85 dB 但確實配戴耳塞／耳罩，且聽力健檢為第一、二級管理。高：噪音≧85 dB 且未落實防護；或聽力特殊健檢第三、四級管理；或發生感電／墜落等職災。"],
+  ["化學性（粉塵／溶劑／母性危害）", "低：SDS 與容器標示完整，監測＜1/2 PEL，特殊健檢均為第一級管理。中：監測 1/2～1 PEL；或現場有異味、化學品未標示、防護具未妥善保管；或特殊健檢第二級管理。高：監測＞1 PEL；第三、四級管理；化學品洩漏／灼傷意外；或妊娠／哺乳期女性接觸生殖毒性（GHS 1A/1B）或影響哺乳功能物質。"],
+  ["生物性（針扎／傳染病）", "低：落實標準防護（手套／隔離衣），疫苗抗體陽性，無通報事件。中：需接觸血液／體液或傳染病患，但部分人員抗體陰性或未完成接種、防護具穿脫不熟練。高：過去一年曾發生針扎、血液體液暴露、群聚感染（疥瘡、TB），或潛伏結核／X光異常通報。"],
+  ["人因性（肌肉骨骼）", "低：無重複性／負重作業，NMQ 無異常或疼痛僅 1～2 分。中：有搬運重物／不良姿勢，且有員工疼痛持續 1 週以上或疼痛達 3 分（影響工作），列入疑似危害名單。高：確診職業性肌肉骨骼疾病、通報職災，或 NMQ 疼痛達 4～5 分。"],
+  ["心理社會（過勞／職場暴力）", "低：無輪班／夜班，工時正常，過勞量表輕度，不法侵害風險低度。中：輪班／夜間工作；或異常工作負荷中度風險（如十年心血管風險 10～20% 搭配中度負荷，或單月加班 45～80 小時）；或 BSRS-5 6～9 分。高：異常工作負荷高度風險（心血管風險≧20% 或單月加班＞80 小時）；BSRS-5≧10 分或有自殺意念；曾發生職場不法侵害事件或風險評估為高度。"]];
 function hzForm() {
   const n = (k) => num(k, "f-s");
   let h = `<section class="f-form rtwf hzf" data-form="hzid"><h3>現場危害辨識</h3><p class="f-note hz-sub">整合現場觀察、作業環境監測數據、健康檢查結果之綜合評估</p>` +
+    `<details class="hz-rule"><summary>風險等級判斷基準（職護版）</summary><dl>${HZ_RULE.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl>` +
+    `<p class="f-note">「風險判斷依據」有填，系統會依上面的基準自動選風險等級；要改的話直接點低／中／高，會改成手動判定（取消勾選「手動判定」就回到系統判斷）。</p></details>` +
     `<fieldset class="f-sec"><legend>基本資料</legend><div class="hz-base">` +
     `<label class="f-line" data-g="hz_dept">部門／單位 ${tx("hz_dept", "f-l")}</label><label class="f-line">作業名稱 ${tx("hz_job", "f-l")}</label>` +
     `<label class="f-line">單位人數 共 ${n("hz_n")} 人</label></div>` +
@@ -4583,7 +4685,8 @@ function hzForm() {
       `<label class="hz-obs"><span>護理觀察</span>${ta(`hz_${c}_obs`, 2, tip)}</label></div>` +
       `<div class="hz-c" role="cell"><span class="hz-l">健康效應與監測指標</span><div class="f-col">${ind.map(([l, u], i) => `<div>${ck(`hz_${c}_m${i}`, esc(l) + (u ? "：" : ""))}${u ? `${n(`hz_${c}_m${i}_n`)} ${u}` : ""}</div>`).join("")}</div></div>` +
       `<div class="hz-c" role="cell"><span class="hz-l">現有防護措施</span><div class="f-col">${prot.map((l, i) => ck(`hz_${c}_p${i}`, esc(l))).join("")}</div></div>` +
-      `<div class="hz-lv" role="cell" data-g="hz_${c}_lv"><span class="hz-l">風險等級</span>${rd(`hz_${c}_lv`, HZ_LV)}</div>` +
+      `<div class="hz-lv" role="cell" data-g="hz_${c}_lv"><span class="hz-l">風險等級</span>${rd(`hz_${c}_lv`, HZ_LV)}<label class="hz-man">${`<input type="checkbox" data-k="hz_${c}_man">`}<span>手動判定</span></label></div>` +
+      `<div class="hz-crit"><span class="hz-ct">風險判斷依據</span><div class="hz-cf">${hzCrit(c)}</div><p class="hz-auto" data-hzauto="${c}"></p></div>` +
       `<label class="hz-adv"><span>建議改善措施<small>（帶入附表八「四、建議採行措施」）</small></span>${ta(`hz_${c}_adv`, 2)}</label></div>`;
   }
   h += `</div><fieldset class="f-sec hz-plan"><legend>綜合評估結果與優先啟動計畫（可複選）</legend><div class="f-wrap">` +
@@ -4599,14 +4702,32 @@ function hzMissing(el) {
 }
 // 有填內容（日期、部門、人數這些不算）
 const hzAny = (c) => Object.keys(c || {}).some((k) => /^hz_(phy|chem|bio|erg|psy)_/.test(k) || /^hz_pl/.test(k));
+// 依判斷依據更新每一類的風險等級（手動判定的不動，只顯示系統判斷）
+function hzAuto(el) {
+  const c = collect(el);
+  for (const [k] of HZ_CATS) {
+    const r = hzJudge(c, k), p = el.querySelector(`[data-hzauto="${k}"]`), man = c[`hz_${k}_man`] === true;
+    if (p) p.textContent = r ? `系統判斷：${r[0]}風險（${r[1]}）${man && c[`hz_${k}_lv`] && c[`hz_${k}_lv`] !== r[0] ? `；目前為手動判定「${c[`hz_${k}_lv`]}」` : ""}` : "填了判斷依據，系統會自動判斷風險等級。";
+    if (p) p.classList.toggle("hz-diff", !!(r && man && c[`hz_${k}_lv`] && c[`hz_${k}_lv`] !== r[0]));
+    if (!r || man) continue;
+    const y = el.querySelector(`[data-k="hz_${k}_lv"][value="${r[0]}"]`);
+    if (y && !y.checked) y.checked = true;
+  }
+}
 function hzBind(el) {
+  hzAuto(el);
   if (el._hzBind) return;
   el._hzBind = true;
+  // 自己點低／中／高 → 改成手動判定
+  const manual = (e) => { const t = e.target, m = /^hz_(\w+)_lv$/.exec((t && t.dataset && t.dataset.k) || ""); if (m && e.isTrusted) { const b = el.querySelector(`[data-k="hz_${m[1]}_man"]`); if (b) b.checked = true; } };
+  el.addEventListener("input", manual, true);
+  el.addEventListener("change", (e) => { manual(e); hzAuto(el); });
   el.addEventListener("input", (e) => {
     const t = e.target, k = (t && t.dataset && t.dataset.k) || "";
     const m = /^(hz_\w+_m\d+)_n$/.exec(k) || (k === "hz_pl_ot_t" ? [k, "hz_pl_ot"] : null);
     if (m && String(t.value || "").trim()) { const b = el.querySelector(`[data-k="${m[1]}"]`); if (b && !b.checked) b.checked = true; }
     if (el._rtwMiss) rtwShowMissing(el, hzMissing(el), false);
+    hzAuto(el);
   });
 }
 function hzRender(el, c, o) {
@@ -4630,10 +4751,11 @@ function hzRows(c) {
       return u && v ? `${l} ${v} ${u}` : l;
     });
     const ps = prot.filter((_, i) => c[`hz_${k}_p${i}`] === true);
+    const jr = hzJudge(c, k);
     const obs = t(`hz_${k}_obs`), lv = t(`hz_${k}_lv`), adv = t(`hz_${k}_adv`);
     if (!hs.length && !ms.length && !ps.length && !obs && !adv && !lv) continue;
     const now = [hs.length ? hs.join("、") : "", ms.length ? `健康監測：${ms.join("、")}` : "", ps.length ? `現有防護：${ps.join("、")}` : "",
-      obs ? `現場觀察：${obs}` : "", lv ? `風險等級：${lv}` : ""].filter(Boolean).join("；");
+      obs ? `現場觀察：${obs}` : "", lv ? `風險等級：${lv}${jr && jr[0] === lv && jr[0] !== "低" ? `（${jr[1]}）` : ""}` : ""].filter(Boolean).join("；");
     rows.push([`${name}危害`, now, adv]);
   }
   const pl = HZ_PLANS.filter((_, i) => c[`hz_pl${i}`] === true);
@@ -4644,7 +4766,7 @@ function hzRows(c) {
 }
 // 清單上顯示的風險等級：物理 中／化學 低…
 const hzLvText = (c) => HZ_CATS.map(([k, name]) => (c && c[`hz_${k}_lv`] ? `${name.replace("心理社會", "心理")} ${c[`hz_${k}_lv`]}` : "")).filter(Boolean).join("、");
-const hz = { CATS: HZ_CATS, GROUPS: HZ_GROUPS, PLANS: HZ_PLANS, LV: HZ_LV, render: hzRender, missing: hzMissing, showMissing: rtwShowMissing, any: hzAny, rows: hzRows, lvText: hzLvText };
+const hz = { judge: hzJudge, RULE: HZ_RULE, CATS: HZ_CATS, GROUPS: HZ_GROUPS, PLANS: HZ_PLANS, LV: HZ_LV, render: hzRender, missing: hzMissing, showMissing: rtwShowMissing, any: hzAny, rows: hzRows, lvText: hzLvText };
 // ---------- 手機填寫（員工自填問卷）、手機/平板現場評估（ROSA、KIM）→ QR code ----------
 // 每一種表單：手機上要填的題目＝平台畫出來的欄位，扣掉平台會帶的（skip）；soft＝手機上可以填、空白的話平台照原本帶的（性別、年齡）
 // meta：放在資料前面的文字（date 填寫／評估日期、id 員工編號）
