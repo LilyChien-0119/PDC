@@ -4017,8 +4017,8 @@ for (const [k] of MH_FR2C) RTW_PARENT[k] = "fa_r2c";
 // 填了妊娠／分娩後那一行的欄位：自動選那一個
 const MH_STAGE_OF = { sa_wk: "妊娠", sa_edd: "妊娠", sa_multi: "妊娠", sa_dlv: "分娩後", sa_bf: "分娩後", fa_wk: "妊娠", fa_edd: "妊娠", fa_dlv: "分娩後", fa_bf: "分娩後" };
 // 自動帶的欄位（基本資料、日期、從前面帶過來的）不算「有填」
-const MH_AUTO = new Set(["a1_dept", "a1_date", "sa_date", "sa_age", "sa_title", "iv_date", "iv_age", "iv_t1", "iv_t1_wk", "iv_t2", "iv_t2_m", "iv_env", "iv_c_name", "iv_c_date",
-  "fa_date", "fa_age", "fa_stage", "fa_wk", "fa_edd", "fa_dlv", "fa_bf", "fa_job"]);
+const MH_AUTO = new Set(["a1_dept", "a1_date", "sa_date", "sa_age", "sa_title", "iv_date", "iv_age", "iv_env", "iv_c_name", "iv_c_date",
+  "fa_date", "fa_age", "fa_job"]);
 const mhAnyOf = (re) => (c) => !!c && Object.keys(c).some((k) => re.test(k) && !MH_AUTO.has(k) && c[k] !== "" && c[k] !== false);
 const MH_ANY = { mhwork: mhAnyOf(/^a1_/), mhself: mhAnyOf(/^sa_/), mhiv: mhAnyOf(/^iv_/), mhfit: mhAnyOf(/^fa_/) };
 // 附錄一的單選（第一級／第二級／第三級）：只有圓圈，欄名在表頭
@@ -4129,7 +4129,7 @@ function mhFitForm() {
     `<div class="f-sub">分娩後：分娩日期 ${dt("fa_dlv")} <span data-g="fa_bf">${rd("fa_bf", ["哺乳", "未哺乳"])}</span></div>` +
     `<div class="f-line">身高 ${num("fa_ht", "f-s")} 公分；體重 ${num("fa_wt", "f-s")} 公斤；BMI ${num("fa_bmi", "f-s")}；血壓 ${tx("fa_bp", "f-s", "120/80")} mmHg</div>` +
     `<div class="f-line">工作職稱/內容 ${tx("fa_job", "f-l")}</div>` +
-    `<p class="f-note">姓名照最上面的基本資料；年齡、妊娠／分娩後、職稱自動帶「② 自評表」的，可以修改；BMI 填了身高、體重會自動算。</p></fieldset>`;
+    `<p class="f-note">姓名照最上面的基本資料；年齡、職稱自動帶「② 自評表」的；妊娠中或分娩後請自行勾選，可以修改；BMI 填了身高、體重會自動算。</p></fieldset>`;
   h += `<fieldset class="f-sec"><legend>二、健康問題及工作適性安排建議</legend>` +
     `<div class="f-q f-col" data-g="fa_hp"><div>1. 健康問題</div>${rd("fa_hp", ["無，大致正常", "有，請敘明診斷或不適症狀"])}${tx("fa_hp_t", "f-l", "診斷或不適症狀")}</div>` +
     `<div class="f-q f-col" data-g="fa_mg"><div>2. 管理分級</div>${rd("fa_mg", MH_MG.map((x) => x[0]), MH_MG.map((x) => x[1]))}</div>` +
@@ -4346,17 +4346,13 @@ function mhShown(step, c, P, today) {
     if (!MH_ANY.mhiv(out)) set("iv_date", today);
     const d = out.iv_date || today;
     set("iv_age", out.sa_age || mhAge(P.birth, d));
-    if (!out.iv_t1 && !out.iv_t2) {
-      if (out.sa_stage === "妊娠") { out.iv_t1 = true; set("iv_t1_wk", out.sa_wk); }
-      if (out.sa_stage === "分娩後") { out.iv_t2 = true; set("iv_t2_m", mhMonths(out.sa_dlv, d)); }
-    }
     if (/^第[一二三]級管理$/.test(out.a1_lv || "")) set("iv_env", out.a1_lv);
     set("iv_c_name", P.name); set("iv_c_date", out.iv_date);
   }
   if (step === "mhfit") {
     if (!MH_ANY.mhfit(out)) set("fa_date", today);
     set("fa_age", out.sa_age || mhAge(P.birth, out.fa_date || today));
-    for (const k of ["stage", "wk", "edd", "dlv", "bf"]) set(`fa_${k}`, out[`sa_${k}`]);
+
     set("fa_job", out.sa_title || P.title);
   }
   return out;
