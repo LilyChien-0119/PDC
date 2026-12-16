@@ -1297,6 +1297,13 @@ body { background: var(--bg); }
 <p id="sub"></p>
 <p class="m-safe" id="safe"></p>
 </header>
+<p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
+<script>
+// 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
+(function () { var PAGE_VER = "1151216"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+  if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
+</script>
+<style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
 <nav id="menu" aria-label="選單" hidden></nav>
 <div class="m-id" id="idBar" hidden><label for="pid">員工編號</label><input type="text" id="pid" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="m-edit" id="editNote"></span></div>
 <main id="form"></main>
