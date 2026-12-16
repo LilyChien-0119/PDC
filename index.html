@@ -4189,7 +4189,7 @@ function mhRefHtml() {
     return Array.isArray(v) ? `<ol>${v.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : esc(v);
   };
   let h = `<section class="f-form mh-ref"><h3>附表三、母性健康保護危害風險分級參考表</h3>` +
-    `<p class="f-note">「① 作業場所危害評估」的風險等級、「③ 面談紀錄」「④ 附表四」的管理分級，照這張表判斷。只供參考，不用填。</p><div class="tbl-wrap"><table class="mh-rt"><tbody>`;
+    `<p class="f-note">「① 作業場所危害評估」的風險等級、「③ 面談紀錄」「④ 附表四」的管理分級，照這張表判斷。只供參考，不用填。</p><div class="tbl-wrap"><table class="mh-rt"><colgroup><col style="width:19%"><col style="width:24%"><col style="width:27%"><col style="width:30%"></colgroup><tbody>`;
   for (const [cat, col1, rows] of MH_REF) {
     h += `<tr class="mh-rc"><th colspan="4" scope="colgroup">${esc(cat)}</th></tr><tr class="mh-rh"><th scope="col">${esc(col1)}</th><th scope="col">第一級管理</th><th scope="col">第二級管理</th><th scope="col">第三級管理</th></tr>`;
     for (const r of rows) {
