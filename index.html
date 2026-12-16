@@ -3964,6 +3964,11 @@ const MH_EC = [["a1_ec1", "製程改善，請敘明", "t"], ["a1_ec2", "設置�
 const MH_AD = [["a1_ad1", "工時調整，請敘明", "t"], ["a1_ad2", "職務或工作調整，請敘明", "t"], ["a1_ad3", "其他，請敘明", "t"], ["a1_ad4", "暫無管理措施建議"]];
 const MH_EXEC = [["a1_x_osh", "職業安全衛生人員", "sig_a1_osh"], ["a1_x_doc", "勞工健康服務醫師", "sig_a1_doc"], ["a1_x_nurse", "勞工健康服務護理人員", "sig_a1_nurse"],
   ["a1_x_hr", "人力資源管理人員", "sig_a1_hr"], ["a1_x_ot", "其他", "sig_a1_ot"]];
+// 公司版單張（附錄一＋單位評估）：有公司版範本時才有這一段
+const mhCoOn = () => (root.hyMhCo ? !!root.hyMhCo() : true);
+const MH_CO_SIG = [["sig_a1_c1", "承辦人"], ["sig_a1_c2", "二級主管"], ["sig_a1_c3", "一級主管"], ["sig_a1_c4", "副總"]];
+const MH_CO_SUM = [["定期追蹤", "定期追蹤，現場單位應說明危害資訊並將分級結果告知育齡女性勞工。"],
+  ["應採取安全健康管理措施", "應採取安全健康管理措施，建議安排現場訪視並告知影響生殖或胎（嬰）兒生長發育因子。"]];
 // ② 自我評估表
 const MH_HX = [["0", "無"], ["1", "氣喘"], ["2", "高血壓"], ["3", "糖尿病"], ["4", "心血管疾病"], ["5", "蠶豆症"], ["6", "腎臟或泌尿系統疾病"], ["7", "其他"]];
 const MH_IM = [["sa_im1", "B型肝炎"], ["sa_im2", "水痘"], ["sa_im3", "MMR (痲疹-腮腺炎-德國麻疹)"]];
@@ -4041,6 +4046,13 @@ function mhWorkForm() {
   }
   h += `</tbody></table></div><p class="f-note">註：1.危害類型主要係參照「職業安全衛生法」第30條及「妊娠與分娩後女性及未滿十八歲勞工禁止從事危險性或有害性工作認定標準」規定，事業單位可依各自風險或特性敘明。` +
     `2.勞工健康保護規則附表一「特別危害健康作業」，需針對具母性健康危害之化學品進行危害評估及風險分級。</p></fieldset>`;
+  if (mhCoOn()) h += `<fieldset class="f-sec mh-co"><legend>單位評估（公司版單張）</legend>` +
+    `<div class="f-line">單位育齡期(15-49歲)之女性勞工人數 ${num("a1_n", "f-s")} 人</div>` +
+    `<div class="f-line">其中 <span data-g="a1_preg">${rd("a1_preg", ["無", "有"])}（${num("a1_preg_n", "f-s")} 人）妊娠</span>，` +
+    `<span data-g="a1_post">${rd("a1_post", ["無", "有"])}（${num("a1_post_n", "f-s")} 人）分娩後未滿1年及哺乳中</span>。</div>` +
+    MH_CO_SIG.map(([k, l]) => sigField(k, l)).join("") +
+    `<div class="f-q f-col" data-g="a1_sum"><div>安全衛生室(醫護人員)評估：總結</div>${rd("a1_sum", MH_CO_SUM.map((x) => x[0]), MH_CO_SUM.map((x) => x[1]))}</div>` +
+    `<p class="f-note">這一段印在公司版單張上（評估結果照「三、風險等級」、評估日期照「執行日期」、安全衛生人員／醫師／護理人員簽名照「五、執行人員」）。</p></fieldset>`;
   h += `<fieldset class="f-sec"><legend>二、作業場所危害類型</legend><div class="rp-yn-h"><span>危害特性評估概況（可參考附錄一、三參考例）</span>` +
     `<button type="button" class="btn small" data-mh-fromap>依附錄一帶入</button></div><div class="f-col">${MH_HZ.map(([k, l]) => `<div>${ck(k, `${esc(l)}：`)}${tx(`${k}_t`, "f-l")}</div>`).join("")}</div></fieldset>`;
   h += `<fieldset class="f-sec"><legend>三、風險等級</legend><div class="f-q f-col" data-g="a1_lv">${rd("a1_lv", MH_LEVELS, MH_LV_LABEL)}</div>` +
@@ -4198,6 +4210,8 @@ function mhBind(el) {
     if (s && String(t.type === "radio" ? (t.checked ? t.value : "") : t.value || "").trim()) pick(k.slice(0, 3) + "stage", s);
     if (k === "sa_cx_t" && String(t.value || "").trim()) pick("sa_cx", "是");
     if (k === "a1_shift_t" && String(t.value || "").trim()) pick("a1_shift", "其他");
+    if (k === "a1_preg_n" && +t.value > 0) pick("a1_preg", "有");
+    if (k === "a1_post_n" && +t.value > 0) pick("a1_post", "有");
     if (k === "fa_hp_t" && String(t.value || "").trim()) pick("fa_hp", "有，請敘明診斷或不適症狀");
     if (k === "fa_ht" || k === "fa_wt") {
       const ht = +String((q("fa_ht") || {}).value || "").trim(), wt = +String((q("fa_wt") || {}).value || "").trim(), b = q("fa_bmi");
@@ -4242,7 +4256,7 @@ function mhUp(c0) {
       const hits = MH_AP_ITEMS.filter(([kk, , , gg]) => gg === g && MH_LV3.indexOf(c[kk]) >= 1).map(([kk, l]) => l.replace(/\(.*$/, ""));
       if (hits.length) { c[k] = true; c[`${k}_t`] = hits.join("、"); }
     }
-    if (c.wa_sum) c.a1_oth_t = c.wa_sum;
+    for (const [n, o] of [["a1_n", "wa_n"], ["a1_preg", "wa_preg"], ["a1_preg_n", "wa_preg_n"], ["a1_post", "wa_post"], ["a1_post_n", "wa_post_n"], ["a1_sum", "wa_sum"]]) if (c[o] !== undefined && c[o] !== "") c[n] = c[o];
   }
   if (has(/^mi_/) && !has(/^(iv|fa)_/)) {
     if (c.mi_date) { c.iv_date = c.mi_date; c.fa_date = c.mi_date; }
@@ -4354,7 +4368,7 @@ function mhTag(step, c0) {
 const mhApi = (kind) => ({ any: (c) => MH_ANY[kind](mhUp(c)), render: (el, c, o) => { rtwRender(kind, el, c, o); mhBind(el); }, missing: RTW_FORM[kind][1], showMissing: rtwShowMissing });
 const mh = { AP: MH_AP, AP_ITEMS: MH_AP_ITEMS, HZ: MH_HZ, LEVELS: MH_LEVELS, LV3: MH_LV3, EC: MH_EC, AD: MH_AD, EXEC: MH_EXEC, HX: MH_HX, IM: MH_IM, OB: MH_OB, RISK: MH_RISK,
   PSY: MH_PSY, SLP: MH_SLP, SY: MH_SY, IVT: MH_IVT, IVM: MH_IVM, IVM1: MH_IVM1, WILL: MH_WILL, HP: MH_HP, MG: MH_MG, FR: MH_FR, FR2: MH_FR2, FR2C: MH_FR2C, AUTO: MH_AUTO,
-  brief: mhBrief, shown: mhShown, up: mhUp, refImgs: () => MH_REF_IMG, end: mhEnd, age: mhAge, tag: mhTag, refHtml: mhRefHtml, apMax: mhApMax,
+  brief: mhBrief, shown: mhShown, up: mhUp, refImgs: () => MH_REF_IMG, coOn: mhCoOn, end: mhEnd, age: mhAge, tag: mhTag, refHtml: mhRefHtml, apMax: mhApMax,
   any: (c) => { const u = mhUp(c); return Object.values(MH_ANY).some((f) => f(u)); }, mhwork: mhApi("mhwork"), mhself: mhApi("mhself"), mhiv: mhApi("mhiv"), mhfit: mhApi("mhfit") };
 
 
@@ -4585,7 +4599,7 @@ const SIG_FORMS = {
   F8: { name: "附表八", unit: true, slots: { s_doc: "醫師簽章", s_nurse: "護理人員簽章", s_ot: "職能治療師簽章", s_pt: "物理治療師簽章",
     s_psy: "心理師簽章", s_ph: "公共衛生師簽章", s_osh: "職業安全衛生人員簽章", s_hr: "人力資源管理人員簽章", boss: "部門主管簽章" } },
   MH: { name: "母性健康保護評估", slots: { a1_osh: "① 職業安全衛生人員", a1_doc: "① 勞工健康服務醫師", a1_nurse: "① 勞工健康服務護理人員", a1_hr: "① 人力資源管理人員",
-    a1_ot: "① 其他執行人員", sa_emp: "② 勞工簽名", iv_emp: "③ 工作適性安排意願：勞工簽名", iv_staff: "③ 面談之醫師或護理人員", fa_doc: "④ 醫師" } },
+    a1_ot: "① 其他執行人員", a1_c1: "① 承辦人", a1_c2: "① 二級主管", a1_c3: "① 一級主管", a1_c4: "① 副總", sa_emp: "② 勞工簽名", iv_emp: "③ 工作適性安排意願：勞工簽名", iv_staff: "③ 面談之醫師或護理人員", fa_doc: "④ 醫師" } },
 };
 const SIG_EMP_SLOTS = ["HC.emp", "RT.tr1_emp", "RT.tr2_emp", "MH.sa_emp", "MH.iv_emp"];       // 員工本人簽的格子：簽之前要先同意個資蒐集
 const sigIsEmp = (f, s) => SIG_EMP_SLOTS.includes(`${f}.${s}`);
