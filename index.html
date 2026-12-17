@@ -1373,7 +1373,7 @@ body { background: var(--bg); }
 <p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
 <script>
 // 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
-(function () { var PAGE_VER = "11512172"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+(function () { var PAGE_VER = "11512173"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
   if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
 </script>
 <style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
@@ -5388,14 +5388,15 @@ function page() {
       } catch (e) { sgName = ""; }
     }
     // 網址列不留這次的核對資料（免得之後從瀏覽紀錄打開舊的那一次）
-    if (req) history.replaceState(null, "", `#${F.sig.isEmp(req.f, req.s) ? "sign-emp" : "sign"}`);
+    // 網址不改：iPhone 相機預覽打開後再「用 Safari 打開」帶的是目前的網址（拿掉就簽不了）；同一張簽名只能用一次是在電腦上核對
     signPage(req, token);
     return;
   }
   sfClose();
   // 評估頁 QR code 帶的基本資料、員工簽名核對資料：#rtwall~資料（讀完就從網址拿掉）
   let pre = null;
-  { const i = k.indexOf("~"); if (i > 0 && K[k.slice(0, i)]) { pre = evParse(k.slice(i + 1)); k = k.slice(0, i); history.replaceState(null, "", `#${k}`); } }
+  // 網址不改（iPhone 相機先用預覽打開、再按「用 Safari 打開」時，帶的是目前的網址：拿掉的話 Safari 就沒有基本資料了）
+  { const i = k.indexOf("~"); if (i > 0 && K[k.slice(0, i)]) { pre = evParse(k.slice(i + 1)); k = k.slice(0, i); } }
   evTok = {}; evName = "";
   kind = K[k] ? k : "";
   editing = "";
