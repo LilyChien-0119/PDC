@@ -1373,7 +1373,7 @@ body { background: var(--bg); }
 <p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
 <script>
 // 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
-(function () { var PAGE_VER = "11512174"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+(function () { var PAGE_VER = "11512175"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
   if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
 </script>
 <style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
@@ -5346,7 +5346,7 @@ function qrSvg(s) {
 // 內容太長（例如評估表寫了很多說明）：分成幾張 QR code，一張一張給電腦掃（CHCM.代號.第幾張.共幾張.內容）
 const QR_PART = 800;
 function qrParts(data) {
-  if (data.length <= 900 && qrSvg(data)) return [data];
+  if (qrSvg(data)) return [data];                // 放得下就一張（平板螢幕大，密一點電腦也掃得到）；真的放不下才分張
   if (data.startsWith("CHCSG")) return [data];
   // 代號要每次都一樣（按「下一張」會重畫；代號不同電腦就拼不起來）→ 用內容算
   let h = 0;
