@@ -1214,6 +1214,7 @@ table.list th .th-sort:focus-visible { outline: 2px solid var(--focus); outline-
 .sig-f .sig-v { display: inline-flex; align-items: center; min-width: 14em; min-height: 88px; padding: 4px 10px; border-bottom: 1px solid var(--ink); }
 .sig-f .sig-v img { height: 84px; width: auto; max-width: 420px; }
 .f-ro .sig-f .sig-b { display: none; }
+#form .sig-f, #form .sig-consent { display: none; }
 .sig-consent { margin: 12px 0 4px; font-size: 13px; line-height: 1.7; }
 .sig-consent summary { cursor: pointer; font-weight: 600; }
 .sig-open { margin-top: 10px; }
@@ -1371,7 +1372,7 @@ body { background: var(--bg); }
 <p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
 <script>
 // 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
-(function () { var PAGE_VER = "11512164"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+(function () { var PAGE_VER = "11512171"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
   if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
 </script>
 <style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
@@ -4785,6 +4786,8 @@ const QR_KINDS = {
   rosa: { name: "ROSA 辦公作業人因檢核表", short: "ROSA", who: "nurse", api: () => rosa, skip: /^e_/, soft: /^b_/, meta: ["date", "id"] },
   baua: { name: "BAuA 身體負荷初篩", short: "BAuA 初篩", who: "nurse", api: () => baua, skip: /^e_/, soft: /^(b_|bu_place$)/, meta: ["date", "id"] },
   hzid: { name: "現場危害辨識（整合現場觀察、環測、健檢之綜合評估）", short: "現場危害辨識", who: "nurse", unit: true, api: () => hz, skip: /(?!)/, meta: ["date", "id"] },
+  rtw: { name: "適性配工、復工評估表（醫護現場評估）", short: "適性配復工評估表", who: "nurse", api: () => rtw, skip: /^(sig_|r_wai_src$)/, soft: /^(r_sex|r_birth|r_age|r_hire|r_unit|r_wai|r_date)$/, meta: ["date", "id"] },
+  rtwtr: { name: "適性配工、復工追蹤紀錄（醫護現場評估）", short: "適性配復工追蹤", who: "nurse", api: () => rtwtr, skip: /^sig_/, soft: /./, meta: ["date", "id"] },
 };
 for (const K of KIM_FORMS) QR_KINDS[`kim_${K.k}`] = { name: `KIM-${K.code} ${K.name}`, short: `KIM-${K.code}`, who: "nurse", api: () => kimApi(K.k), skip: /^e_/, soft: /^b_/, meta: ["date", "id"] };
 for (const [k, Q] of Object.entries(QR_KINDS)) {
@@ -5299,11 +5302,27 @@ function qrSvg(s) {
   }
   return "";
 }
-function showQr(title, sub, data, btns) {
-  const svg = qrSvg(data);
+// 內容太長（例如評估表寫了很多說明）：分成幾張 QR code，一張一張給電腦掃（CHCM.代號.第幾張.共幾張.內容）
+const QR_PART = 800;
+function qrParts(data) {
+  if (data.length <= 900 && qrSvg(data)) return [data];
+  if (data.startsWith("CHCSG")) return [data];
+  const tag = Math.random().toString(36).slice(2, 6), n = Math.ceil(data.length / QR_PART), out = [];
+  for (let i = 0; i < n; i++) out.push(`CHCM.${tag}.${i + 1}.${n}.${data.slice(i * QR_PART, (i + 1) * QR_PART)}`);
+  return out;
+}
+function showQr(title, sub, data, btns, at) {
+  const ps = qrParts(data), i = Math.min(Math.max(at || 0, 0), ps.length - 1), svg = qrSvg(ps[i]);
   if (!svg) { msg("說明文字太長，QR code 放不下：請把說明寫短一點再試一次。"); return false; }
-  $("qrTitle").textContent = title; $("qrSub").textContent = sub; $("qrImg").innerHTML = svg;
-  $("qrBtns").innerHTML = btns.map((b, i) => `<button type="button" class="m-btn${b.danger ? " danger" : ""}" data-i="${i}">${esc(b.t)}</button>`).join("");
+  const many = ps.length > 1;
+  $("qrTitle").textContent = many ? `${title}（第 ${i + 1}／${ps.length} 張）` : title;
+  $("qrSub").textContent = many ? `內容比較多，分成 ${ps.length} 張：電腦掃完這一張，按「下一張」再掃，${ps.length} 張都掃完才會帶入。${sub}` : sub;
+  $("qrImg").innerHTML = svg;
+  const nav = many ? [i > 0 ? { t: "上一張", f: () => showQr(title, sub, data, btns, i - 1) } : null, i < ps.length - 1 ? { t: "下一張", f: () => showQr(title, sub, data, btns, i + 1) } : null].filter(Boolean) : [];
+  const all = nav.concat(btns);
+  if (many) { const pd = $("qrImg"); pd.dataset.parts = ps.length; }
+  $("qrBtns").innerHTML = all.map((b, j) => `<button type="button" class="m-btn${b.danger ? " danger" : ""}${j < nav.length ? " primary" : ""}" data-i="${j}">${esc(b.t)}</button>`).join("");
+  btns = all;
   $("qrBtns").onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) btns[+b.dataset.i].f(); };
   $("qr").hidden = false;
   window.scrollTo(0, 0);
