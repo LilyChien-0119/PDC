@@ -1214,7 +1214,8 @@ table.list th .th-sort:focus-visible { outline: 2px solid var(--focus); outline-
 .sig-f .sig-v { display: inline-flex; align-items: center; min-width: 14em; min-height: 88px; padding: 4px 10px; border-bottom: 1px solid var(--ink); }
 .sig-f .sig-v img { height: 84px; width: auto; max-width: 420px; }
 .f-ro .sig-f .sig-b { display: none; }
-#form .sig-f, #form .sig-consent { display: none; }
+#form .sig-f:not(.ev-on), #form .sig-consent { display: none; }
+#form .sig-f.ev-on .sig-b { display: none; }
 .sig-consent { margin: 12px 0 4px; font-size: 13px; line-height: 1.7; }
 .sig-consent summary { cursor: pointer; font-weight: 600; }
 .sig-open { margin-top: 10px; }
@@ -1372,7 +1373,7 @@ body { background: var(--bg); }
 <p class="m-old" id="verOld" role="alert" hidden>這個手機頁是舊版，請通知護理師更新（GitHub 上的 index.html）。目前還是可以填，但有些新的題目可能沒有。</p>
 <script>
 // 手機頁的版本：平台的 QR 網址會帶 ?v=最低版本，比這一頁新就提醒護理師要更新
-(function () { var PAGE_VER = "11512171"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
+(function () { var PAGE_VER = "11512172"; var v = (new URLSearchParams(location.search).get("v") || "").replace(/\D/g, "");
   if (v && v > PAGE_VER) document.getElementById("verOld").hidden = false; })();
 </script>
 <style>.m-old{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e5;color:#8a4b00;border:1px solid #f3c98b;font-size:14px;line-height:1.5}@media (prefers-color-scheme:dark){.m-old{background:#3a2a12;color:#ffd59a;border-color:#7a5523}}</style>
@@ -3596,7 +3597,8 @@ function rtwForm() {
   h += `<fieldset class="f-sec"><legend>六、採行措施</legend><div class="f-col">` +
     RTW_M.map(([k, l]) => (k === "r_m2" ? `<div>${ck(k, "本人了解異常項目，計畫於 日期:")}${dt("r_m2_date")} 前至醫療院所追蹤</div>` : `<div>${ck(k, l)}</div>`)).join("") +
     `<div data-g="r_agree">${rd("r_agree", ["同意", "不同意"])} 本次評估結果提供主管進行適性配工復工參考</div></div>` +
-    `<p class="f-note">員工、主管的簽章在印出來的 Word 上簽。</p></fieldset></section>`;
+    sigField("sig_rw_emp", "員工簽章", "emp") +
+    `<p class="f-note">員工簽章可以用手機/平板簽（要先填「評估日期」）；主管簽章在印出來的 Word 上簽。</p></fieldset></section>`;
   return h;
 }
 function rtwUpdate(el) {
@@ -4775,6 +4777,11 @@ const hz = { judge: hzJudge, RULE: HZ_RULE, CATS: HZ_CATS, GROUPS: HZ_GROUPS, PL
 // （「CHCOW1.」：第一版手機頁的過負荷問卷）
 // 員工自填（who: emp）：「CHC3.表單.題目版本.核對資料.資料」；核對資料＝員工編號（員工在手機上填）＋隨機碼（每次按「完成」重新產生），
 // 掃回平台時核對工號跟現在打開的人、名冊上有沒有這個人、同一張有沒有掃過；資料跟 CHC2./CHCOW1. 一樣。沒有核對資料的（舊版手機頁）不收
+// ②＋③ 一起（手機/平板現場評估用）
+const rtwAll = {
+  render: (el, c, o) => { el.innerHTML = `<div data-rtwa="rtw"></div><div data-rtwa="rtwtr"></div>`; rtwRender("rtw", el.firstChild, c, o); rtwRender("rtwtr", el.lastChild, c, o); },
+  missing: (el) => { const t = el.querySelector('[data-rtwa="rtwtr"]') || el; return rtwMissing(el.querySelector('[data-rtwa="rtw"]') || el).concat(rtwtrAny(collect(t)) ? rtwtrMissing(t) : []); },   // ③ 有填才要選結案
+  showMissing: rtwShowMissing };
 const QR_KINDS = {
   ow: { name: "過負荷評估問卷（員工自填）", short: "過負荷問卷", who: "emp", note: "包含過負荷評估問卷、過勞量表、心情溫度計",
     render: (el, c, o) => render(el, c || {}, Object.assign({}, o || {}, { forms: EMPLOYEE })), missing: (el) => missing(el), showMissing: (el, m, s) => showMissing(el, m, s),
@@ -4788,6 +4795,7 @@ const QR_KINDS = {
   hzid: { name: "現場危害辨識（整合現場觀察、環測、健檢之綜合評估）", short: "現場危害辨識", who: "nurse", unit: true, api: () => hz, skip: /(?!)/, meta: ["date", "id"] },
   rtw: { name: "適性配工、復工評估表（醫護現場評估）", short: "適性配復工評估表", who: "nurse", api: () => rtw, skip: /^(sig_|r_wai_src$)/, soft: /^(r_sex|r_birth|r_age|r_hire|r_unit|r_wai|r_date)$/, meta: ["date", "id"] },
   rtwtr: { name: "適性配工、復工追蹤紀錄（醫護現場評估）", short: "適性配復工追蹤", who: "nurse", api: () => rtwtr, skip: /^sig_/, soft: /./, meta: ["date", "id"] },
+  rtwall: { name: "適性配工、復工評估表＋追蹤紀錄（醫護現場評估）", short: "適性配復工②＋③", who: "nurse", sigs: ["rw_emp", "tr1_emp", "tr2_emp"], api: () => rtwAll, skip: /^(sig_|r_wai_src$)/, soft: /^(r_sex|r_birth|r_age|r_hire|r_unit|r_wai|r_date|t_st|t_close|t[12]_\w+)$/, meta: ["date", "id"] },
 };
 for (const K of KIM_FORMS) QR_KINDS[`kim_${K.k}`] = { name: `KIM-${K.code} ${K.name}`, short: `KIM-${K.code}`, who: "nurse", api: () => kimApi(K.k), skip: /^e_/, soft: /^b_/, meta: ["date", "id"] };
 for (const [k, Q] of Object.entries(QR_KINDS)) {
@@ -4921,14 +4929,14 @@ const SIG_CONSENT = ["本人知悉並同意，本工作場所雇主依「職業�
 // 有簽名欄的表單：代號、名稱、簽名欄（unit＝整個單位一張的表單，核對單位不是員工編號）
 const SIG_FORMS = {
   HC: { name: "健康諮詢紀錄", slots: { emp: "受諮詢人員簽名", staff: "職護／職醫簽名" } },
-  RT: { name: "適性配工復工追蹤紀錄", slots: { tr1_staff: "第一次追蹤：醫護人員簽章", tr1_emp: "第一次追蹤：員工簽章",
+  RT: { name: "適性配工復工評估及追蹤紀錄", slots: { rw_emp: "② 評估表：員工簽章", tr1_staff: "第一次追蹤：醫護人員簽章", tr1_emp: "第一次追蹤：員工簽章",
     tr2_staff: "第二次追蹤：醫護人員簽章", tr2_emp: "第二次追蹤：員工簽章", tr_close: "結案：醫護人員簽章" } },
   F8: { name: "附表八", unit: true, slots: { s_doc: "醫師簽章", s_nurse: "護理人員簽章", s_ot: "職能治療師簽章", s_pt: "物理治療師簽章",
     s_psy: "心理師簽章", s_ph: "公共衛生師簽章", s_osh: "職業安全衛生人員簽章", s_hr: "人力資源管理人員簽章", boss: "部門主管簽章" } },
   MH: { name: "母性健康保護評估", slots: { a1_osh: "① 職業安全衛生人員", a1_doc: "① 勞工健康服務醫師", a1_nurse: "① 勞工健康服務護理人員", a1_hr: "① 人力資源管理人員",
     a1_ot: "① 其他執行人員", a1_c1: "① 承辦人", a1_c2: "① 二級主管", a1_c3: "① 一級主管", a1_c4: "① 副總", sa_emp: "② 勞工簽名", iv_emp: "③ 工作適性安排意願：勞工簽名", iv_staff: "③ 面談之醫師或護理人員", fa_doc: "④ 醫師" } },
 };
-const SIG_EMP_SLOTS = ["HC.emp", "RT.tr1_emp", "RT.tr2_emp", "MH.sa_emp", "MH.iv_emp"];       // 員工本人簽的格子：簽之前要先同意個資蒐集
+const SIG_EMP_SLOTS = ["HC.emp", "RT.rw_emp", "RT.tr1_emp", "RT.tr2_emp", "MH.sa_emp", "MH.iv_emp"];       // 員工本人簽的格子：簽之前要先同意個資蒐集
 const sigIsEmp = (f, s) => SIG_EMP_SLOTS.includes(`${f}.${s}`);
 const sigHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const sigB64 = (bytes) => { let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
@@ -4973,7 +4981,7 @@ function sigDiff(got, want, same) {
 }
 // 追蹤紀錄每一格對的日期：第一次、第二次追蹤看那次的「已追蹤日期」，結案看「結案日期」；其他表單看最上面的日期（回傳 ""）
 // 母性健康保護：① 評估日期、② 填寫日期、③ 評估日期（工作適性安排意願的兩格看那邊的面談日期）
-const sigDateKey = (f, s) => (f === "MH" ? `${s.slice(0, 2)}_date` : f !== "RT" ? "" : s === "tr_close" ? "t_close" : s.replace(/^tr(\d)_.*$/, "t$1_done"));
+const sigDateKey = (f, s) => (f === "MH" ? `${s.slice(0, 2)}_date` : f !== "RT" ? "" : s === "tr_close" ? "t_close" : s === "rw_emp" ? "r_date" : s.replace(/^tr(\d)_.*$/, "t$1_done"));
 // 一筆紀錄 → { f, id, vals: 簽名欄的值, date(簽名欄) }；沒有簽名欄的紀錄 → null
 function sigRecord(rec) {
   const c = (rec && rec["內容"]) || {}, k = rec && rec["種類"], day = String((rec && rec["日期"]) || "");
@@ -5282,8 +5290,41 @@ function trim(k) {
 function draw(k, c) {
   K[k].render(el, c || {}, {});
   trim(k);
+  evSigInit();
   dirty = false;
 }
+// ---------- 評估頁上的員工簽名（電腦發的核對資料才能簽；簽名跟著結果 QR code 回去）----------
+let evTok = {}, evName = "", evBox = null;
+function evParse(t) {
+  try {
+    const b = Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (ch) => ch.charCodeAt(0));
+    const o = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(b));
+    return o && typeof o === "object" ? o : null;
+  } catch (e) { return null; }
+}
+function evSigInit() {
+  el.querySelectorAll(".sig-f[data-sig]").forEach((box) => {
+    const s = box.dataset.sig.replace(/^sig_/, ""), tok = evTok[s];
+    box.classList.toggle("ev-on", !!tok);
+    if (!tok || box.querySelector("[data-ev-sign]")) { F.sig.paint(box); return; }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "m-btn"; b.dataset.evSign = s; b.textContent = "請員工簽名";
+    box.appendChild(b);
+    F.sig.paint(box);
+  });
+}
+el.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ev-sign]");
+  if (!b) return;
+  const s = b.dataset.evSign, req = F.sig.reqParse(evTok[s] || ""), box = b.closest(".sig-f");
+  if (!req) { msg("這一格沒有簽名的核對資料：請在電腦重新打開評估頁 QR code 再掃"); return; }
+  const dk = F.sig.dateKey("RT", s), di = el.querySelector(`[data-k="${dk}"]`);
+  if (di && !di.value) { di.value = req.d; di.dispatchEvent(new Event("input", { bubbles: true })); }
+  if (di && di.value !== req.d) { msg(`這一格的日期要是 ${F.sig.roc(req.d)}（打開評估頁那天）才能簽：請改日期，或在電腦重新打開評估頁 QR code`); di.focus(); return; }
+  if (F.sig.isEmp(req.f, req.s) && !confirm(`個資蒐集同意\n\n${F.sig.CONSENT.join("\n")}\n\n${evName || req.id} 已閱讀並同意，按「確定」開始簽名。`)) return;
+  evBox = box; sgReq = req; sgToken = evTok[s]; sgStrokes = []; sgCur = null; sgId = null; sgPen = false;
+  sfOpen();
+});
 const missOf = (k) => (K[k].missing(el) || []).filter((m) => !F.qr.schema(k).skip.test(m[0]));
 function checkMiss(k) {
   const miss = missOf(k);
@@ -5332,7 +5373,7 @@ const hideQr = () => { $("qr").hidden = true; $("qrImg").innerHTML = ""; };
 // ---------- 畫面 ----------
 function page() {
   hideQr(); msg("");
-  const k = decodeURIComponent(location.hash.replace(/^#/, ""));
+  let k = decodeURIComponent(location.hash.replace(/^#/, ""));
   const sm = /^sign(?:-emp|-rtw)?(?:~(.*))?$/.exec(k);                  // sign~核對資料（電腦上每次產生的簽名 QR）
   signing = !!sm;
   $("go").disabled = false;
@@ -5352,6 +5393,10 @@ function page() {
     return;
   }
   sfClose();
+  // 評估頁 QR code 帶的基本資料、員工簽名核對資料：#rtwall~資料（讀完就從網址拿掉）
+  let pre = null;
+  { const i = k.indexOf("~"); if (i > 0 && K[k.slice(0, i)]) { pre = evParse(k.slice(i + 1)); k = k.slice(0, i); history.replaceState(null, "", `#${k}`); } }
+  evTok = {}; evName = "";
   kind = K[k] ? k : "";
   editing = "";
   const nurse = kind && K[kind].who === "nurse", menu = !kind;
@@ -5389,6 +5434,11 @@ function page() {
     renderList();
   }
   draw(kind, {});
+  if (pre && pre.id) {
+    evTok = pre.t || {}; evName = pre.nm || "";
+    draw(kind, pre.c || {}); $("pid").value = pre.id;
+    $("sub").textContent = `已帶入 ${evName ? evName + " " : ""}${pre.id} 的基本資料。` + $("sub").textContent + (Object.keys(evTok).length ? "員工可以直接在這頁簽名（簽名日期要是今天）。" : "");
+  }
   window.scrollTo(0, 0);
 }
 function renderMenu() {
@@ -5415,13 +5465,16 @@ $("list").addEventListener("click", (e) => {
   if (b.dataset.edit) {
     if (dirty && !confirm("目前畫面上的評估還沒存到清單，確定要換成修改這一份嗎？")) return;
     if (location.hash !== `#${d.kind}`) { history.replaceState(null, "", `#${d.kind}`); page(); }
+    evTok = d.tok || {}; evName = d.nm || "";
     draw(d.kind, d.c); editing = d.uid; $("pid").value = d.id || "";
     $("editNote").textContent = `修改中：${roc(d.date)} ${d.time || ""} 存的這一份`;
     $("go").textContent = "更新清單";
     window.scrollTo(0, 0);
     return;
   }
-  const data = F.qr.pack(d.kind, d.c, { date: d.date, id: d.id });
+  let data = F.qr.pack(d.kind, d.c, { date: d.date, id: d.id });
+  const sg = (K[d.kind].sigs || []).filter((x) => d.c[`sig_${x}`]).map((x) => `${x}=${d.c[`sig_${x}`]}`);
+  if (sg.length) data = ["CHCR1", data].concat(sg).join("|");          // 評估頁上簽的名一起帶回去
   showQr(`${d.id || "（沒有員工編號）"}・${K[d.kind].short}`, K[d.kind].unit ? "在筆電打開「現場危害辨識」，按「掃描手機」，把這個畫面對著鏡頭（亮度調高，距離約 15～25 公分）。" : "在筆電打開這個人的表單，按「掃描手機」，把這個畫面對著鏡頭（亮度調高，距離約 15～25 公分）。",
     data, [{ t: "掃好了，從清單刪除", f: () => { putDrafts(drafts().filter((x) => x.uid !== d.uid)); hideQr(); renderList(); if (!kind) renderMenu(); } },
       { t: "先不要刪，關閉", f: hideQr }]);
@@ -5443,10 +5496,11 @@ $("go").addEventListener("click", () => {
   const id = Q.unit ? String(c.hz_dept || "").trim() : $("pid").value.trim();
   if (!id) { msg(Q.unit ? "請填部門／單位" : "請填員工編號（回到筆電掃描時用來核對是誰）"); if (!Q.unit) $("pid").focus(); return; }
   const a = drafts(), old = editing && a.find((x) => x.uid === editing);
-  if (old) Object.assign(old, { id, c });
-  else a.push({ uid: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, kind, id, date: todayIso(), time: nowHm(), c });
+  if (old) Object.assign(old, { id, c, tok: evTok, nm: evName });
+  else a.push({ uid: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, kind, id, date: todayIso(), time: nowHm(), c, tok: evTok, nm: evName });
   if (!putDrafts(a)) { msg("存不進這支手機（可能是無痕模式）：請改用一般模式打開。"); return; }
   msg(`${old ? "已更新" : "已存到清單"}：${id}・${Q.short}。${Q.unit ? "可以接著評下一個單位。" : "可以接著評下一位。"}`, true);
+  evTok = {}; evName = "";
   draw(kind, {}); editing = ""; $("pid").value = ""; $("editNote").textContent = ""; $("go").textContent = "存到清單";
   renderList();
   window.scrollTo(0, 0);
@@ -5549,7 +5603,7 @@ cv.addEventListener("pointercancel", sgEnd);
 for (const ev of ["touchstart", "touchmove"]) cv.addEventListener(ev, (e) => e.preventDefault(), { passive: false });   // 簽名時畫面不要捲動、放大
 function sgClear() { sgStrokes = []; sgCur = null; sgId = null; sgPen = false; dirty = false; sgRedraw(); sfHint(); }
 $("sfClear").addEventListener("click", sgClear);
-$("sfBack").addEventListener("click", () => { sfClose(); });
+$("sfBack").addEventListener("click", () => { if (evBox) { evBox = null; sgReq = null; sgToken = ""; } sfClose(); });
 // 轉方向：簽名板大小跟著變（已經簽的筆畫位置不動）
 window.addEventListener("resize", () => { if (!$("sigFull").hidden) { sgLayout(); if (!sgStrokes.length) sfHint(); } });
 $("sfDone").addEventListener("click", () => {
@@ -5560,6 +5614,14 @@ $("sfDone").addEventListener("click", () => {
   for (const s of sgStrokes) for (const [x, y] of s) { W = Math.max(W, x + LW); H = Math.max(H, y + LW); }
   const s = SG.pack(sgStrokes, { W, H, lw: LW }, 1000, sgToken);
   if (s.length > 1800) { sfHint("筆畫太多，QR code 太密、電腦掃不到：請按「清除」，簽簡單一點"); $("sfHint").className = "sf-hint err"; return; }
+  if (evBox) {                                  // 評估頁上簽的：放進那一格，跟著評估結果的 QR code 一起回去
+    const inp = evBox.querySelector("input[type=hidden]");
+    inp.value = s; F.sig.paint(evBox); dirty = true;
+    evBox = null; sgReq = null; sgToken = ""; sgStrokes = [];
+    sfClose();
+    msg("已簽名：存到清單後，跟評估結果一起掃進電腦", true);
+    return;
+  }
   showQr("請把畫面對著職護的筆電鏡頭", `${SG.desc(sgReq)}。這張只能用在這一格、只能用一次。螢幕亮度調高，放進電腦畫面中間的框框，距離鏡頭約 20～35 公分，拿穩。`, s,
     [{ t: "掃好了，清除", f: () => { hideQr(); sgClear(); signPage(null, "", "已經清除。下一次簽名（或換下一位）請重新掃職護電腦上的簽名 QR code。"); } },
       { t: "回去重簽", f: hideQr }]);
