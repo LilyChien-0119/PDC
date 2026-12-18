@@ -1459,7 +1459,7 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .ap-slots .ap-sl { display: flex; flex-wrap: wrap; gap: 6px; }
 .ap-slots .ap-sl button { font: inherit; font-size: 14px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; }
 .ap-slots .ap-sl button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
-.ap-slots .ap-sl button:disabled { background: var(--bg); color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
+.ap-slots .ap-sl button:disabled { background: #e6eaee; border-color: #e6eaee; color: #98a3ae; cursor: not-allowed; }
 .ap-slots .ap-sl button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .ap-warn { white-space: pre-line; margin: 0; font-size: 14px; color: var(--l3); }
 .ap-warn:empty, .appt-form .status:empty { display: none; }
@@ -2018,8 +2018,8 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cal-tg-appt { --tb: color-mix(in srgb, var(--brand) 20%, var(--panel)); --tc: var(--brand); } .cal-tg-due { --tb: var(--panel); --tc: var(--l3); }
 .cal-tg-nb { --tb: var(--nb-bg); --tc: var(--nb); } .cal-tg-rec { --tb: var(--rc-bg); --tc: var(--rc); }
 .cal-tg-due i { background: linear-gradient(135deg, var(--l3) 30%, var(--panel) 30%); }
-.cal-tg:has(input:not(:checked)) { color: var(--muted); text-decoration: line-through; }
-.cal-tg:has(input:not(:checked)) i { background: transparent; border-style: dashed; border-color: var(--muted); }
+.cal-tg:has(input:not(:checked)) { color: var(--muted); }
+.cal-tg:has(input:not(:checked)) i { background: transparent; border-color: #b8c1ca; }
 .cal-tg:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
 #apptPage .appt-bar #apptStatus:empty { display: none; }
 @media (max-width: 1240px) { .cal-line { gap: 5px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 2px; } .cal-tg { font-size: 12.5px; padding: 4px 3px; gap: 4px; } .cal-tg i { width: 14px; height: 14px; } .cal-line .btn { font-size: 12.5px; padding-left: 7px; padding-right: 7px; } .cal-line .cal-nav #calMonth { font-size: 15px; min-width: 6.2em; } }
@@ -21854,6 +21854,15 @@ function renderApptDay() {
 // 已經有人的（取消的不算）、今天已經過去的 → 不能選；只是幫忙挑，時間還是可以自己選
 const hmMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
 const minHm = (n) => `${pad2(Math.floor(n / 60))}:${pad2(n % 60)}`;
+// 這個時間（分鐘）能不能約：已經有人（不分職護、職醫）、註記不安排面談 → 回傳原因；可以約 → null
+const apptLen = () => +(((window.hyMe && window.hyMe().slots) || {}).min) || 30;
+function apptTaken(iso, skipRid) {
+  const len = apptLen(), busy = allAppts().filter((a) => a.date === iso && a.status !== "取消" && a.time && a.rid !== skipRid).map((a) => [hmMin(a.time), a.p.info.name || a.p.id]);
+  return (t) => {
+    const hit = busy.find(([x]) => x < t + len && x + len > t), blk = hit ? null : noteBlock(iso, t, len);
+    return hit ? { who: hit[1], why: `已有預約（${hit[1]}）` } : blk ? { blk: blk.title, why: `已註記不安排面談（${blk.title}）` } : null;
+  };
+}
 function apptSlots(iso, by, skipRid) {
   const S = (window.hyMe && window.hyMe().slots) || {}, len = +S.min || 30, out = { set: false, len, list: [] };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return out;
@@ -21862,14 +21871,14 @@ function apptSlots(iso, by, skipRid) {
   const vis = weekly ? [] : visAll().filter((v) => v.date === iso && v.by === by && v.start && v.end).map((v) => [v.start, v.end]);
   const ranges = weekly ? S.w[wd] || [] : vis;
   out.set = weekly || vis.length > 0; out.weekly = weekly;
-  const busy = allAppts().filter((a) => a.date === iso && a.status !== "取消" && a.time && (a.who || "職護") === by && a.rid !== skipRid).map((a) => [hmMin(a.time), a.p.info.name || a.p.id]);
+  const taken = apptTaken(iso, skipRid);
   const n = new Date(), past = iso < fmtDay(today()) ? 0 : iso === fmtDay(today()) ? n.getHours() * 60 + n.getMinutes() : 0;
   const seen = new Set();
   for (const [a, b] of ranges) for (let t = hmMin(a); t + len <= hmMin(b); t += len) {
     if (seen.has(t)) continue;
     seen.add(t);
-    const hit = busy.find(([x]) => x < t + len && x + len > t), blk = noteBlock(iso, t, len);
-    out.list.push({ t: minHm(t), who: hit ? hit[1] : "", past: t < past, blk: blk ? blk.title : "" });
+    const no = taken(t);
+    out.list.push({ t: minHm(t), who: (no && no.who) || "", past: t < past, blk: (no && no.blk) || "" });
   }
   out.list.sort((a, b) => (a.t < b.t ? -1 : 1));
   return out;
@@ -21938,9 +21947,16 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     if (m && ![...sel.options].some((x) => x.value === m)) sel.add(new Option(m, m));
     $("apHour").value = h; sel.value = m;
   };
+  // 時、分的選單：不能約的也反灰不能選
+  const grey = (d) => {
+    const no = /^\d{4}-\d{2}-\d{2}$/.test(d) ? apptTaken(d, rec ? rec["編號"] : "") : () => null, ms = [...$("apMin").options].filter((x) => x.value), h = $("apHour").value;
+    for (const x of $("apHour").options) if (x.value) x.disabled = ms.every((y) => no(+x.value * 60 + +y.value));
+    for (const y of ms) y.disabled = !!h && !!no(+h * 60 + +y.value);
+  };
   const slots = (fresh) => {                      // fresh：換了日期、面談者 → 重新帶最早的空檔
     const d = $("apDate").value, by = (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護", S = apptSlots(d, by, rec ? rec["編號"] : "");
     if (fresh && auto) { const x = S.list.find((y) => !y.who && !y.past && !y.blk); setTime(x ? x.t : ""); }
+    grey(d);
     const now = timeOf(), free = S.list.filter((x) => !x.who && !x.past && !x.blk).length;
     $("apSlots").innerHTML = !S.set ? "" : !S.list.length ? `<p class="ap-sl-h">星期${wdOf(d)}沒有設定面談時段，要約的話請自己選時間。</p>`
       : `<p class="ap-sl-h">星期${wdOf(d)}${S.weekly ? "的面談時段" : `${by}臨場時段`}（每人 ${S.len} 分鐘，${free ? `還有 ${free} 個空檔` : "已經沒有空檔"}）</p><div class="ap-sl" role="group" aria-label="面談時段">` +
@@ -21948,7 +21964,9 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     warn();
   };
   $("apSlots").addEventListener("click", (e) => { const b = e.target.closest("[data-ap-slot]"); if (!b) return; auto = false; setTime(b.dataset.apSlot); slots(false); const again = $("apSlots").querySelector(`[data-ap-slot="${b.dataset.apSlot}"]`); if (again) again.focus(); });
-  $("apHour").addEventListener("change", () => { auto = false; if ($("apHour").value && !$("apMin").value) $("apMin").value = "00"; slots(false); });
+  $("apHour").addEventListener("change", () => { auto = false; const h = $("apHour").value;
+    if (h) { grey($("apDate").value); const m = $("apMin"), cur = m.selectedOptions[0]; if (!m.value || (cur && cur.disabled)) { const y = [...m.options].find((x) => x.value && !x.disabled); if (y) m.value = y.value; } }
+    slots(false); });
   $("apDate").addEventListener("change", () => slots(true)); $("apMin").addEventListener("change", () => { auto = false; slots(false); });
   dlg.querySelectorAll("input[name=apBy]").forEach((x) => x.addEventListener("change", () => slots(true)));
   slots(true);
@@ -21958,6 +21976,8 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     const topic = [...dlg.querySelectorAll("input[name=apTopic]:checked")].map((x) => x.value).concat($("apTopicO").value.trim() ? [$("apTopicO").value.trim()] : []).join("、");
     const miss = [!k && "對象（請從清單選，或打職工編號）", !d && "日期", !t && "時間", !topic && "面談主題"].filter(Boolean);
     if (miss.length) { $("apMsg").className = "status err"; $("apMsg").textContent = `還沒填：${miss.join("、")}`; return; }
+    const no = rec && rec["日期"] === d && c["時間"] === t ? null : apptTaken(d, rec ? rec["編號"] : "")(hmMin(t));     // 原本就約這個時間、只改別的：照樣可以存
+    if (no) { $("apMsg").className = "status err"; $("apMsg").textContent = `此時段${no.why}，請改選其他時間`; return; }
     const p = state.people.get(k), now = new Date();
     const out = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": rec ? rec["編號"] : newId(now), "種類": "預約面談",
       "職工編號": p.id, "姓名": p.info.name || "", "日期": d, "存檔時間": nowText(now),
@@ -22072,6 +22092,10 @@ async function setApptStatus(rid, st, btn) {
   const r = state.records.get(rid);
   if (!r) return;
   if (st === "取消" && !confirm(`取消 ${r.rec["姓名"] || r.rec["職工編號"]} 在 ${rocOf(r.rec["日期"])} 的預約？`)) return;
+  if (st === "預約" && (r.rec["內容"] || {})["狀態"] === "取消") {     // 取消之後那個時間可能已經約給別人
+    const no = apptTaken(r.rec["日期"], rid)(hmMin((r.rec["內容"] || {})["時間"]));
+    if (no) { $("apptStatus").className = "status err"; $("apptStatus").textContent = `不能改回預約：${rocOf(r.rec["日期"])} ${r.rec["內容"]["時間"]} ${no.why}。請新增預約，改選其他時間`; return; }
+  }
   const rec = JSON.parse(JSON.stringify(r.rec));
   rec["內容"] = Object.assign({}, rec["內容"] || {}, { "狀態": st });
   rec["存檔時間"] = nowText(new Date());
@@ -22731,7 +22755,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1805";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1815";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
