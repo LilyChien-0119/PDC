@@ -2027,11 +2027,11 @@ dialog.hy-dlg .status { white-space: pre-line; }
 @media (max-width: 900px) { .cal-line { flex-wrap: wrap; } .cal-line .cal-show { flex: 1 1 100%; order: 3; flex-wrap: wrap; } .cal-tg { font-size: 14px; padding: 5px 7px; } }
 @media (max-width: 640px) { .cal-top { justify-content: center; } .cal-who { display: none; } }
 .day-h-vis { color: var(--brand); }
-.day-h-note { color: var(--nt); }
+.day-h-note { color: #2f6b45; }
 :root { --nt: #4A5568; --nt-bg: #E7EAEF; } @media (prefers-color-scheme: dark) { :root { --nt: #C3CBD8; --nt-bg: #353D4A; } }
-.cal-it.cal-note { background: var(--nt-bg); color: var(--nt); box-shadow: inset 0 0 0 1px var(--nt); font-weight: 600; } .cal-it.cal-note.blk { background: var(--nt); color: var(--panel); }
-.cal-tg-note { --tb: var(--nt); --tc: var(--nt); } .cal-cnt.cal-cnt-note { background: var(--nt); color: var(--panel); }
-.badge.note-blk { background: var(--nt); color: var(--panel); }
+.cal-it.cal-note { background: #f1f9f3; color: #24543a; box-shadow: inset 0 0 0 1px #a9d3b6; font-weight: 600; } .cal-it.cal-note.blk { background: #cdead5; color: #1d4a31; box-shadow: inset 4px 0 0 #4c9c69; padding-left: 9px; }
+.cal-tg-note { --tb: #4c9c69; --tc: #cdead5; } .cal-cnt.cal-cnt-note { background: #cdead5; color: #1d4a31; }
+.badge.note-blk { background: #cdead5; color: #1d4a31; }
 .nt-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; } .nt-quick button { font: inherit; font-size: 13.5px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
 .nt-quick button:hover { border-color: var(--brand); } .nt-chk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; } #ntTime[hidden] { display: none; }
 .appt-day-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
@@ -2068,6 +2068,12 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .pad-co { flex-basis: 100%; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--ink); }
 .pad-now { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--now-bg); font-size: 15px; } .pad-now b { font-size: 18px; display: block; margin-top: 2px; }
 .pad-warn { color: var(--l4); font-weight: 600; }
+#calShare { margin-left: auto; } #calShare + .win-x { margin-left: 0; }
+.cs-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; } .cs-row label { display: grid; gap: 4px; font-weight: 600; }
+.cs-ck { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; } .cs-ck input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }
+.cs-ck small { display: block; color: var(--muted); font-size: 13px; }
+#csPrev { width: min(1180px, calc(100vw - 24px)); height: calc(100vh - 32px); max-height: none; padding: 0; border: 0; border-radius: 14px; overflow: hidden; }
+#csPrev[open] { display: flex; flex-direction: column; } #csPrev iframe { flex: 1; border: 0; width: 100%; background: #fff; }
 .pad-tag { margin: 0 auto 0 12px; padding: 3px 11px; border-radius: 999px; background: var(--now-bg); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .pad-tag:empty { display: none; }
 </style>
 </head>
@@ -2342,6 +2348,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
   <section id="apptPage" class="win" hidden>
    <div class="win-box" role="dialog" aria-modal="true" aria-labelledby="apptTitle" tabindex="-1">
     <div class="win-head"><b class="win-title" id="apptTitle">月曆：預約、臨場、工作註記、追蹤到期</b>
+      <button type="button" class="btn" id="calShare" title="做一個只能看的月曆檔給主管、護理長：沒有健康總覽和健康諮詢紀錄">分享月曆</button>
       <button type="button" class="btn win-x" id="apptBack">關閉 <span aria-hidden="true">✕</span></button></div>
     <div class="win-body">
     <div class="actions bar appt-bar">
@@ -2411,7 +2418,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
   <footer class="site-foot">
     <p>© 2026 職業衛生護理師 錢怜（Ling Chien）設計製作。版權所有，未經授權不得複製、改作、轉售。</p>
     <p>本平台內容僅供職場健康服務參考，不能取代醫師診斷與面談判斷。所有資料僅在本機瀏覽器及所選擇的資料夾中處理，不會上傳至網路。各量表、表單版權屬原作者與發布單位。</p>
-    <p>版本：v2026.12.11</p>
+    <p id="siteVer"></p>
   </footer>
 </div>
 <script>
@@ -22723,7 +22730,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1720";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1755";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23225,6 +23232,7 @@ function optAfterRefresh() {
   new MutationObserver(() => { clearTimeout(tocT); tocT = setTimeout(hyToc, 120); }).observe($("edBody"), { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
   // ⚙ 選單下面顯示版本
   const lm = document.getElementById("lockMenu");
+  { const sv = document.getElementById("siteVer"); if (sv) sv.textContent = `版本：${hyVerText(HY_VER)}`; }
   if (lm) lm.insertAdjacentHTML("beforeend", `<p class="lm-ver">Health You 版本 ${esc(hyVerText(HY_VER))}</p>`);
   hyStartRender();
   new MutationObserver(hyStartRender).observe($("srcAgain"), { attributes: true, attributeFilter: ["hidden"] });
@@ -24505,6 +24513,155 @@ function padCfg() {
   return { units: [{ t: "母公司", s: "母公司", f: "公司全名", k: "母公司", d: "", l: [] }, { t: "子公司", s: "子公司", f: "公司全名", k: "子公司", d: "", l: [] }],
     locs: ["總部"], grp: "prefix", grading: "auto", tpl: {} };
 }
+// ====================== 分享月曆：給主管、護理長看的檔（只能看）======================
+// 只放：預約（時間、姓名、部門、面談者）、臨場、工作註記、附表八。健康總覽、健康諮詢、分級、追蹤到期、預約備註都不放。
+// 附表八「帶入這天的諮詢、面談處理」是一人一行，等於諮詢內容：有職工編號、姓名的那幾行預設不列
+const CS_KEY = "hy_calshare";
+function csRedactor() {
+  const ids = [], names = new Set();
+  for (const k of state.keys) {
+    const p = state.people.get(k);
+    [p.id, ...(p.oldIds || [])].forEach((x) => { const v = String(x || "").trim(); if (v.length >= 3) ids.push(v.toUpperCase()); });
+    const n = String(p.info.name || "").replace(/\s+/g, ""); if (n.length >= 2) names.add(n);
+  }
+  const idSet = new Set(ids), nl = [...names];
+  const hit = (line) => {
+    const t = line.normalize("NFKC"), q = t.replace(/\s+/g, "");
+    return (t.toUpperCase().match(/[A-Z]{0,3}\d{3,}/g) || []).some((x) => idSet.has(x)) || nl.some((n) => q.includes(n));
+  };
+  // 個人那一行的下一行（沒有新的編號、項目符號）是接著寫的：一起不列
+  return (text) => {
+    const keep = []; let cut = 0, inP = false;
+    for (const line of String(text || "").split(/\r?\n/)) {
+      if (!line.trim()) { if (!inP) keep.push(line); continue; }
+      if (hit(line)) { cut++; inP = true; continue; }
+      if (inP && !/^\s*(?:\d{1,3}\s*[.、．)）]|[（(][一二三四五六七八九十\d]{1,3}[)）]|[一二三四五六七八九十]{1,3}、|[-•・●○■□*])/.test(line)) continue;
+      inP = false; keep.push(line);
+    }
+    return { text: keep.join("\n").trim(), cut };
+  };
+}
+const CS_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:22px;background:#f4f6f8;color:#1d2733;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+main{max-width:1120px;margin:0 auto}h1{margin:0;font-size:25px}h2{margin:34px 0 12px;font-size:21px}.sub{margin:4px 0 0;color:#5d6b7a}.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:14.5px}.lg span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}
+.lg .d::before{background:#ffe899}.lg .n::before{background:#fbcfe0}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .t::before{background:#f1f9f3;border-color:#a9d3b6}.lg .a::before{background:#dbe8f7}
+table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}th{padding:6px;font-size:14px;color:#5d6b7a;border:1px solid #dfe5eb}td{height:92px;padding:5px;vertical-align:top;border:1px solid #dfe5eb;font-size:13px;line-height:1.4}td.o{background:#f4f6f8}
+td>a,td>b{font-weight:600;color:inherit;text-decoration:none}td a:hover{text-decoration:underline}td.td>a,td.td>b{padding:1px 6px;border-radius:9px;background:#1f4e78;color:#fff}td.vd{background:#fff3c4}td.vn{background:#fde4ee}td.vb{background:linear-gradient(135deg,#fff3c4 0 50%,#fde4ee 50%)}
+.c{display:block;margin-top:3px;padding:1px 5px;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.c.a{background:#dbe8f7}.c.t{background:#f1f9f3;color:#24543a;box-shadow:inset 0 0 0 1px #a9d3b6}.c.x{background:#cdead5;color:#1d4a31;box-shadow:inset 4px 0 0 #4c9c69;padding-left:9px;font-weight:600}.c.v{padding:0;font-weight:600}
+.day{margin:0 0 12px;padding:14px 18px;background:#fff;border:1px solid #dfe5eb;border-radius:12px;break-inside:avoid-page;scroll-margin-top:12px}.day:target{outline:3px solid #2f7dd1}.day h3{margin:0 0 6px;font-size:17px}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}
+.k{display:inline-block;min-width:74px;margin-right:8px;padding:0 8px;border-radius:5px;font-size:13.5px;text-align:center}.k.a{background:#dbe8f7}.k.d{background:#ffe899}.k.n{background:#fbcfe0}.k.b{background:linear-gradient(135deg,#ffe899 0 50%,#fbcfe0 50%)}.k.t{background:#f1f9f3;color:#24543a;box-shadow:inset 0 0 0 1px #a9d3b6}.k.x{background:#cdead5;color:#1d4a31}.m{color:#5d6b7a}.num{font-variant-numeric:tabular-nums;font-weight:600}
+details{margin:8px 0 0;border:1px solid #dfe5eb;border-radius:9px}summary{padding:8px 12px;cursor:pointer;font-weight:600}.f8{padding:0 14px 12px}.f8 h4{margin:12px 0 2px;font-size:15px}.f8 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.none{color:#5d6b7a}footer{margin:26px 0 0;font-size:13.5px;color:#5d6b7a}
+@media(max-width:700px){body{padding:14px}table{display:none}.k{min-width:0}}@media print{body{padding:0;background:#fff}td,th,.k,.c{print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
+// 名稱：OOO的臨場服務工作表（管理人員設定的姓名；沒有就用寫紀錄時填的職護姓名）
+const csTitle = () => { const n = String((window.hyMe && window.hyMe().name) || staffSaved("職護") || "").trim(); return `${n ? `${n}的` : ""}臨場服務工作表`; };
+function csBuild(o) {
+  const red = csRedactor(), days = new Map(), cut = { n: 0 };
+  const inR = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= o.from && d <= o.to;
+  const day = (d) => { if (!days.has(d)) days.set(d, { vis: [], note: [], appt: [], f8: [] }); return days.get(d); };
+  const free = (t) => { const x = red(t); cut.n += x.cut; return x.text; };
+  for (const a of allAppts()) if (inR(a.date) && a.status !== "取消") day(a.date).appt.push(a);
+  const each = (a, b, fn) => { for (let t = Date.parse(a); t <= Date.parse(b); t += 86400000) fn(new Date(t).toISOString().slice(0, 10)); };
+  each(o.from, o.to, (d) => { const v = visRows(d), n = noteOn(d); if (v.length) day(d).vis = v; if (n.length) day(d).note = n; });
+  for (const { rec } of f8Recs()) { const d = String(rec["日期"] || "").slice(0, 10); if (inR(d)) day(d).f8.push(rec); }
+  const apTxt = (a) => `${a.p.info.name || a.p.id}`;
+  const visBys = (xs) => VIS_BY.filter((b) => xs.some((x) => x.bys.includes(b)));
+  const visCls = (bys) => (bys.includes("職醫") && bys.includes("職護") ? "b" : bys.includes("職醫") ? "d" : bys.includes("職護") ? "n" : "t");
+  const visNames = (x) => VIS_BY.filter((b) => x.bys.includes(b)).map((b) => { const n = [...new Set(x.plans.filter((v) => v.by === b && v.name.trim()).map((v) => v.name.trim()))].join("、"); return n ? `${b} ${n}` : b; }).join("、");
+  const f8Html = (rec) => {
+    const c = rec["內容"] || {}, part = (h, t) => {
+      const x = o.f8p ? { text: String(t || "").trim(), cut: 0 } : red(t); cut.n += x.cut;
+      return x.text || x.cut ? `<h4>${h}</h4>${x.text ? `<p>${esc(x.text)}</p>` : ""}${x.cut ? `<p class="m">（另有 ${x.cut} 筆個別人員的內容，未列出）</p>` : ""}` : "";
+    };
+    const a = visHm(c.t1h, c.t1m), b = visHm(c.t2h, c.t2m), its = F8_ITEMS.filter(([k]) => c[k] === true).map(([, l]) => l);
+    const who = F8_STAFF.filter(([k]) => c[k] === true && k !== "s_rel").map(([, l]) => l.replace("勞工健康服務之", "")).join("、");
+    return `<details><summary>附表八：${esc(String(c.company || "").trim() || hyCo())}<span class="m" style="font-weight:400">（點一下看內容）</span></summary><div class="f8"><h4>執行人員、時間</h4><p>${esc(who || "未填")}${a ? `，${a}${b ? `–${b}` : ""}` : ""}</p>` +
+      (its.length ? `<h4>辦理事項</h4><p>${its.map(esc).join("\n")}</p>` : "") + part("作業場所與勞動條件概況", c.overview) + part("發現問題", c.problems) + part("建議採行措施", c.measures) + part("前次建議改善事項之追蹤辦理情形", c.follow) + `</div></details>`;
+  };
+  const dayHtml = (d, x) => `<section class="day" id="d${d}"><h3>${esc(rocOf(d))}（${"日一二三四五六"[new Date(`${d}T00:00:00Z`).getUTCDay()]}）</h3><ul>` +
+    x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="k ${n.block ? "x" : "t"}">${n.block ? "不排面談" : "工作註記"}</span><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.to > n.date ? ` <span class="m">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</span>` : ""}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
+    x.vis.map((v) => { const t = [...new Set(v.plans.map((y) => free(y.note)).filter(Boolean))].join("；"); return `<li><span class="k ${visCls(v.bys)}">臨場服務</span><span class="num">${esc(visTime(v))}</span> <b>${esc(v.units.join("、") || "（沒選單位）")}</b> ${esc(visNames(v))}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
+    x.appt.map((a) => `<li><span class="k a">面談</span><span class="num">${esc(a.time || "時間未定")}</span> <b>${esc(apTxt(a))}</b>${deptOf(a.p) ? ` <span class="m">${esc(deptOf(a.p))}</span>` : ""} ${esc(a.who || "")}${o.topic && a.topic ? `：${esc(a.topic)}` : ""}${a.status === "完成" ? ` <span class="m">（已完成）</span>` : ""}</li>`).join("") +
+    `</ul>${x.f8.map(f8Html).join("")}</section>`;
+  const t0 = fmtDay(today());
+  let body = "", [y, m] = o.from.split("-").map(Number);
+  const end = o.to.slice(0, 7);
+  for (let g = 0; g < 24; g++) {
+    const ym = `${y}-${pad2(m)}`;
+    if (ym > end) break;
+    const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), cells = [];
+    for (let i = 0; i < first; i++) cells.push(`<td class="o"></td>`);
+    for (let i = 1; i <= n; i++) {
+      const d = `${ym}-${pad2(i)}`, x = days.get(d), bys = x ? visBys(x.vis) : [], cls = [x && x.vis.length && { d: "vd", n: "vn", b: "vb", t: "" }[visCls(bys)], d === t0 && "td", !inR(d) && "o"].filter(Boolean).join(" ");
+      const it = x ? x.note.map((v) => `<span class="c ${v.block ? "x" : "t"}">${v.block ? "✕ " : ""}${esc(v.title)}</span>`).concat(x.vis.length ? [`<span class="c v">${esc(bys.join("・"))}臨場</span>`] : [], x.appt.map((a) => `<span class="c a">${esc(a.time)} ${esc(apTxt(a))}</span>`)) : [];
+      const more = it.length > 5 ? it.splice(4).length : 0;
+      cells.push(`<td${cls ? ` class="${cls}"` : ""}>${x ? `<a href="#d${d}">${i}</a>` : `<b>${i}</b>`}${it.join("")}${more ? `<span class="c">還有 ${more} 筆</span>` : ""}</td>`);
+    }
+    while (cells.length % 7) cells.push(`<td class="o"></td>`);
+    const rows = []; while (cells.length) rows.push(`<tr>${cells.splice(0, 7).join("")}</tr>`);
+    const list = [...days].filter(([d]) => d.startsWith(ym)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    body += `<h2>${y - 1911} 年 ${m} 月</h2><table><thead><tr>${[..."日一二三四五六"].map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table><div style="height:14px"></div>` +
+      (list.length ? list.map(([d, x]) => dayHtml(d, x)).join("") : `<p class="none">這個月沒有安排。</p>`);
+    if (++m > 12) { m = 1; y++; }
+  }
+  const co = padCo(hyCfg(), window.HYWS ? HYWS.name() : ""), title = csTitle();
+  const html = `<main><h1>${esc(title)}</h1><p class="sub">${co ? `${esc(co)}，` : ""}${esc(rocOf(o.from))}～${esc(rocOf(o.to))}。資料到 ${esc(nowText(new Date()).slice(0, 16))}，之後的異動要看新的檔案。</p>` +
+    `<div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不排面談</span><span class="t">工作註記</span><span class="a">面談</span></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
+  let na = 0, nv = 0, nn = new Set(), nf = 0;
+  for (const x of days.values()) { na += x.appt.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
+  return { html, title, cut: cut.n, sum: `面談 ${na} 筆、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
+}
+const csPage = (title, body, script) => `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${CS_CSS}</style></head><body>${body}${script || ""}</body></html>`;
+// 有密碼：內容加密放在檔案裡，打開輸入密碼才看得到（跟備份同一種加密）
+async function csLocked(title, html, pw) {
+  const u = await pwEncrypt(new TextEncoder().encode(html), pw);
+  let b = ""; for (let i = 0; i < u.length; i += 8192) b += String.fromCharCode(...u.subarray(i, i + 8192));
+  const box = `<main><form id="f" style="max-width:420px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dfe5eb;border-radius:14px"><h1 style="font-size:21px">${esc(title)}</h1><noscript><p>這裡只能預覽，沒辦法輸入密碼。請用電腦的 Chrome 或 Edge 打開這個檔案。</p></noscript>` +
+    `<label style="display:block;margin:14px 0 6px;font-weight:600" for="p">密碼</label><input id="p" type="password" autocomplete="off" style="width:100%;padding:10px;font:inherit;border:1px solid #9aa8b6;border-radius:8px"><button style="margin-top:14px;padding:9px 22px;font:inherit;border:0;border-radius:8px;background:#1f4e78;color:#fff;cursor:pointer">打開</button><p id="m" role="alert" style="color:#b42318"></p></form></main>`;
+  const js = `<script>(function(){var D="${btoa(b)}",f=document.getElementById("f"),m=document.getElementById("m");f.addEventListener("submit",async function(e){e.preventDefault();
+if(!window.crypto||!crypto.subtle){m.textContent="這個瀏覽器不能解密，請用電腦的 Chrome 或 Edge 打開";return}m.textContent="解密中…";
+try{var u=Uint8Array.from(atob(D),function(c){return c.charCodeAt(0)}),k=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.getElementById("p").value),"PBKDF2",false,["deriveKey"]);
+k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u.slice(8,24),iterations:310000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);
+var t=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(24,36)},k,u.slice(36));document.body.innerHTML=new TextDecoder().decode(t)}catch(x){m.textContent="密碼不對"}})})()<\/script>`;
+  return csPage(title, box, js);
+}
+function csDialog() {
+  if (!state) { $("apptStatus").className = "status err"; $("apptStatus").textContent = "請先讀取資料，再分享月曆"; return; }
+  let sv = {}; try { sv = JSON.parse(localStorage.getItem(CS_KEY) || "{}") || {}; } catch (e) { /* 用預設 */ }
+  const [y, m] = fmtDay(today()).split("-").map(Number), last = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
+  const ck = (id, on, t, sub) => `<label class="cs-ck"><input type="checkbox" id="${id}"${on ? " checked" : ""}><span><b>${t}</b><small>${sub}</small></span></label>`;
+  const d = hyDlg("csDlg", "分享月曆", "做一個只能看的月曆檔給主管、護理長，對方用瀏覽器打開，不用裝平台。", HY_I.today || HY_I.backup || "",
+    (csTitle().startsWith("臨場") ? `<p class="status err">還沒有填護理師姓名，檔名會只寫「臨場服務工作表」。請到「管理人員設定」填姓名。</p>` : "") + `<div class="hy-card"><h3>${esc(csTitle())}</h3><p class="hy-hint"><b>對方看得到</b>：面談（時間、姓名、部門、面談者）、臨場服務、工作註記、附表八。<br><b>不會放</b>：個人健康總覽、健康諮詢紀錄、健檢分級、逾期未追蹤、尚未追蹤、追蹤到期、預約的備註。</p>` +
+    `<div class="cs-row"><label>從<input type="date" class="f-in" id="csFrom" value="${y}-${pad2(m)}-01"></label><label>到<input type="date" class="f-in" id="csTo" value="${last}"></label></div>` +
+    ck("csTopic", sv.topic, "顯示面談主題", "例如異常負荷、母性保護、復工評估：看得出健康狀況，對方有需要再勾。") +
+    ck("csF8p", sv.f8p, "附表八顯示個別人員的內容", "附表八裡「帶入諮詢、面談處理」的那幾行有姓名和處理情形；沒勾會拿掉，只寫有幾筆。") + `</div>` +
+    `<div class="hy-acts"><button type="button" class="btn primary" id="csMake">產生分享檔</button><button type="button" class="btn" id="csLook">先看內容</button></div><p class="status" id="csMsg" role="status" aria-live="polite"></p>`);
+  const msg = d.querySelector("#csMsg"), opt = () => {
+    const o = { from: $("csFrom").value, to: $("csTo").value, topic: $("csTopic").checked, f8p: $("csF8p").checked };
+    if (!o.from || !o.to || o.to < o.from) throw Object.assign(new Error("請選對日期：「到」不能比「從」早"), { notice: true });
+    if (Date.parse(o.to) - Date.parse(o.from) > 370 * 86400000) throw Object.assign(new Error("一次最多選一年"), { notice: true });
+    try { localStorage.setItem(CS_KEY, JSON.stringify({ topic: o.topic, f8p: o.f8p })); } catch (e) { /* 記不住沒關係 */ }
+    return o;
+  };
+  d.querySelector("#csLook").addEventListener("click", (e) => run(e.currentTarget, msg, async () => {
+    const x = csBuild(opt());
+    let v = $("csPrev");
+    if (!v) { v = document.createElement("dialog"); v.id = "csPrev"; document.body.append(v); v.addEventListener("click", (ev) => { if (ev.target.closest("[data-cs-x]")) v.close(); }); }
+    v.innerHTML = `<div class="dlg-bar"><b>對方看到的內容</b><span class="sp"></span><button type="button" class="btn small" data-cs-x>關閉</button></div><iframe title="分享的月曆" sandbox="allow-same-origin"></iframe>`;
+    v.querySelector("iframe").srcdoc = csPage(x.title, x.html);
+    v.showModal();
+    return x.sum;
+  }));
+  d.querySelector("#csMake").addEventListener("click", (e) => run(e.currentTarget, msg, async () => {
+    const x = csBuild(opt());
+    const pw = await askPw({ title: "分享檔的密碼", twice: true, allowEmpty: true, minLen: 6, okText: "產生",
+      note: "對方打開時要輸入。<b>密碼不要跟檔案一起傳。</b><br>有密碼的檔要用電腦的 Chrome 或 Edge 開；留空白＝不加密碼，拿到檔案的人都看得到。" });
+    if (pw === null) return "已取消";
+    const out = pw ? await csLocked(x.title, x.html, pw) : csPage(x.title, x.html), name = `${safe(x.title)}_${stampLocal()}.html`;
+    save(new TextEncoder().encode(out), name, "text/html");
+    return `已下載 ${name}（${x.sum}${x.cut ? `；拿掉 ${x.cut} 筆個別人員的內容` : ""}）。用 Email 或 LINE 傳給對方${pw ? "，密碼另外給" : ""}。之後有異動，再產生一次傳新的。`;
+  }));
+  d.showModal();
+}
+$("calShare").addEventListener("click", csDialog);
 // ---------- 電腦：匯出外出資料包 ----------
 // 讀一個檔的內容：讀進來之後被改過、存過的檔，瀏覽器手上那份會失效 → 從資料夾重新拿；正開著的多試幾次；還是不行 → null
 async function padFresh(e) {
@@ -24569,7 +24726,7 @@ function padPrefs() {
 function padSum() {
   const D = dueAll(), fix = D.late.concat(D.upcoming).filter((x) => x.plan !== "醫師面談");
   const t = fmtDay(today()), wk = fmtDay(new Date(Date.parse(t) + 7 * 86400000));
-  return { day: t, "人數": state.keys.length, "有期限的追蹤": fix.length, "沒有期限的追蹤": D.undated.length, "逾期未追蹤": D.late.length, "7 天內到期": D.upcoming.filter((x) => x.date <= wk).length };
+  return { day: t, "人數": state.keys.length, "有期限的追蹤": fix.length, "沒有期限的追蹤": D.undated.length, "追蹤單未繳回": hyNoticeOpen().length, "健康諮詢": state.keys.reduce((n, k) => n + state.people.get(k).consults.length, 0), "逾期未追蹤": D.late.length, "7 天內到期": D.upcoming.filter((x) => x.date <= wk).length };
 }
 // 大的 Excel：裡面貼的圖片平台用不到，清空（內容不變）；處理不了就照原檔
 async function padSlim(name, data) {
@@ -24621,10 +24778,10 @@ async function padExport(msg) {
     const r = cache.get(e.file), p = `d/${i}`;
     if (e.scanKind || (PAD_SKIP.test(e.file.name) && !(r && ["cbpdf", "hqpdf", "nmqx"].includes(r.kind))) || (r ? !PAD_KINDS.includes(r.kind) : !/\.(json|xlsx?|xlsm|csv)$/i.test(e.file.name))) { out1(e); continue; }
     if (r && r.kind === "record") {                // 紀錄只放內容：壓縮檔裡的諮詢表、附件不放
-      if (r.rec["編號"] && newest.get(String(r.rec["編號"])).e !== e) { out1(e); continue; }
-      const txt = JSON.stringify(r.rec), nm = (x) => x.replace(/\.zip$/i, ".json");
-      zip.file(p, txt, { compression: "DEFLATE", date: new Date(e.file.lastModified || Date.now()) });
-      list.push({ p, rel: nm(e.rel || e.file.name), name: nm(e.file.name), t: e.file.lastModified || 0, owner: e.owner || "", rec: !!e.fromRecDir });
+      if (r.rec["編號"] && String(r.rec["存檔時間"] || "") < newest.get(String(r.rec["編號"])).t) { out1(e); continue; }
+      // 檔名照原本的（.zip／.json）：以前的諮詢有沒有給追蹤單，是看它存成哪一種檔
+      zip.file(p, JSON.stringify({ kind: "record", rec: r.rec }), { compression: "DEFLATE", date: new Date(e.file.lastModified || Date.now()) });
+      list.push({ p, rel: e.rel || e.file.name, name: e.file.name, t: e.file.lastModified || 0, owner: e.owner || "", rec: !!e.fromRecDir, parsed: 1 });
       continue;
     }
     if (r) {
@@ -24648,7 +24805,7 @@ async function padExport(msg) {
     list.push({ p, rel: e.rel || e.file.name, name: e.file.name, t: got.t || 0, owner: e.owner || "", rec: !!e.fromRecDir });
   }
   if (!list.length) throw new Error("檔案都讀不到，沒有匯出。請到「加入資料、資料夾」按「重新讀取資料夾」，再匯出一次");
-  zip.file("manifest.json", JSON.stringify({ "格式": PAD_OUT_FMT, "版本": 1, "匯出時間": nowText(new Date()), "工作區": window.HYWS ? HYWS.name() : "", "公司": padCo(padCfg(), window.HYWS ? HYWS.name() : ""), "標記": bkMine(), "人數": state.keys.length, "核對": padSum(), "偏好": padPrefs(),
+  zip.file("manifest.json", JSON.stringify({ "格式": PAD_OUT_FMT, "版本": 1, "匯出時間": nowText(new Date()), "工作區": window.HYWS ? HYWS.name() : "", "公司": padCo(padCfg(), window.HYWS ? HYWS.name() : ""), "標記": bkMine(), "平台版本": HY_VER, "人數": state.keys.length, "核對": padSum(), "偏好": padPrefs(),
     "設定": padCfg(), "人員設定": window.hyMe ? window.hyMe() : {}, "檔案": list }));
   const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }, (m) => { msg.textContent = `打包中 ${Math.round(m.percent)}%`; });
   msg.textContent = "加密中…";
@@ -24791,10 +24948,10 @@ if (window.HYPAD) (() => {
     await loadRecDir(true);
     packBad = [];
     const a = man["核對"];
-    packOld = man["格式"] !== PAD_OUT_FMT;          // 舊版平台匯出的：沒有帶 PDF 讀出的內容、管理範圍
+    packOld = man["格式"] !== PAD_OUT_FMT || !a || !("追蹤單未繳回" in a);          // 舊版平台匯出的：沒有帶 PDF 讀出的內容、管理範圍
     if (a && !recPaths().length) {                 // 平板還沒寫東西時：人數、追蹤筆數要跟電腦一樣
       const b = padSum(), same = a.day === b.day;
-      for (const k of ["人數", "有期限的追蹤", "沒有期限的追蹤"].concat(same ? ["逾期未追蹤", "7 天內到期"] : [])) if (a[k] !== b[k]) packBad.push(`${k}：電腦 ${a[k]}、平板 ${b[k]}`);
+      for (const k of ["人數", "有期限的追蹤", "沒有期限的追蹤", "追蹤單未繳回", "健康諮詢"].concat(same ? ["逾期未追蹤", "7 天內到期"] : [])) if (a[k] !== b[k]) packBad.push(`${k}：電腦 ${a[k]}、平板 ${b[k]}`);
     }
     return man;
   }
@@ -24864,7 +25021,7 @@ if (window.HYPAD) (() => {
       t.textContent = packCo;
     });
     b.innerHTML = `<span class="pad-co">${esc(packCo || "（沒有公司名稱）")}</span><span class="muted">${esc(packName)}</span><span>平板上的紀錄：<b>${n}</b> 筆</span><button type="button" class="btn small primary" id="padBack">帶回電腦</button>` +
-      (packOld ? `<span class="pad-warn" style="flex-basis:100%">⚠ 這份是舊版匯出的，追蹤到期等數字會不完整。請在電腦用新版重新匯出，再讀進來。</span>` : "") +
+      (packOld ? `<span class="pad-warn" style="flex-basis:100%">⚠ 這份是舊版匯出的，今日待辦的數字會跟電腦不一樣。請在電腦用新版重新匯出，再讀進來。</span>` : "") +
       (packBad.length ? `<span class="pad-warn" style="flex-basis:100%">⚠ 跟電腦匯出時不一樣：${esc(packBad.join("；"))}。請重新匯出一次；還是這樣請截圖。</span>` : "");
   }
   async function backFile() {
