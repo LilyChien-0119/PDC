@@ -1415,7 +1415,7 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .appt-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .appt-day-head { position: sticky; top: 0; z-index: 1; background: var(--panel); padding-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .appt-day-head b { font-size: 16px; }
-.appt-day-head .btn { margin-left: auto; }
+.appt-day-head .appt-day-btns { flex-basis: 100%; }
 .appt-cancel { margin-top: 10px; font-size: 14px; }
 .appt-cancel summary { cursor: pointer; color: var(--muted); }
 @media (max-width: 960px) {
@@ -1461,7 +1461,7 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .ap-slots .ap-sl button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
 .ap-slots .ap-sl button:disabled { background: var(--bg); color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
 .ap-slots .ap-sl button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-.ap-warn { margin: 0; font-size: 14px; color: var(--l3); }
+.ap-warn { white-space: pre-line; margin: 0; font-size: 14px; color: var(--l3); }
 .ap-warn:empty, .appt-form .status:empty { display: none; }
 .appt-form .status { margin: 0; }
 .appt-form .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
@@ -1818,7 +1818,6 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .pad-sign .ps-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--muted); pointer-events: none; }
 .pad-sign .ps-hint.err { color: var(--l4); }
 .pad-sign .ps-btns { display: flex; gap: 10px; justify-content: flex-end; }
-.pad-fab { position: fixed; left: 14px; bottom: 14px; z-index: 900; box-shadow: 0 4px 14px rgba(0,0,0,.18); background: var(--panel); }
 /* 自訂左邊選單 */
 #sideNav .side-grp[hidden], #sideNav .side-i[hidden] { display: none !important; }
 #sideDlg .sd-grp { padding: 12px 14px; }
@@ -2010,6 +2009,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cal-line .cal-show { display: inline-flex; }
 .cal-line .cal-nav #calMonth { min-width: 6.6em; }
 .cal-line .cal-sp { flex: 1 0 0; }
+@media (min-width: 1241px) { .cal-line { gap: 7px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 3px; } .cal-line .cal-show .cal-tg { gap: 5px; padding-left: 5px; padding-right: 5px; font-size: 13.5px; } .cal-line .btn { padding-left: 10px; padding-right: 10px; } }
 .cal-tg { position: relative; padding: 5px 7px; border-color: transparent; background: transparent; border-radius: 8px; }
 .cal-tg:hover { background: var(--panel); border-color: var(--line); }
 .cal-tg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -2022,11 +2022,18 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cal-tg:has(input:not(:checked)) i { background: transparent; border-style: dashed; border-color: var(--muted); }
 .cal-tg:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
 #apptPage .appt-bar #apptStatus:empty { display: none; }
-@media (max-width: 1240px) { .cal-line { gap: 5px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 2px; } .cal-tg { font-size: 13px; padding: 4px 5px; gap: 4px; } .cal-tg i { width: 14px; height: 14px; } .cal-line .btn { font-size: 13px; padding-left: 8px; padding-right: 8px; } .cal-line .cal-nav #calMonth { font-size: 15px; min-width: 6.2em; } }
-@media (max-width: 1060px) { .cal-tg { font-size: 12.5px; padding: 4px 3px; gap: 3px; } .cal-line .btn { font-size: 12.5px; padding-left: 6px; padding-right: 6px; } .cal-line .cal-nav #calMonth { font-size: 14px; min-width: 5.8em; } }
+@media (max-width: 1240px) { .cal-line { gap: 5px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 2px; } .cal-tg { font-size: 12.5px; padding: 4px 3px; gap: 4px; } .cal-tg i { width: 14px; height: 14px; } .cal-line .btn { font-size: 12.5px; padding-left: 7px; padding-right: 7px; } .cal-line .cal-nav #calMonth { font-size: 15px; min-width: 6.2em; } }
+@media (max-width: 1060px) { .cal-line { gap: 3px; } .cal-tg { font-size: 12px; padding: 4px 2px; gap: 3px; } .cal-line .btn { font-size: 12px; padding-left: 5px; padding-right: 5px; } .cal-line .cal-nav #calMonth { font-size: 14px; min-width: 5.8em; } }
 @media (max-width: 900px) { .cal-line { flex-wrap: wrap; } .cal-line .cal-show { flex: 1 1 100%; order: 3; flex-wrap: wrap; } .cal-tg { font-size: 14px; padding: 5px 7px; } }
 @media (max-width: 640px) { .cal-top { justify-content: center; } .cal-who { display: none; } }
 .day-h-vis { color: var(--brand); }
+.day-h-note { color: var(--nt); }
+:root { --nt: #4A5568; --nt-bg: #E7EAEF; } @media (prefers-color-scheme: dark) { :root { --nt: #C3CBD8; --nt-bg: #353D4A; } }
+.cal-it.cal-note { background: var(--nt-bg); color: var(--nt); box-shadow: inset 0 0 0 1px var(--nt); font-weight: 600; } .cal-it.cal-note.blk { background: var(--nt); color: var(--panel); }
+.cal-tg-note { --tb: var(--nt); --tc: var(--nt); } .cal-cnt.cal-cnt-note { background: var(--nt); color: var(--panel); }
+.badge.note-blk { background: var(--nt); color: var(--panel); }
+.nt-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; } .nt-quick button { font: inherit; font-size: 13.5px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.nt-quick button:hover { border-color: var(--brand); } .nt-chk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; } #ntTime[hidden] { display: none; }
 .appt-day-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .vis-it .appt-who b { margin-right: 4px; }
 .vs-who { border: 0; padding: 0; display: grid; gap: 8px; }
@@ -2061,6 +2068,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .pad-co { flex-basis: 100%; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--ink); }
 .pad-now { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--now-bg); font-size: 15px; } .pad-now b { font-size: 18px; display: block; margin-top: 2px; }
 .pad-warn { color: var(--l4); font-weight: 600; }
+.pad-tag { margin: 0 auto 0 12px; padding: 3px 11px; border-radius: 999px; background: var(--now-bg); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .pad-tag:empty { display: none; }
 </style>
 </head>
 <body>
@@ -2075,7 +2083,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
   <nav class="side" id="sideNav" aria-label="功能選單">
     <div class="side-grp g-home"><p class="side-h">總覽</p>
       <button type="button" class="side-i" data-page="todayPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg><span class="si-t">今日待辦</span><span class="hy-n" hidden></span></button>
-      <button type="button" class="side-i side-act" data-act="apptOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h2M14 13.5h2M8 16.5h2"/></svg><span class="si-t">月曆<small class="si-sub">預約、追蹤到期</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="side-i side-act" data-act="apptOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h2M14 13.5h2M8 16.5h2"/></svg><span class="si-t">月曆<small class="si-sub">預約、臨場、工作註記</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="side-i" data-page="apptPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="si-t">預約面談</span></button>
     </div>
     <div class="side-grp g-rec"><p class="side-h">紀錄</p>
@@ -2256,7 +2264,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
     <div class="list-head">
       <h2>預約面談 <span class="status" id="apptSum"></span></h2>
       <div class="appt-acts">
-        <button type="button" class="btn" id="apptOpen">打開月曆（預約、追蹤到期）</button>
+        <button type="button" class="btn" id="apptOpen">打開月曆（預約、臨場、註記、追蹤）</button>
         <button type="button" class="btn primary" id="apptNew">新增預約</button>
       </div>
     </div>
@@ -2333,7 +2341,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 
   <section id="apptPage" class="win" hidden>
    <div class="win-box" role="dialog" aria-modal="true" aria-labelledby="apptTitle" tabindex="-1">
-    <div class="win-head"><b class="win-title" id="apptTitle">月曆：預約面談、追蹤到期</b>
+    <div class="win-head"><b class="win-title" id="apptTitle">月曆：預約、臨場、工作註記、追蹤到期</b>
       <button type="button" class="btn win-x" id="apptBack">關閉 <span aria-hidden="true">✕</span></button></div>
     <div class="win-body">
     <div class="actions bar appt-bar">
@@ -2347,15 +2355,17 @@ dialog.hy-dlg .status { white-space: pre-line; }
       <span class="cal-show" role="group" aria-label="月曆上顯示">
         <label class="cal-tg cal-tg-vd" title="按一下顯示或隱藏"><input type="checkbox" id="calShowVisD" checked><i aria-hidden="true"></i>職醫臨場</label>
         <label class="cal-tg cal-tg-vn" title="按一下顯示或隱藏"><input type="checkbox" id="calShowVisN" checked><i aria-hidden="true"></i>職護臨場</label>
+        <label class="cal-tg cal-tg-note" title="按一下顯示或隱藏"><input type="checkbox" id="calShowNote" checked><i aria-hidden="true"></i>工作註記</label>
         <label class="cal-tg cal-tg-appt" title="按一下顯示或隱藏"><input type="checkbox" id="calShowAppt" checked><i aria-hidden="true"></i>預約</label>
         <label class="cal-tg cal-tg-due" title="按一下顯示或隱藏"><input type="checkbox" id="calShowDue" checked><i aria-hidden="true"></i>追蹤到期</label>
         <label class="cal-tg cal-tg-nb" title="按一下顯示或隱藏"><input type="checkbox" id="calShowNb" checked><i aria-hidden="true"></i>追蹤單繳回</label>
-        <label class="cal-tg cal-tg-rec" title="按一下顯示或隱藏"><input type="checkbox" id="calShowRec" checked><i aria-hidden="true"></i>已完成紀錄</label>
+        <label class="cal-tg cal-tg-rec" title="按一下顯示或隱藏"><input type="checkbox" id="calShowRec" checked><i aria-hidden="true"></i>已完成</label>
       </span>
       <span class="cal-sp"></span>
-      <button type="button" class="btn small primary" id="apptAdd">新增預約</button>
-      <button type="button" class="btn small" id="visAdd">新增臨場</button>
-      <button type="button" class="btn small" id="recvSet">健檢報告收到日</button>
+      <button type="button" class="btn small primary" id="apptAdd" title="新增預約" aria-label="新增預約">＋預約</button>
+      <button type="button" class="btn small" id="visAdd" title="新增臨場" aria-label="新增臨場">＋臨場</button>
+      <button type="button" class="btn small" id="noteAdd" title="新增註記" aria-label="新增註記">＋註記</button>
+      <button type="button" class="btn small" id="recvSet" title="設定健檢報告收到日">報告收到日</button>
      </div>
       <span class="status" id="apptStatus" role="status" aria-live="polite"></span>
     </div>
@@ -9172,7 +9182,7 @@ const SCAN_EXT = [".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".gi
 const RECORD_EXT = [".json"];                 // 個人頁打的紀錄（電子問卷、健康諮詢），一筆一個檔
 const RECORD_ZIP_MAX = 60 * 1024 * 1024;       // 健康諮詢存成的壓縮檔（紀錄 .json ＋諮詢表、追蹤單）：太大的壓縮檔（例如匯出的整包）不打開
 const RECORD_FORMAT = "個人健康檔案紀錄";
-const RECORD_KINDS = ["過負荷問卷", "健康諮詢", "附表八", "現場危害辨識", "臨場安排", "預約面談", "ROSA", "BAuA初篩", "肌肉骨骼症狀", "KIM-LHC", "KIM-MHO", "KIM-PP", "KIM-BF", "KIM-BM", "KIM-ABP", "手動輸入", "離職", "追蹤紀錄", "健檢報告收到日",
+const RECORD_KINDS = ["過負荷問卷", "健康諮詢", "附表八", "現場危害辨識", "臨場安排", "工作註記", "預約面談", "ROSA", "BAuA初篩", "肌肉骨骼症狀", "KIM-LHC", "KIM-MHO", "KIM-PP", "KIM-BF", "KIM-BM", "KIM-ABP", "手動輸入", "離職", "追蹤紀錄", "健檢報告收到日",
   "工作適能指數", "適性配工評估", "適性配工追蹤", "追蹤單繳回", "呼吸防護評估", "母性健康保護評估", "追蹤期限調整"];
 const SKIP_FILES = ["thumbs.db", "desktop.ini", ".ds_store"];
 const FILE_KINDS = [["過負荷問卷", ["過負荷", "問卷"]], ["健康諮詢", ["諮詢", "建議單", "追蹤單"]],
@@ -11284,7 +11294,7 @@ async function scanRoot(entries, cache, onProgress) {
     info.set(e, ["分級結果檔", `諮詢紀錄 ${c} 筆、過負荷問卷 ${o} 筆`, false]);
   }
   // 個人頁打的紀錄：同一筆（編號相同）有好幾個版本時，用最後存檔的
-  const best = new Map(), records = new Map(), f8 = [], hz = [], vs = [];
+  const best = new Map(), records = new Map(), f8 = [], hz = [], vs = [], wn = [];
   const recvYear = new Map(), manualRecv = new Map();   // 健檢報告收到日：年度 → 日期；手動輸入的健檢 → 收到報告日期
   for (const [e, r] of parsed) {
     if (r.kind !== "record") continue;
@@ -11308,6 +11318,11 @@ async function scanRoot(entries, cache, onProgress) {
     if (rec["種類"] === "現場危害辨識") {    // 現場危害辨識：不屬於某一個人（一個單位／作業一份）
       hz.push({ entry: e, rec });
       info.set(e, ["紀錄檔", `現場危害辨識 ${iso(recText(rec["日期"]))} ${recText((rec["內容"] || {}).hz_dept)}`, false]);
+      continue;
+    }
+    if (rec["種類"] === "工作註記") {        // 月曆上自己寫的工作註記（外稽、會議…）：不屬於某一個人
+      wn.push({ entry: e, rec });
+      info.set(e, ["紀錄檔", `工作註記 ${iso(recText(rec["日期"]))} ${recText((rec["內容"] || {})["標題"])}`, false]);
       continue;
     }
     if (rec["種類"] === "臨場安排") {        // 職醫／職護到廠的安排：不屬於某一個人
@@ -11623,7 +11638,7 @@ async function scanRoot(entries, cache, onProgress) {
     roster_files: rosterFiles, scans: nScan, unmatched, skipped, consults: nConsult, ow: nOw, records: records.size };
   f8.sort((a, b) => cmp(recText(a.rec["日期"]), recText(b.rec["日期"])));
   hz.sort((a, b) => cmp(recText(a.rec["日期"]), recText(b.rec["日期"])));
-  return { people, summary, fileInfo, records, f8, hz, visits: vs, recv: Object.fromEntries(recvYear), alias, merged: ids.merged, unsure: ids.unsure.map(([a, b, why]) => ({ name: [...a.names][0] || "", ids: [a.pid, b.pid], why })) };
+  return { people, summary, fileInfo, records, f8, hz, visits: vs, notes: wn, recv: Object.fromEntries(recvYear), alias, merged: ids.merged, unsure: ids.unsure.map(([a, b, why]) => ({ name: [...a.names][0] || "", ids: [a.pid, b.pid], why })) };
 }
 
 // 同一個人的健檢有沒有重複：同一天（沒有日期就看年度）、同一家公司，而且檢查項目一樣（或只差不到一成、而且一份包含另一份）
@@ -16335,7 +16350,7 @@ function refresh(msg) {
         await new Promise((r) => setTimeout(r, 0));
       });
       res.summary.scanMs = Date.now() - t0;
-      state = { people: res.people, summary: res.summary, fileInfo: res.fileInfo, records: res.records, f8: res.f8, hz: res.hz || [], visits: res.visits || [], recv: res.recv || {}, keys: PR.sortedKeys(res.people), alias: res.alias || new Map(), unsure: res.unsure || [] };
+      state = { people: res.people, summary: res.summary, fileInfo: res.fileInfo, records: res.records, f8: res.f8, hz: res.hz || [], visits: res.visits || [], notes: res.notes || [], recv: res.recv || {}, keys: PR.sortedKeys(res.people), alias: res.alias || new Map(), unsure: res.unsure || [] };
       if (currentKey && !state.people.has(currentKey) && state.alias.has(currentKey)) currentKey = state.alias.get(currentKey);
       for (const k of [...picked]) if (!state.people.has(k)) picked.delete(k);
       status.textContent = msg || "";
@@ -17477,7 +17492,7 @@ function recUi() {
   $("recDir").textContent = recDir ? "換一個紀錄資料夾" : "選擇紀錄資料夾";
   $("recDirName").textContent = recDir ? `目前：${recDir.name}` : "";
   const ROW = [["person", "個人健康紀錄／職工編號_姓名", "員工個人的紀錄：問卷、人因、健康諮詢、追蹤、母性保護、適性配工等（離職標記放「離職人員」）"],
-    ["f8", "附表八", "附表八、現場危害辨識"], ["appt", "預約面談名單", "預約面談、臨場安排"], ["recv", "健檢報告", "健檢報告收到日"]];
+    ["f8", "附表八", "附表八、現場危害辨識"], ["appt", "預約面談名單", "預約面談、臨場安排、工作註記"], ["recv", "健檢報告", "健檢報告收到日"]];
   const miss = recRoutes.join("");
   $("recNote").innerHTML = canDir
     ? (recDir ? `<span>打開網頁時會讀「${esc(recDir.name)}」裡面全部的紀錄（下次按「繼續用上次的」就好）。存檔時<b>依紀錄種類自動放進裡面的子資料夾</b>，不會全部擠在同一層：</span>` +
@@ -17903,7 +17918,7 @@ const recSubdir = (rec) => (rec["種類"] === "附表八" || !rec["職工編號"
 // 還沒選紀錄資料夾、或裡面找不到這些資料夾 → 才跳出視窗問（下次從上次選的地方開始）；按取消 → 不存（畫面上的內容還在）
 const ROUTES = { person: "個人健康紀錄", f8: "附表八", appt: "預約面談名單", recv: "健檢報告" };
 const routeName = (s) => String(s || "").normalize("NFKC").replace(/\s+/g, "");
-const routeKind = (rec) => (rec["種類"] === "附表八" || rec["種類"] === "現場危害辨識" ? "f8" : (rec["種類"] === "預約面談" || rec["種類"] === "臨場安排") ? "appt" : rec["種類"] === "健檢報告收到日" ? "recv" : rec["職工編號"] ? "person" : "");
+const routeKind = (rec) => (rec["種類"] === "附表八" || rec["種類"] === "現場危害辨識" ? "f8" : (rec["種類"] === "預約面談" || rec["種類"] === "臨場安排" || rec["種類"] === "工作註記") ? "appt" : rec["種類"] === "健檢報告收到日" ? "recv" : rec["職工編號"] ? "person" : "");
 // 有沒有允許網頁存進這個資料夾（沒有的話問一次：瀏覽器跳「允許編輯檔案」）→ 可以用就回傳它
 // ---------- 遮住畫面 ----------
 const LOCK_PW = "chc_lock_pw", LOCK_ON = "chc_locked";
@@ -21506,7 +21521,7 @@ function dueAll() {
   return out;
 }
 const roc = (s) => rocOf(s);
-let calShow = { visD: true, visN: true, appt: true, due: true, rec: true, nb: true };
+let calShow = { note: true, visD: true, visN: true, appt: true, due: true, rec: true, nb: true };
 try { const v = JSON.parse(localStorage.getItem("chc_cal_show") || "null"); if (v && typeof v === "object") calShow = Object.assign(calShow, v.vis === false && v.visD === undefined ? { visD: false, visN: false } : {}, v); } catch (e) { /* 存不了就用預設 */ }
 // 月曆上的「諮詢／追蹤紀錄」：個人頁打的紀錄（健康諮詢、標記已追蹤、過負荷問卷、人因性危害的問卷／評估），照紀錄上的日期；
 // 離職的人也列（是過去做過的事）。從 Excel 匯入的過負荷問卷不列（那是填問卷的日子，不是面談）
@@ -21751,21 +21766,22 @@ function renderCal() {
     const apDone = new Set((apDay.get(iso) || []).map((a) => a.p.id));   // 這天有預約、而且已經完成的人
     // 已完成的預約：那個人那天已經有綠色的「已完成紀錄」就不重複顯示
     const list = (byDay.get(iso) || []).filter((a) => !(a.status === "完成" && recHere.has(a.p.id))), dues = byPerson(dueDay.get(iso) || []), recs = byPerson(recDay.get(iso) || []), nbs = byPerson(nbDay.get(iso) || []);
-    const nAll = list.length + nbs.length + recs.length + dues.length, vs = visDay.get(iso) || [];
+    const notes = calShow.note ? noteOn(iso) : [], nAll = list.length + nbs.length + recs.length + dues.length + notes.length, vs = visDay.get(iso) || [];
     const visBy = VIS_BY.filter((by) => vs.some((v) => v.by === by)), room = 4;
     // 每格固定行數：先每一種各放一筆（預約、到期、繳回、已完成），還有位子再照順序補；放不下的寫「還有幾筆」
-    const len = [list.length, dues.length, nbs.length, recs.length], got = [0, 0, 0, 0];
-    for (let left = nAll > room ? room - 1 : nAll, any = true; left > 0 && any;) { any = false; for (let q = 0; q < 4 && left > 0; q++) if (got[q] < len[q]) { got[q]++; left--; any = true; } }
-    const [nA, nD, nN, nR] = got;
+    const len = [list.length, dues.length, nbs.length, recs.length, notes.length], got = [0, 0, 0, 0, 0], turn = [4, 0, 1, 2, 3];      // 工作註記排最前面
+    for (let left = nAll > room ? room - 1 : nAll, any = true; left > 0 && any;) { any = false; for (const q of turn) if (left > 0 && got[q] < len[q]) { got[q]++; left--; any = true; } }
+    const [nA, nD, nN, nR, nW] = got;
     const cls = ["cal-d", +iso.slice(5, 7) !== m ? "out" : "", iso === t ? "today" : "", iso === calSel ? "sel" : "", i % 7 === 0 || i % 7 === 6 ? "wkend" : "", visBy.includes("職醫") && visBy.includes("職護") ? "vis-both" : visBy.includes("職醫") ? "vis-doc" : visBy.includes("職護") ? "vis-nurse" : ""].filter(Boolean).join(" ");
-    h += `<button type="button" class="${cls}" data-cal="${iso}" aria-pressed="${iso === calSel}" aria-label="${rocOf(iso)}（${wdOf(iso)}）${vs.length ? `，臨場：${visBy.join("、")}` : ""}${list.length ? `，預約 ${list.length} 位` : ""}${nbs.length ? `，追蹤單繳回 ${nbs.length} 人` : ""}${recs.length ? `，已完成紀錄 ${recs.length} 人` : ""}${dues.length ? `，追蹤到期 ${dues.length} 人` : ""}">` +
-      `<span class="cal-top"${vs.length ? ` title="臨場：${esc(visRows(iso).map((x) => `${visTime(x)} ${x.units.join("、")}（${x.bys.join("、")}）`).join("\n"))}"` : ""}><span class="cal-n">${+iso.slice(8)}</span>${vs.length ? `<span class="cal-who">${esc(visBy.join("・"))}</span>` : ""}</span>` + (nAll ? `<span class="cal-cnts">${list.length ? `<span class="cal-cnt">${list.length}</span>` : ""}${nbs.length ? `<span class="cal-cnt cal-cnt-nb">${nbs.length}</span>` : ""}` +
+    h += `<button type="button" class="${cls}" data-cal="${iso}" aria-pressed="${iso === calSel}" aria-label="${rocOf(iso)}（${wdOf(iso)}）${vs.length ? `，臨場：${visBy.join("、")}` : ""}${notes.length ? `，工作註記：${esc(notes.map(noteTip).join("；"))}` : ""}${list.length ? `，預約 ${list.length} 位` : ""}${nbs.length ? `，追蹤單繳回 ${nbs.length} 人` : ""}${recs.length ? `，已完成紀錄 ${recs.length} 人` : ""}${dues.length ? `，追蹤到期 ${dues.length} 人` : ""}">` +
+      `<span class="cal-top"${vs.length ? ` title="臨場：${esc(visRows(iso).map((x) => `${visTime(x)} ${x.units.join("、")}（${x.bys.join("、")}）`).join("\n"))}"` : ""}><span class="cal-n">${+iso.slice(8)}</span>${vs.length ? `<span class="cal-who">${esc(visBy.join("・"))}</span>` : ""}</span>` + (nAll ? `<span class="cal-cnts">${notes.length ? `<span class="cal-cnt cal-cnt-note">${notes.length}</span>` : ""}${list.length ? `<span class="cal-cnt">${list.length}</span>` : ""}${nbs.length ? `<span class="cal-cnt cal-cnt-nb">${nbs.length}</span>` : ""}` +
         `${recs.length ? `<span class="cal-cnt cal-cnt-rec">${recs.length}</span>` : ""}${dues.length ? `<span class="cal-cnt cal-cnt-due">${dues.length}</span>` : ""}</span>` : "") +
+      notes.slice(0, nW).map((x) => `<span class="cal-it cal-note${x.block ? " blk" : ""}" title="${esc(noteTip(x))}">${x.block ? "✕ " : ""}${esc(x.title)}</span>`).join("") +
       list.slice(0, nA).map((a) => `<span class="cal-it${a.status === "完成" ? " done" : ""}">${a.status === "完成" ? "✓ " : ""}${esc(a.time)} ${esc(a.p.info.name || a.p.id)}</span>`).join("") +
       nbs.slice(0, nN).map((g) => calMark("cal-nb", g, "繳回")).join("") +
       recs.slice(0, nR).map((g) => apDone.has(g.p.id) ? calMark("cal-rec cal-ap", g, "", "✓ ") : calMark("cal-rec", g)).join("") +
       dues.slice(0, nD).map((g) => calMark("cal-due", g)).join("") +
-      (nAll > nA + nN + nR + nD ? `<span class="cal-more">還有 ${nAll - nA - nN - nR - nD} 筆</span>` : "") + `</button>`;
+      (nAll > nA + nN + nR + nD + nW ? `<span class="cal-more">還有 ${nAll - nA - nN - nR - nD - nW} 筆</span>` : "") + `</button>`;
   }
   $("cal").innerHTML = h + "</div>";
   renderApptDay();
@@ -21812,7 +21828,9 @@ function renderApptDay() {
   const nbs = calShow.nb ? nbAll().filter((x) => x.date === iso) : [];
   $("apptDay").innerHTML = `<div class="appt-day-head"><b>${esc(rocOf(iso))}（${wdOf(iso)}）</b>` +
     `<span class="appt-day-btns"><button type="button" class="btn small primary" data-appt-new="${esc(iso)}">新增這天的預約</button>` +
-    `<button type="button" class="btn small" data-vis-new="${esc(iso)}">新增臨場安排</button></span></div>` +
+    `<button type="button" class="btn small" data-vis-new="${esc(iso)}">新增臨場安排</button>` +
+    `<button type="button" class="btn small" data-note-new="${esc(iso)}">新增工作註記</button></span></div>` +
+    (calShow.note ? noteDayHtml(iso) : "") +
     ((calShow.visD || calShow.visN) && typeof visDayHtml === "function" ? visDayHtml(iso) : "") +
     (calShow.appt ? `<h3 class="day-h">預約 <span class="muted">${act.length ? `${act.length} 位` : "沒有預約"}</span></h3>` +
       (act.length ? `<ul class="appt-list">${act.map((a) => apptLi(a, true)).join("")}</ul>` : "") +
@@ -21842,8 +21860,8 @@ function apptSlots(iso, by, skipRid) {
   for (const [a, b] of ranges) for (let t = hmMin(a); t + len <= hmMin(b); t += len) {
     if (seen.has(t)) continue;
     seen.add(t);
-    const hit = busy.find(([x]) => x < t + len && x + len > t);
-    out.list.push({ t: minHm(t), who: hit ? hit[1] : "", past: t < past });
+    const hit = busy.find(([x]) => x < t + len && x + len > t), blk = noteBlock(iso, t, len);
+    out.list.push({ t: minHm(t), who: hit ? hit[1] : "", past: t < past, blk: blk ? blk.title : "" });
   }
   out.list.sort((a, b) => (a.t < b.t ? -1 : 1));
   return out;
@@ -21902,7 +21920,8 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     const d = $("apDate").value, t = timeOf();
     const same = d && t ? allAppts().filter((a) => a.status === "預約" && a.date === d && a.time === t && (!rec || a.rid !== rec["編號"])) : [];
     $("apVis").textContent = typeof visHint === "function" ? visHint(d, (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護") : "";
-    $("apWarn").textContent = same.length ? `這個時段已經有預約：${same.map((a) => `${a.p.info.name || a.p.id}（${a.topic || "面談"}）`).join("、")}` : "";
+    const blk = noteOn(d).filter((x) => x.block), hitB = blk.filter((x) => !x.start || (t && noteBlock(d, hmMin(t), +((window.hyMe && window.hyMe().slots) || {}).min || 30) === x));
+    $("apWarn").textContent = [hitB.length ? `⚠ 這${hitB.some((x) => !x.start) ? "天" : "個時段"}註記了不排面談：${hitB.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : blk.length ? `這天有些時間不排面談：${blk.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : "", same.length ? `這個時段已經有預約：${same.map((a) => `${a.p.info.name || a.p.id}（${a.topic || "面談"}）`).join("、")}` : ""].filter(Boolean).join("\n");
   };
   const timeOf = () => ($("apHour").value && $("apMin").value ? `${$("apHour").value}:${$("apMin").value}` : "");
   let auto = !rec && !tm;                         // 時間是平台帶的（自己選過就不再幫忙換）
@@ -21913,11 +21932,11 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   };
   const slots = (fresh) => {                      // fresh：換了日期、面談者 → 重新帶最早的空檔
     const d = $("apDate").value, by = (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護", S = apptSlots(d, by, rec ? rec["編號"] : "");
-    if (fresh && auto) { const x = S.list.find((y) => !y.who && !y.past); setTime(x ? x.t : ""); }
-    const now = timeOf(), free = S.list.filter((x) => !x.who && !x.past).length;
+    if (fresh && auto) { const x = S.list.find((y) => !y.who && !y.past && !y.blk); setTime(x ? x.t : ""); }
+    const now = timeOf(), free = S.list.filter((x) => !x.who && !x.past && !x.blk).length;
     $("apSlots").innerHTML = !S.set ? "" : !S.list.length ? `<p class="ap-sl-h">星期${wdOf(d)}沒有設定面談時段，要約的話請自己選時間。</p>`
       : `<p class="ap-sl-h">星期${wdOf(d)}${S.weekly ? "的面談時段" : `${by}臨場時段`}（每人 ${S.len} 分鐘，${free ? `還有 ${free} 個空檔` : "已經沒有空檔"}）</p><div class="ap-sl" role="group" aria-label="面談時段">` +
-        S.list.map((x) => `<button type="button" data-ap-slot="${x.t}" aria-pressed="${x.t === now}"${x.who || x.past ? " disabled" : ""}${x.who ? ` title="已約：${esc(x.who)}"` : x.past ? ` title="已經過了"` : ""}>${x.t}</button>`).join("") + `</div>`;
+        S.list.map((x) => `<button type="button" data-ap-slot="${x.t}" aria-pressed="${x.t === now}"${x.who || x.past || x.blk ? " disabled" : ""}${x.blk ? ` title="不排面談：${esc(x.blk)}"` : x.who ? ` title="已約：${esc(x.who)}"` : x.past ? ` title="已經過了"` : ""}>${x.t}</button>`).join("") + `</div>`;
     warn();
   };
   $("apSlots").addEventListener("click", (e) => { const b = e.target.closest("[data-ap-slot]"); if (!b) return; auto = false; setTime(b.dataset.apSlot); slots(false); const again = $("apSlots").querySelector(`[data-ap-slot="${b.dataset.apSlot}"]`); if (again) again.focus(); });
@@ -22065,9 +22084,11 @@ function apptClick(e) {
   if (b.dataset.visNew !== undefined) visDialog({ date: b.dataset.visNew });
   if (b.dataset.visEdit) visDialog({ rid: b.dataset.visEdit });
   if (b.dataset.visF8) visOpenF8(b.dataset.visF8);
+  if (b.dataset.noteNew !== undefined) noteDialog({ date: b.dataset.noteNew });
+  if (b.dataset.noteEdit) noteDialog({ rid: b.dataset.noteEdit });
 }
 $("apptPage").addEventListener("click", apptClick);
-for (const [id, key] of [["calShowVisD", "visD"], ["calShowVisN", "visN"], ["calShowAppt", "appt"], ["calShowDue", "due"], ["calShowRec", "rec"], ["calShowNb", "nb"]]) {
+for (const [id, key] of [["calShowVisD", "visD"], ["calShowVisN", "visN"], ["calShowNote", "note"], ["calShowAppt", "appt"], ["calShowDue", "due"], ["calShowRec", "rec"], ["calShowNb", "nb"]]) {
   $(id).checked = calShow[key];
   $(id).addEventListener("change", () => { calShow[key] = $(id).checked; try { localStorage.setItem("chc_cal_show", JSON.stringify(calShow)); } catch (e) { /* 不記也沒關係 */ } renderCal(); });
 }
@@ -22702,7 +22723,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1625";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1720";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -22919,6 +22940,7 @@ function hyTodayRender() {
     (bkDue() ? `<div class="hy-alert">${hyIco(HY_I.backup)}<span>${ago === null ? "還沒有備份過資料。" : `已經 ${ago} 天沒備份了。`}資料只存在這台電腦，建議至少每週備份一次。</span><button type="button" class="btn small primary" data-hy-backup>現在備份</button></div>` : "") +
     `<div class="hy-kpis">${card("hyAppt", HY_I.cal, nToday, "今天預約", "info")}${card("hyLate", HY_I.late, D.late.length, "逾期未追蹤", D.late.length ? "bad" : "ok")}` +
     `${card("hySoon", HY_I.soon, soon.length, "7 天內到期", soon.length ? "warn" : "ok")}${card("hyNb", HY_I.note, nb.length, "追蹤單未繳回", nb.length ? "warn" : "ok")}</div>` +
+    (() => { const ns = noteAll().filter((x) => x.to >= t && x.date <= wk); return ns.length ? sec("hyNote", "工作註記", "今天起 7 天內", ns.map((x) => `<li class="appt-it"><span class="appt-when num">${x.date <= t && x.to >= t ? "今天" : x.date === tmr ? "明天" : `${+x.date.slice(5, 7)}/${+x.date.slice(8)}（${wdOf(x.date)}）`}</span><div class="appt-main"><div class="appt-who"><b>${esc(x.title)}</b> <span class="muted">${esc(noteTime(x))}${x.to > x.date ? `，到 ${esc(rocOf(x.to))}` : ""}</span>${x.block ? ` <span class="badge note-blk">不排面談</span>` : ""}</div>${x.note ? `<div class="appt-what">${esc(x.note)}</div>` : ""}</div></li>`), "", true) : ""; })() +
     sec("hyAppt", "今天、明天的預約", "", appts.map(apLi), "今天、明天沒有預約。", true) +
     sec("hyLate", "逾期未追蹤", "期限已過、還沒有追蹤紀錄", D.late.map((x) => dueLi(x, true)), "目前沒有逾期的。", D.late.length > 0) +
     sec("hySoon", "7 天內到期", "這週內要追蹤的", soon.map((x) => dueLi(x, true)), "這週沒有到期的。", soon.length > 0) +
@@ -24362,6 +24384,112 @@ function visDialog({ rid = "", date = "" } = {}) {
 }
 $("visAdd").addEventListener("click", () => visDialog({ date: calSel || fmtDay(today()) }));
 
+// ====================== 工作註記：外稽、會議、請假…（放在同一個月曆）======================
+// 一筆存成一個「工作註記」紀錄（放「預約面談名單」）；可以跨好幾天；勾「不排面談」的，新增預約時那段時間不給選
+function noteAll() {
+  if (!state) return [];
+  if (state._notes) return state._notes;
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  state._notes = (state.notes || []).map(({ rec }) => {
+    const c = rec["內容"] || {}, date = String(rec["日期"] || "").slice(0, 10), to = String(c["結束日期"] || "").slice(0, 10);
+    return { rid: rec["編號"], rec, date, to: day.test(to) && to >= date ? to : date, title: String(c["標題"] || "").trim() || "（沒有標題）", start: String(c["開始"] || ""), end: String(c["結束"] || ""), block: c["不排面談"] === true, note: String(c["備註"] || "") };
+  }).filter((x) => day.test(x.date)).sort((a, b) => (`${a.date} ${a.start}` < `${b.date} ${b.start}` ? -1 : 1));
+  return state._notes;
+}
+function noteOn(iso) { return noteAll().filter((x) => x.date <= iso && iso <= x.to).sort((a, b) => b.block - a.block || (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)); }
+const noteTime = (x) => (x.start ? `${x.start}${x.end ? `–${x.end}` : ""}` : "整天");
+const noteTip = (x) => `${x.title}（${noteTime(x)}${x.block ? "，不排面談" : ""}）`;
+// 這個時段（分鐘）有沒有「不排面談」的註記
+function noteBlock(iso, t, len) {
+  return noteOn(iso).find((x) => x.block && (!x.start || (hmMin(x.start) < t + len && (x.end ? hmMin(x.end) : 1440) > t))) || null;
+}
+function noteDayHtml(iso) {
+  const list = noteOn(iso);
+  return `<h3 class="day-h day-h-note">工作註記 <span class="muted">${list.length ? `${list.length} 筆` : "沒有"}</span></h3>` + (list.length ? `<ul class="appt-list">` + list.map((x) =>
+    `<li class="appt-it g-it"><div class="appt-main"><div class="appt-who"><b>${esc(noteTime(x))}</b> ${esc(x.title)}${x.block ? ` <span class="badge note-blk">不排面談</span>` : ""}</div>` +
+    (x.to > x.date ? `<div class="appt-what">${esc(rocOf(x.date))}～${esc(rocOf(x.to))}</div>` : "") + (x.note ? `<div class="appt-note muted">${esc(x.note)}</div>` : "") +
+    `<div class="appt-btns"><button type="button" class="btn small" data-note-edit="${esc(x.rid)}">修改</button></div></div></li>`).join("") + `</ul>` : "");
+}
+const NOTE_QUICK = ["外稽", "內稽", "會議", "教育訓練", "健檢日", "出差", "請假"];
+function noteDialog({ rid = "", date = "" } = {}) {
+  if (!state) return;
+  const x0 = rid ? noteAll().find((x) => x.rid === rid) : null, rec = x0 ? x0.rec : null;
+  let dlg = $("noteDlg");
+  if (!dlg) {
+    dlg = document.createElement("dialog"); dlg.id = "noteDlg"; dlg.className = "pr-dlg appt-dlg"; document.body.appendChild(dlg);
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-nt-close]")) dlg.close(); });
+  }
+  const d0 = x0 ? x0.date : date || fmtDay(today()), o = (v, sel) => `<option value="${v}"${v === sel ? " selected" : ""}>${v}</option>`;
+  const tsel = (id, val, label) => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(val || ""), h = m ? m[1].padStart(2, "0") : "", mi = m ? m[2] : "", mins = Array.from({ length: 12 }, (_, i) => pad2(i * 5));
+    return `<div class="ap-f"><span>${label}</span><span class="ap-time" role="group" aria-label="${label}"><select id="${id}H" aria-label="${label}：時"><option value="">時</option>${Array.from({ length: 24 }, (_, i) => o(pad2(i), h)).join("")}</select>` +
+      `<b aria-hidden="true">:</b><select id="${id}M" aria-label="${label}：分"><option value="">分</option>${mins.map((v) => o(v, mi)).join("")}</select></span></div>`;
+  };
+  dlg.innerHTML = `<form class="appt-form" novalidate><div class="dlg-bar"><b>${rec ? "修改工作註記" : "新增工作註記"}</b><span class="sp"></span><button type="button" class="btn small" data-nt-close>不存，關閉</button></div><div class="dlg-body">` +
+    `<label class="ap-f">要註記什麼<input id="ntTitle" maxlength="40" autocomplete="off" placeholder="例：ISO 45001 外稽" value="${esc(x0 && x0.title !== "（沒有標題）" ? x0.title : "")}"></label>` +
+    `<div class="nt-quick" role="group" aria-label="常用">${NOTE_QUICK.map((t) => `<button type="button" data-nt-q="${t}">${t}</button>`).join("")}</div>` +
+    `<div class="ap-row"><label class="ap-f">日期<input type="date" id="ntDate" value="${esc(d0)}"></label><label class="ap-f">到哪一天（只有一天不用改）<input type="date" id="ntTo" value="${esc(x0 ? x0.to : d0)}"></label></div>` +
+    `<label class="nt-chk"><input type="checkbox" id="ntAll"${!x0 || !x0.start ? " checked" : ""}> 整天</label>` +
+    `<div class="ap-row" id="ntTime">${tsel("ntS", x0 ? x0.start : "", "開始時間")}${tsel("ntE", x0 ? x0.end : "", "結束時間")}</div>` +
+    `<label class="nt-chk"><input type="checkbox" id="ntBlk"${x0 && x0.block ? " checked" : ""}> <b>這段時間不排面談</b><span class="muted">（新增預約時不給選，硬要約會提醒）</span></label><p class="ap-warn" id="ntWarn" role="status"></p>` +
+    `<label class="ap-f">備註<textarea id="ntNote" rows="2" placeholder="例如：稽核員名單、要準備的資料">${esc(x0 ? x0.note : "")}</textarea></label><p class="status" id="ntMsg" role="status" aria-live="polite"></p>` +
+    `</div><div class="dlg-foot">${rec ? `<button type="button" class="btn danger" id="ntDel">刪除這筆</button><span style="flex:1"></span>` : ""}<button type="submit" class="btn primary" id="ntSave">儲存</button></div></form>`;
+  const tOf = (id) => ($(id + "H").value && $(id + "M").value ? `${$(id + "H").value}:${$(id + "M").value}` : "");
+  // 不排面談的那段時間已經約了人：列出來，記得改期
+  const ui = () => {
+    $("ntTime").hidden = $("ntAll").checked;
+    const a = $("ntDate").value, b = $("ntTo").value || a, s0 = $("ntAll").checked ? "" : tOf("ntS"), e0 = $("ntAll").checked ? "" : tOf("ntE"), len = +((window.hyMe && window.hyMe().slots) || {}).min || 30;
+    const hit = $("ntBlk").checked && a ? allAppts().filter((x) => x.status === "預約" && x.date >= a && x.date <= b && (!s0 || !x.time || (hmMin(x.time) < (e0 ? hmMin(e0) : 1440) && hmMin(x.time) + len > hmMin(s0)))) : [];
+    $("ntWarn").textContent = hit.length ? `這段時間已經約了 ${hit.length} 位，記得改期：${hit.slice(0, 8).map((x) => `${a === b ? "" : `${rocOf(x.date)} `}${x.time} ${x.p.info.name || x.p.id}`).join("、")}${hit.length > 8 ? " …" : ""}` : "";
+  };
+  dlg.querySelector("form").addEventListener("change", (e) => {
+    if (e.target.id === "ntDate" && ($("ntTo").value < $("ntDate").value || $("ntTo").value === e.target.dataset.was)) $("ntTo").value = $("ntDate").value;
+    $("ntDate").dataset.was = $("ntDate").value;
+    for (const id of ["ntS", "ntE"]) if (e.target.id === id + "H" && e.target.value && !$(id + "M").value) $(id + "M").value = "00";
+    ui();
+  });
+  $("ntDate").dataset.was = d0;
+  dlg.querySelector("form").addEventListener("input", () => { if ($("ntMsg").classList.contains("err")) $("ntMsg").textContent = ""; });
+  dlg.querySelector(".nt-quick").addEventListener("click", (e) => { const b = e.target.closest("[data-nt-q]"); if (!b) return; $("ntTitle").value = b.dataset.ntQ; $("ntMsg").textContent = ""; if (["外稽", "請假", "出差", "健檢日"].includes(b.dataset.ntQ)) $("ntBlk").checked = true; ui(); });
+  const after = (line, day) => {
+    dlg.close();
+    if (apptOn) { calSel = day || calSel; calYM = [+calSel.slice(0, 4), +calSel.slice(5, 7)]; renderCal(); }
+    if (winTop() === "apptPage") { $("apptStatus").className = "status"; $("apptStatus").textContent = line; }
+    return line;
+  };
+  if (rec) $("ntDel").addEventListener("click", () => {
+    const b = $("ntDel");
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "確定刪除？再按一次"; return; }
+    run(b, $("ntMsg"), async () => {
+      const { gone, stuck } = await deleteRecord(rec["編號"]);
+      if (stuck.length) { const er = new Error(`這筆不在紀錄資料夾裡，網頁沒辦法刪，請到這裡把檔案刪掉：${stuck.join("、")}`); er.notice = true; throw er; }
+      return after(gone.length ? `已刪除工作註記：${x0.title}` : "這筆註記已經不在了", x0.date);
+    });
+  });
+  dlg.querySelector("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const bad = (t) => { $("ntMsg").className = "status err"; $("ntMsg").textContent = t; };
+    const title = $("ntTitle").value.trim(), a = $("ntDate").value, b = $("ntTo").value || a, all = $("ntAll").checked, s0 = all ? "" : tOf("ntS"), e0 = all ? "" : tOf("ntE");
+    if (!title) return bad("請填要註記什麼");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(a)) return bad("請填日期");
+    if (b < a) return bad("結束的日期要在開始之後");
+    if (!all && !s0) return bad("請選開始時間，或勾「整天」");
+    if (s0 && e0 && e0 <= s0) return bad("結束時間要比開始時間晚");
+    const now = new Date();
+    const out = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": rec ? rec["編號"] : newId(now), "種類": "工作註記", "日期": a, "存檔時間": nowText(now),
+      "內容": { "標題": title, "結束日期": b > a ? b : "", "開始": s0, "結束": e0, "不排面談": $("ntBlk").checked, "備註": $("ntNote").value.trim() } };
+    run($("ntSave"), $("ntMsg"), async () => {
+      const msg = await saveRecord(out);
+      await refresh();
+      return after(`${rec ? "已修改" : "已新增"}工作註記：${rocOf(a)}${b > a ? `～${rocOf(b)}` : ""} ${title}（${msg}）`, a);
+    });
+  });
+  ui();
+  dlg.showModal();
+  $("ntTitle").focus();
+}
+$("noteAdd").addEventListener("click", () => noteDialog({ date: calSel || fmtDay(today()) }));
+
 
 // ====================== 平板外出：電腦 → 平板（外出資料包）、平板 → 電腦（帶回的紀錄） ======================
 // 外出資料包：加入的資料（健檢、名冊…）＋紀錄資料夾的紀錄，加密成一個檔（.hyout），用 LINE／Email 傳到平板
@@ -24616,7 +24744,7 @@ $("padTrip").addEventListener("click", padDlgOpen);
 // ---------- 平板 ----------
 if (window.HYPAD) (() => {
   const P = window.HYPAD;
-  let pw = null, packName = "", packCo = "", packTag = "", packBad = [];
+  let pw = null, packName = "", packCo = "", packTag = "", packBad = [], packOld = false;
   const recPaths = () => P.list().filter((x) => /\.(json|zip)$/i.test(x.path) && PAD_ROUTE_KIND()[x.path.split("/")[0]]);
   const gate = document.createElement("dialog");
   gate.className = "hy-dlg pad-gate";
@@ -24663,6 +24791,7 @@ if (window.HYPAD) (() => {
     await loadRecDir(true);
     packBad = [];
     const a = man["核對"];
+    packOld = man["格式"] !== PAD_OUT_FMT;          // 舊版平台匯出的：沒有帶 PDF 讀出的內容、管理範圍
     if (a && !recPaths().length) {                 // 平板還沒寫東西時：人數、追蹤筆數要跟電腦一樣
       const b = padSum(), same = a.day === b.day;
       for (const k of ["人數", "有期限的追蹤", "沒有期限的追蹤"].concat(same ? ["逾期未追蹤", "7 天內到期"] : [])) if (a[k] !== b[k]) packBad.push(`${k}：電腦 ${a[k]}、平板 ${b[k]}`);
@@ -24728,11 +24857,14 @@ if (window.HYPAD) (() => {
       b.addEventListener("click", (e) => { if (e.target.closest("#padBack")) backDlg(); });
     }
     const n = recPaths().length;
-    // 開著健康總覽、表單時左邊選單被蓋住：左下角另外放一顆（一直看得到）
-    let f = document.getElementById("padFab");
-    if (!f) { f = document.createElement("button"); f.type = "button"; f.id = "padFab"; f.className = "btn pad-fab"; f.addEventListener("click", backDlg); document.body.append(f); }
-    f.textContent = `${packCo ? `${packCo}｜` : ""}帶回電腦（${n} 筆）`;
+    // 開著健康總覽、表單時看不到左邊：視窗標題旁邊寫公司名稱
+    document.querySelectorAll(".win-head").forEach((h) => {
+      let t = h.querySelector(".pad-tag");
+      if (!t) { t = document.createElement("span"); t.className = "pad-tag"; const x = h.querySelector(".win-title"); if (x) x.after(t); else h.prepend(t); }
+      t.textContent = packCo;
+    });
     b.innerHTML = `<span class="pad-co">${esc(packCo || "（沒有公司名稱）")}</span><span class="muted">${esc(packName)}</span><span>平板上的紀錄：<b>${n}</b> 筆</span><button type="button" class="btn small primary" id="padBack">帶回電腦</button>` +
+      (packOld ? `<span class="pad-warn" style="flex-basis:100%">⚠ 這份是舊版匯出的，追蹤到期等數字會不完整。請在電腦用新版重新匯出，再讀進來。</span>` : "") +
       (packBad.length ? `<span class="pad-warn" style="flex-basis:100%">⚠ 跟電腦匯出時不一樣：${esc(packBad.join("；"))}。請重新匯出一次；還是這樣請截圖。</span>` : "");
   }
   async function backFile() {
