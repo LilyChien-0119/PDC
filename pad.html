@@ -2034,6 +2034,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .badge.note-blk { background: #cdead5; color: #1d4a31; }
 .nt-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; } .nt-quick button { font: inherit; font-size: 13.5px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
 .nt-quick button:hover { border-color: var(--brand); } .nt-chk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; } #ntTime[hidden] { display: none; }
+.appt-btns.one { flex-wrap: nowrap; gap: 5px; } .appt-btns.one .btn { flex: 0 1 auto; padding-left: 7px; padding-right: 7px; white-space: nowrap; }
 .appt-day-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .appt-day-btns .btn { padding-left: 4px; padding-right: 4px; white-space: nowrap; text-align: center; justify-content: center; }
 .vis-it .appt-who b { margin-right: 4px; }
 .vs-who { border: 0; padding: 0; display: grid; gap: 8px; }
@@ -9686,7 +9687,7 @@ function trackFromRecord(rec, src) {
 function apptFromRecord(rec, src) {
   const c = rec["內容"] && typeof rec["內容"] === "object" ? rec["內容"] : {};
   const t = (k) => recText(c[k]);
-  return { date: iso(recText(rec["日期"])), time: t("時間"), topic: t("主題"), who: t("面談者"), note: t("備註"),
+  return { date: iso(recText(rec["日期"])), time: t("時間"), topic: t("主題").split("、").map((x) => (x.trim() === "復工評估" ? "工作適性復/配工" : x)).join("、"), who: t("面談者"), note: t("備註"),
     status: t("狀態") || "預約", src, rid: recText(rec["編號"]) };
 }
 
@@ -21460,7 +21461,7 @@ async function saveManual() {
 // 一筆預約一個紀錄檔（種類「預約面談」），直接存進紀錄資料夾裡的「預約面談名單」（不分個人資料夾）
 // 狀態：預約／完成／取消（取消的不算在月曆上，留著紀錄）
 // ============================================================
-const APPT_TOPICS = ["異常負荷評估面談", "健康檢查異常追蹤", "人因性危害評估", "母性健康保護面談", "不法侵害預防", "中高齡適性評估", "呼吸防護", "復工評估", "健康諮詢"];
+const APPT_TOPICS = ["異常負荷評估面談", "健康檢查異常追蹤", "人因性危害評估", "母性健康保護面談", "不法侵害預防", "中高齡適性評估", "呼吸防護", "工作適性復/配工", "健康諮詢"];
 let calYM = null, calSel = "";
 const isoYMD = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return fmtDay(t); };
 const wdOf = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? "日一二三四五六"[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] : ""; };
@@ -21724,7 +21725,7 @@ function apptLi(a, full) {
   return `<li class="appt-it st-${esc(a.status)}"><span class="appt-when num">${full ? "" : `${mdOf(a.date)}（${wdOf(a.date)}）`}${esc(a.time)}</span>` +
     `<div class="appt-main"><div class="appt-who"><b>${esc(name)}</b> <span class="num muted">${esc(a.p.id)}</span> ${st}</div>` +
     `<div class="appt-what">${esc(a.topic || "面談")}${a.who ? `<span class="muted">・${esc(a.who)}</span>` : ""}</div>` +
-    (a.note ? `<div class="appt-note muted">${esc(a.note)}</div>` : "") + `<div class="appt-btns">${btns}</div></div></li>`;
+    (a.note ? `<div class="appt-note muted">${esc(a.note)}</div>` : "") + `<div class="appt-btns${full ? " one" : ""}">${btns}</div></div></li>`;
 }
 // 名單頁的「預約面談」：今天起 7 天
 function renderApptPanel() {
@@ -21894,7 +21895,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   if (m0 && !mins.includes(m0)) { mins.push(m0); mins.sort(); }
   const opt = (v, sel) => `<option value="${v}"${v === sel ? " selected" : ""}>${v}</option>`;
   // 面談主題：可以勾好幾個，清單沒有的打在「其他」；存成「、」連起來的一串（舊的單一主題也讀得回來）
-  const tp0 = String(c["主題"] || "").split("、").map((x) => x.trim()).filter(Boolean);
+  const tp0 = String(c["主題"] || "").split("、").map((x) => x.trim()).filter(Boolean).map((x) => (x === "復工評估" ? "工作適性復/配工" : x));   // 以前叫「復工評估」
   const tpOther = tp0.filter((x) => !APPT_TOPICS.includes(x)).join("、");
   dlg.innerHTML = `<form class="appt-form" novalidate>` +
     `<div class="dlg-bar"><b>${rec ? "修改預約" : "新增預約"}</b><span class="sp"></span><button type="button" class="btn small" data-ap-close>不存，關閉</button></div>` +
@@ -22730,7 +22731,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1800";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1805";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24631,7 +24632,7 @@ function csDialog() {
   const d = hyDlg("csDlg", "分享月曆", "做一個只能看的月曆檔給主管、護理長，對方用瀏覽器打開，不用裝平台。", HY_I.today || HY_I.backup || "",
     (csTitle().startsWith("臨場") ? `<p class="status err">還沒有填護理師姓名，檔名會只寫「臨場服務工作表」。請到「管理人員設定」填姓名。</p>` : "") + `<div class="hy-card"><h3>${esc(csTitle())}</h3><p class="hy-hint"><b>對方看得到</b>：面談（時間、姓名、部門、面談者）、臨場服務、工作註記、附表八。<br><b>不會放</b>：個人健康總覽、健康諮詢紀錄、健檢分級、逾期未追蹤、尚未追蹤、追蹤到期、預約的備註。</p>` +
     `<div class="cs-row"><label>從<input type="date" class="f-in" id="csFrom" value="${y}-${pad2(m)}-01"></label><label>到<input type="date" class="f-in" id="csTo" value="${last}"></label></div>` +
-    ck("csTopic", sv.topic, "顯示面談主題", "例如異常負荷、母性保護、復工評估：看得出健康狀況，對方有需要再勾。") +
+    ck("csTopic", sv.topic, "顯示面談主題", "例如異常負荷、母性保護、工作適性復/配工：看得出健康狀況，對方有需要再勾。") +
     ck("csF8p", sv.f8p, "附表八顯示個別人員的內容", "附表八裡「帶入諮詢、面談處理」的那幾行有姓名和處理情形；沒勾會拿掉，只寫有幾筆。") + `</div>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="csMake">產生分享檔</button><button type="button" class="btn" id="csLook">先看內容</button></div><p class="status" id="csMsg" role="status" aria-live="polite"></p>`);
   const msg = d.querySelector("#csMsg"), opt = () => {
