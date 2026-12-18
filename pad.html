@@ -21513,13 +21513,13 @@ const apptOnlyGive = (a) => { const l = String(a.topic || "").split("、").filte
 function allAppts() {
   const out = [];
   if (!state) return out;
-  const done = apptRecSet();
+  const done = apptRecSet(), anyRec = new Set(recAll().map((x) => `${x.p.id}|${x.date}`));
   for (const k of state.keys) for (const a of state.people.get(k).appts || []) {
     const p = state.people.get(k), x = Object.assign({ k, p }, a);
     // 預約那天這個人已經有紀錄（健康諮詢、問卷、評估…）→ 算完成（不用再按「完成」）
     const key = `${p.id}|${x.date}`;
     x.noTalk = noTalkSet().has(key);
-    if (x.status === "預約" && (done.has(key) || (x.noTalk && apptOnlyGive(x)))) { x.status = "完成"; x.auto = true; }
+    if (x.status === "預約" && (done.has(key) || (x.noTalk && apptOnlyGive(x)) || (anyRec.has(key) && String(x.topic || "").split("、").includes(APPT_TALK)))) { x.status = "完成"; x.auto = true; }
     out.push(x);
   }
   return out.sort((a, b) => { const x = `${a.date} ${a.time} ${a.rid}`, y = `${b.date} ${b.time} ${b.rid}`; return x < y ? -1 : x > y ? 1 : 0; });
@@ -21755,11 +21755,11 @@ function apptLi(a, full) {
   const st = a.noTalk && a.status === "完成" ? `<span class="badge fx-pend">已完成（未面談）</span>` : a.auto ? `<span class="badge fx-done">已完成（當天已有紀錄）</span>` : a.status === "完成" ? `<span class="badge fx-done">已完成</span>` : a.status === "取消" ? `<span class="badge closed-no">已取消</span>` : "";
   let btns = `<button type="button" class="btn small" data-appt-see="${esc(a.k)}">健康總覽</button>`;
   if (full) {
-    if (a.auto) btns += "";                                    // 當天有紀錄自動算完成：不用再改狀態
-    else if (a.status === "預約") btns += `<button type="button" class="btn small" data-appt-edit="${rid}">修改</button>` +
-      `<button type="button" class="btn small" data-appt-st="完成" data-rid="${rid}">完成</button>` +
-      `<button type="button" class="btn small" data-appt-st="取消" data-rid="${rid}">取消預約</button>`;
-    else btns += `<button type="button" class="btn small" data-appt-st="預約" data-rid="${rid}">改回預約</button>`;
+    const b = (t, at) => `<button type="button" class="btn small" ${at}>${t}</button>`, st = (t, v) => b(t, `data-appt-st="${v}" data-rid="${rid}"`);
+    if (a.status !== "取消") btns += b("修改", `data-appt-edit="${rid}"`);          // 已完成的也可以改主題、備註
+    if (a.auto) btns += st("取消預約", "取消");                  // 當天有紀錄，自動算完成：沒有「改回預約」（有紀錄就會再變完成）
+    else if (a.status === "預約") btns += st("完成", "完成") + st("取消預約", "取消");
+    else btns += st("改回預約", "預約");
   }
   return `<li class="appt-it st-${esc(a.status)}"><span class="appt-when num">${full ? "" : `${mdOf(a.date)}（${wdOf(a.date)}）`}${esc(a.time)}</span>` +
     `<div class="appt-main"><div class="appt-who"><b>${esc(name)}</b> <span class="num muted">${esc(a.p.id)}</span> ${st}</div>` +
@@ -22827,7 +22827,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2230";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2235";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
