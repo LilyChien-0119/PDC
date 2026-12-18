@@ -22765,7 +22765,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2020";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2025";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24681,7 +24681,7 @@ function csBuild(o) {
       f8Html(x.f8) + `</div></details>`;
   };
   const t0 = fmtDay(today());
-  let sumCss = "", body = "", [y, m] = o.from.split("-").map(Number);
+  let sumCss = ".day>summary .s>span{white-space:normal;display:inline-block}", body = "", [y, m] = o.from.split("-").map(Number);
   const end = o.to.slice(0, 7);
   for (let g = 0; g < 24; g++) {
     const ym = `${y}-${pad2(m)}`;
@@ -24697,7 +24697,7 @@ function csBuild(o) {
     const rows = []; while (cells.length) rows.push(`<tr>${cells.splice(0, 7).join("")}</tr>`);
     const list = [...days].filter(([d]) => d.startsWith(ym)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const mt = `${y - 1911} 年 ${m} 月`;
-    const a0 = `${ym}-01`, b0 = `${ym}-${pad2(n)}`, part = o.from > a0 || o.to < b0 ? `（${md(o.from > a0 ? o.from : a0)}～${md(o.to < b0 ? o.to : b0)}）` : "", M = o.sum ? csMonth(list, o, t0) : null; if (M) sumCss = M.css;
+    const a0 = `${ym}-01`, b0 = `${ym}-${pad2(n)}`, part = o.from > a0 || o.to < b0 ? `（${md(o.from > a0 ? o.from : a0)}～${md(o.to < b0 ? o.to : b0)}）` : "", M = o.sum ? csMonth(list, o, t0) : null; if (M && !sumCss.includes(".kt")) sumCss += M.css;
     const sumHtml = M ? `<details class="sum"><summary><b>${m} 月總結${part}</b><span class="m">${M.line}</span></summary>${M.html}</details>` : "";
     body += `<section class="mo" data-t="${mt}"><h2>${mt}</h2>${sumHtml}<div class="sp"><table><thead><tr>${[..."日一二三四五六"].map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` +
       `<div class="ds">${list.length ? `<p class="tip">點有安排的日期看內容</p>${list.map(([d, x]) => dayHtml(d, x)).join("")}` : `<p class="none">這個月沒有安排。</p>`}</div></div></section>`;
@@ -24740,7 +24740,7 @@ function csMonth(list, o, t0) {
     card("cf", S.f8, "份", "附表八", [...Object.entries(S.co).map(([c, n]) => `${esc(c)} ${n} 份`), S.f8m ? `執行時間 ${hr(S.f8m)}` : ""].filter(Boolean).join("<br>")) +
     card("ct", S.band, "人", "傷口包紮", "") + card("ct", S.er, "人", "緊急送醫", "");
   return { line: [`臨場 ${S.vd} 天、${h1(S.vAll)} 小時`, `面談 ${S.done} 人次`, `健康諮詢 ${S.cs} 筆`, `附表八 ${S.f8} 份`, S.care ? `包紮送醫 ${S.care} 人` : ""].filter(Boolean).join("｜"),
-    css: "@media(min-width:821px){.kps{grid-template-columns:repeat(8,minmax(0,1fr))}.kp{padding:9px 8px 9px 10px}.kl{white-space:nowrap}}@media(min-width:821px) and (max-width:1000px){.kps{margin:0 10px}.kp{padding:8px 5px 8px 7px}.kl{font-size:12px}.kl .sw{width:9px;height:9px;margin-right:3px}.kn{font-size:21px}.ks{font-size:12px}}", html: `<div class="kps">${cards}</div>${o.items && its.length ? `<p class="kt"><b>評估項目（人次）</b>${its.map(([k, n]) => `<span>${esc(k)} <b>${n}</b></span>`).join("")}</p>` : ""}` };
+    css: ".kt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:start}.kt>b{white-space:nowrap}.ki{display:flex;flex-wrap:wrap;gap:4px 18px}@media(max-width:820px){.kt{grid-template-columns:4.3em minmax(0,1fr);gap:0 12px}.kt>b{white-space:normal;word-break:keep-all}}@media(min-width:821px){.kps{grid-template-columns:repeat(8,minmax(0,1fr))}.kp{padding:9px 8px 9px 10px}.kl{white-space:nowrap}}@media(min-width:821px) and (max-width:1000px){.kps{margin:0 10px}.kp{padding:8px 5px 8px 7px}.kl{font-size:12px}.kl .sw{width:9px;height:9px;margin-right:3px}.kn{font-size:21px}.ks{font-size:12px}}", html: `<div class="kps">${cards}</div>${o.items && its.length ? `<div class="kt"><b>評估項目<wbr>（人次）</b><div class="ki">${its.map(([k, n]) => `<span>${esc(k)}&nbsp;<b>${n}</b></span>`).join("")}</div></div>` : ""}` };
 }
 const csPage = (title, body, script) => `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${CS_CSS}</style></head><body>${body}${script || ""}</body></html>`;
 // 有密碼：內容加密放在檔案裡，打開輸入密碼才看得到（跟備份同一種加密）
