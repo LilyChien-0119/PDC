@@ -2074,7 +2074,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cs-ck { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; } .cs-ck input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }
 .cs-ck small { display: block; color: var(--muted); font-size: 13px; }
 #csPrev { width: min(1180px, calc(100vw - 24px)); height: calc(100vh - 32px); max-height: none; padding: 0; border: 0; border-radius: 14px; overflow: hidden; }
-#csPrev[open] { display: flex; flex-direction: column; } #csPrev iframe { flex: 1; border: 0; width: 100%; background: #fff; }
+#csPrev[open] { display: flex; flex-direction: column; } #csPrev .dlg-bar { display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); } #csPrev .dlg-bar .sp { flex: 1; } #csPrev iframe { flex: 1; border: 0; width: 100%; background: #fff; }
 .pad-tag { margin: 0 auto 0 12px; padding: 3px 11px; border-radius: 999px; background: var(--now-bg); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .pad-tag:empty { display: none; }
 </style>
 </head>
@@ -22755,7 +22755,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1815";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1830";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24566,28 +24566,69 @@ function csRedactor() {
     return { text: keep.join("\n").trim(), cut };
   };
 }
-const CS_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:22px;background:#f4f6f8;color:#1d2733;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
-main{max-width:1120px;margin:0 auto}h1{margin:0;font-size:25px}h2{margin:34px 0 12px;font-size:21px}.sub{margin:4px 0 0;color:#5d6b7a}.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:14.5px}.lg span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}
-.lg .d::before{background:#ffe899}.lg .n::before{background:#fbcfe0}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .t::before{background:#f1f9f3;border-color:#a9d3b6}.lg .a::before{background:#dbe8f7}
-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}th{padding:6px;font-size:14px;color:#5d6b7a;border:1px solid #dfe5eb}td{height:92px;padding:5px;vertical-align:top;border:1px solid #dfe5eb;font-size:13px;line-height:1.4}td.o{background:#f4f6f8}
-td>a,td>b{font-weight:600;color:inherit;text-decoration:none}td a:hover{text-decoration:underline}td.td>a,td.td>b{padding:1px 6px;border-radius:9px;background:#1f4e78;color:#fff}td.vd{background:#fff3c4}td.vn{background:#fde4ee}td.vb{background:linear-gradient(135deg,#fff3c4 0 50%,#fde4ee 50%)}
-.c{display:block;margin-top:3px;padding:1px 5px;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.c.a{background:#dbe8f7}.c.t{background:#f1f9f3;color:#24543a;box-shadow:inset 0 0 0 1px #a9d3b6}.c.x{background:#cdead5;color:#1d4a31;box-shadow:inset 4px 0 0 #4c9c69;padding-left:9px;font-weight:600}.c.v{padding:0;font-weight:600}
-.day{margin:0 0 12px;padding:14px 18px;background:#fff;border:1px solid #dfe5eb;border-radius:12px;break-inside:avoid-page;scroll-margin-top:12px}.day:target{outline:3px solid #2f7dd1}.day h3{margin:0 0 6px;font-size:17px}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}
-.k{display:inline-block;min-width:74px;margin-right:8px;padding:0 8px;border-radius:5px;font-size:13.5px;text-align:center}.k.a{background:#dbe8f7}.k.d{background:#ffe899}.k.n{background:#fbcfe0}.k.b{background:linear-gradient(135deg,#ffe899 0 50%,#fbcfe0 50%)}.k.t{background:#f1f9f3;color:#24543a;box-shadow:inset 0 0 0 1px #a9d3b6}.k.x{background:#cdead5;color:#1d4a31}.m{color:#5d6b7a}.num{font-variant-numeric:tabular-nums;font-weight:600}
-details{margin:8px 0 0;border:1px solid #dfe5eb;border-radius:9px}summary{padding:8px 12px;cursor:pointer;font-weight:600}.f8{padding:0 14px 12px}.f8 h4{margin:12px 0 2px;font-size:15px}.f8 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.none{color:#5d6b7a}footer{margin:26px 0 0;font-size:13.5px;color:#5d6b7a}
-@media(max-width:700px){body{padding:14px}table{display:none}.k{min-width:0}}@media print{body{padding:0;background:#fff}td,th,.k,.c{print-color-adjust:exact;-webkit-print-color-adjust:exact}}`;
+const CS_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:20px 24px;background:#f4f6f8;color:#1d2733;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+main{max-width:1240px;margin:0 auto}h1{margin:0;font-size:24px}h2{margin:22px 0 10px;font-size:20px}.sub{margin:2px 0 0;color:#5d6b7a;font-size:14.5px}.m{color:#5d6b7a;font-weight:400}.num{font-variant-numeric:tabular-nums;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:14px 0 10px}.mn{display:none;align-items:center;gap:8px}.mn b{min-width:7.2em;text-align:center;font-size:19px}.mn button{width:36px;height:34px;font:inherit;font-size:19px;line-height:1;border:1px solid #cfd7df;border-radius:8px;background:#fff;color:inherit;cursor:pointer}.mn button:disabled{opacity:.35;cursor:default}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.lg span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}.lg .d::before{background:#fff0b8}.lg .n::before{background:#fcdde9}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .a::before{background:#dbe8f7}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid #dfe5eb;border-radius:12px;overflow:hidden}th{padding:7px;font-size:14px;color:#5d6b7a;border-bottom:1px solid #dfe5eb}td{height:88px;padding:7px 8px;vertical-align:top;border-right:1px solid #edf1f4;border-bottom:1px solid #edf1f4;font-size:13.5px;line-height:1.45}td:last-child{border-right:0}tr:last-child td{border-bottom:0}td.o{background:#f7f9fa}
+td .n0{font-weight:600;color:inherit;text-decoration:none}td.td .n0{display:inline-block;padding:0 7px;border-radius:10px;background:#1f4e78;color:#fff}td.vd{background:#fff7dc}td.vn{background:#fef0f5}td.vb{background:linear-gradient(135deg,#fff7dc 0 50%,#fef0f5 50%)}td.h{cursor:pointer}td.h:hover{box-shadow:inset 0 0 0 2px #9dbbd8}td.on,td.on:hover{box-shadow:inset 0 0 0 2px #1f4e78}
+.c{display:block;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.c.x,.c.t,.c.a{width:fit-content;max-width:100%;padding:0 7px;border-radius:5px}.c.a{background:#dbe8f7;color:#1f4e78}.c.t{background:#eef7f1;color:#24543a}.c.x{background:#cdead5;color:#1d4a31}.c.v{color:#4b5967}
+.day{margin:0 0 7px;background:#fff;border:1px solid #dfe5eb;border-radius:10px}.day>summary{display:flex;gap:2px 10px;padding:9px 14px;cursor:pointer;list-style:none}.day>summary::-webkit-details-marker{display:none}.day>summary::after{content:"＋";margin-left:auto;color:#5d6b7a}.day[open]>summary::after{content:"－"}.day>summary b{flex:none;min-width:5.6em}.day>summary .s{min-width:0}.in{padding:0 14px 14px}
+.in h4{margin:12px 0 2px;font-size:14.5px;color:#4b5967}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}.it{font-size:14.5px;color:#4b5967}.k{display:inline-block;margin-left:6px;padding:0 8px;border-radius:5px;background:#cdead5;color:#1d4a31;font-size:13px}.k.g{background:#e8edf1;color:#4b5967}
+.f8d{margin:12px 0 0;border:1px solid #dfe5eb;border-radius:9px}.f8d summary{padding:7px 12px;cursor:pointer;font-weight:600}.f8{padding:0 14px 12px;font-size:15px}.f8 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.none{margin:0;color:#5d6b7a}.tip{display:none}footer{margin:22px 0 0;font-size:13px;color:#5d6b7a}
+.js .mo{display:none}.js .mo.on{display:block}.js .mn{display:flex}.js h2{display:none}.ds{margin-top:12px}
+@media(max-width:820px){body{padding:14px}table{display:none}}
+@media(min-width:821px){.js .sp{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}.js .ds{margin:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.js .day{display:none;margin:0}.js .day.on{display:block}.js .day>summary{pointer-events:none;border-bottom:1px solid #edf1f4}.js .day>summary::after,.js .day>summary .s{display:none}.js .day>summary b{font-size:18px}.js .tip{display:block;margin:0;padding:20px;border:1px dashed #cfd7df;border-radius:12px;color:#5d6b7a;text-align:center}.js .ds.pick .tip{display:none}}
+@media print{body{padding:0;background:#fff}td,.c,.k,.lg span::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.mn button{display:none}}`;
+// 分享檔裡的小程式：換月份、點日期看那天（沒有它也能看：每個月往下排，每天一列、點開看內容）
+const CS_JS = `function csInit(){var M=document.querySelector("main");if(!M||!M.querySelector(".mo"))return;M.classList.add("js");var ms=[].slice.call(M.querySelectorAll(".mo")),b=M.querySelectorAll(".mn button"),t=M.querySelector(".mn b"),i=0;
+function go(n){i=Math.max(0,Math.min(ms.length-1,n));ms.forEach(function(x,k){x.classList.toggle("on",k===i)});t.textContent=ms[i].getAttribute("data-t");b[0].disabled=i===0;b[1].disabled=i===ms.length-1}
+b[0].onclick=function(){go(i-1)};b[1].onclick=function(){go(i+1)};ms.forEach(function(x,k){if(x.querySelector("td.td"))i=k});go(i);
+M.addEventListener("click",function(e){var c=e.target.closest("td.h");if(!c)return;e.preventDefault();var o=c.closest(".mo"),d=document.getElementById("d"+c.getAttribute("data-d"));[].forEach.call(o.querySelectorAll("td.on,.day.on"),function(x){x.classList.remove("on");if(x.tagName==="DETAILS")x.open=false});c.classList.add("on");d.classList.add("on");d.open=true;o.querySelector(".ds").classList.add("pick")})}`;
 // 名稱：OOO的臨場服務工作表（管理人員設定的姓名；沒有就用寫紀錄時填的職護姓名）
 const csTitle = () => { const n = String((window.hyMe && window.hyMe().name) || staffSaved("職護") || "").trim(); return `${n ? `${n}的` : ""}臨場服務工作表`; };
+// 一筆紀錄評估了什麼：只用勾選的大項；四大計畫、特殊健檢再寫是哪一種。健檢異常的細項（哪個檢查異常）看得出病情，不寫
+function csItems(x) {
+  const c = x.c, ok = ["人因性危害", "異常負荷", "母性保護", "不法侵害", "噪音", "粉塵", "游離輻射"];
+  if (x.kind === "track") return [c.plan ? `${c.plan}追蹤` : "追蹤"];
+  if (x.kind !== "consult") return [{ ow: "異常負荷評估", nmq: "人因性危害評估", rosa: "人因性危害評估", baua: "人因性危害評估", kim: "人因性危害評估", rtw: "工作適性復/配工", rp: "呼吸防護評估", mh: "母性健康保護評估" }[x.kind] || x.name].filter(Boolean);
+  const known = HG._consultOpts ? HG._consultOpts.CONSULT_STATUS.map((y) => y[1]) : [], m = new Map();
+  for (const [st, det] of c.status || []) {
+    if (!known.includes(st) || st === "其他") continue;
+    if (!m.has(st)) m.set(st, new Set());
+    if (st !== "健檢報告異常諮詢") String(det || "").split(/[、,，;；\s]+/).filter((d) => ok.includes(d)).forEach((d) => m.get(st).add(d));
+  }
+  return m.size ? [...m].map(([st, ds]) => (ds.size ? `${st}（${[...ds].join("、")}）` : st)) : ["健康諮詢"];
+}
 function csBuild(o) {
   const red = csRedactor(), days = new Map(), cut = { n: 0 };
   const inR = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= o.from && d <= o.to;
-  const day = (d) => { if (!days.has(d)) days.set(d, { vis: [], note: [], appt: [], f8: [] }); return days.get(d); };
+  const day = (d) => { if (!days.has(d)) days.set(d, { vis: [], note: [], appt: [], rec: [], f8: [] }); return days.get(d); };
   const free = (t) => { const x = red(t); cut.n += x.cut; return x.text; };
   for (const a of allAppts()) if (inR(a.date) && a.status !== "取消") day(a.date).appt.push(a);
+  for (const x of recAll()) if (inR(x.date)) day(x.date).rec.push(x);              // 做過的諮詢、評估（沒有預約的也算）
   const each = (a, b, fn) => { for (let t = Date.parse(a); t <= Date.parse(b); t += 86400000) fn(new Date(t).toISOString().slice(0, 10)); };
   each(o.from, o.to, (d) => { const v = visRows(d), n = noteOn(d); if (v.length) day(d).vis = v; if (n.length) day(d).note = n; });
   for (const { rec } of f8Recs()) { const d = String(rec["日期"] || "").slice(0, 10); if (inR(d)) day(d).f8.push(rec); }
-  const apTxt = (a) => `${a.p.info.name || a.p.id}`;
+  // 這天面談、評估的人：一人一筆（有預約的照預約的時間、面談者；做過的照紀錄）。評估項目只寫勾選的大項，檢查數值、內容都不帶
+  const people = (x) => {
+    const m = new Map();
+    for (const a of x.appt) {
+      if (!m.has(a.k)) m.set(a.k, []);
+      m.get(a.k).push({ p: a.p, time: a.time || "", by: a.who || "職護", plan: String(a.topic || "").split("、").filter(Boolean), did: new Set(), done: a.status === "完成" });
+    }
+    for (const c of x.rec) {
+      const rr = c.rid || c.c.rid ? state.records.get(c.rid || c.c.rid) : null, by = /醫/.test(c.c.role || (rr && rr.rec["紀錄者"]) || "") ? "職醫" : "職護";
+      if (!m.has(c.k)) m.set(c.k, []);
+      const l = m.get(c.k);
+      let e = l.find((y) => y.by === by) || l[0];
+      if (!e) { e = { p: c.p, time: "", by, plan: [], did: new Set(), done: true }; l.push(e); }
+      e.done = true;
+      csItems(c).forEach((v) => e.did.add(v));
+    }
+    return [...m.values()].flat().sort((a, b) => (`${a.time || "99"}${a.p.id}` < `${b.time || "99"}${b.p.id}` ? -1 : 1));
+  };
+  for (const x of days.values()) x.ppl = people(x);
   const visBys = (xs) => VIS_BY.filter((b) => xs.some((x) => x.bys.includes(b)));
   const visCls = (bys) => (bys.includes("職醫") && bys.includes("職護") ? "b" : bys.includes("職醫") ? "d" : bys.includes("職護") ? "n" : "t");
   const visNames = (x) => VIS_BY.filter((b) => x.bys.includes(b)).map((b) => { const n = [...new Set(x.plans.filter((v) => v.by === b && v.name.trim()).map((v) => v.name.trim()))].join("、"); return n ? `${b} ${n}` : b; }).join("、");
@@ -24598,14 +24639,22 @@ function csBuild(o) {
     };
     const a = visHm(c.t1h, c.t1m), b = visHm(c.t2h, c.t2m), its = F8_ITEMS.filter(([k]) => c[k] === true).map(([, l]) => l);
     const who = F8_STAFF.filter(([k]) => c[k] === true && k !== "s_rel").map(([, l]) => l.replace("勞工健康服務之", "")).join("、");
-    return `<details><summary>附表八：${esc(String(c.company || "").trim() || hyCo())}<span class="m" style="font-weight:400">（點一下看內容）</span></summary><div class="f8"><h4>執行人員、時間</h4><p>${esc(who || "未填")}${a ? `，${a}${b ? `–${b}` : ""}` : ""}</p>` +
+    return `<details class="f8d"><summary>附表八：${esc(String(c.company || "").trim() || hyCo())}<span class="m" style="font-weight:400">（點一下看內容）</span></summary><div class="f8"><h4>執行人員、時間</h4><p>${esc(who || "未填")}${a ? `，${a}${b ? `–${b}` : ""}` : ""}</p>` +
       (its.length ? `<h4>辦理事項</h4><p>${its.map(esc).join("\n")}</p>` : "") + part("作業場所與勞動條件概況", c.overview) + part("發現問題", c.problems) + part("建議採行措施", c.measures) + part("前次建議改善事項之追蹤辦理情形", c.follow) + `</div></details>`;
   };
-  const dayHtml = (d, x) => `<section class="day" id="d${d}"><h3>${esc(rocOf(d))}（${"日一二三四五六"[new Date(`${d}T00:00:00Z`).getUTCDay()]}）</h3><ul>` +
-    x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="k ${n.block ? "x" : "t"}">${n.block ? "不安排面談" : "工作註記"}</span><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.to > n.date ? ` <span class="m">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</span>` : ""}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
-    x.vis.map((v) => { const t = [...new Set(v.plans.map((y) => free(y.note)).filter(Boolean))].join("；"); return `<li><span class="k ${visCls(v.bys)}">臨場服務</span><span class="num">${esc(visTime(v))}</span> <b>${esc(v.units.join("、") || "（沒選單位）")}</b> ${esc(visNames(v))}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
-    x.appt.map((a) => `<li><span class="k a">面談</span><span class="num">${esc(a.time || "時間未定")}</span> <b>${esc(apTxt(a))}</b>${deptOf(a.p) ? ` <span class="m">${esc(deptOf(a.p))}</span>` : ""} ${esc(a.who || "")}${o.topic && a.topic ? `：${esc(a.topic)}` : ""}${a.status === "完成" ? ` <span class="m">（已完成）</span>` : ""}</li>`).join("") +
-    `</ul>${x.f8.map(f8Html).join("")}</section>`;
+  const wd = (d) => "日一二三四五六"[new Date(`${d}T00:00:00Z`).getUTCDay()], md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}（${wd(d)}）`;
+  const pLi = (e) => { const it = e.did.size ? [...e.did] : e.plan, dept = deptOf(e.p);
+    return `<li>${e.time ? `<span class="num">${esc(e.time)}</span> ` : ""}<b>${esc(e.p.info.name || e.p.id)}</b>${dept ? ` <span class="m">${esc(dept)}</span>` : ""}${e.done ? `<span class="k g">已完成</span>` : ""}${o.items && it.length ? `<div class="it">${it.map(esc).join("、")}</div>` : ""}</li>`; };
+  const dayHtml = (d, x) => {
+    const by = (w) => x.ppl.filter((e) => e.by === w), bys = visBys(x.vis);
+    const s = [bys.length ? `${bys.join("・")}臨場` : "", x.ppl.length ? `面談 ${x.ppl.length} 人` : "", ...x.note.map((n) => esc(n.title))].filter(Boolean).join("｜") || "附表八";
+    return `<details class="day" id="d${d}"><summary><b>${md(d)}</b><span class="s m">${s}</span></summary><div class="in">` +
+      (x.note.length ? `<h4>工作註記</h4><ul>${x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.block ? `<span class="k">不安排面談</span>` : ""}${n.to > n.date ? `<div class="it">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</div>` : ""}${t ? `<div class="it">${esc(t)}</div>` : ""}</li>`; }).join("")}</ul>` : "") +
+      (x.vis.length ? `<h4>臨場服務</h4><ul>${x.vis.map((v) => { const t = [...new Set(v.plans.map((y) => free(y.note)).filter(Boolean))].join("；"); return `<li><span class="num">${esc(visTime(v))}</span> <b>${esc(v.units.join("、") || "（沒選單位）")}</b><div class="it">${esc(visNames(v))}${t ? `；${esc(t)}` : ""}</div></li>`; }).join("")}</ul>` : "") +
+      ["職醫", "職護"].map((w) => { const l = by(w); return l.length ? `<h4>${w}面談 ${l.length} 人</h4><ul>${l.map(pLi).join("")}</ul>` : ""; }).join("") +
+      (bys.includes("職護") && !by("職護").length && !x.f8.length && d <= t0 ? `<p class="none" style="margin-top:12px">職護這天沒有面談紀錄</p>` : "") +
+      x.f8.map(f8Html).join("") + `</div></details>`;
+  };
   const t0 = fmtDay(today());
   let body = "", [y, m] = o.from.split("-").map(Number);
   const end = o.to.slice(0, 7);
@@ -24616,23 +24665,23 @@ function csBuild(o) {
     for (let i = 0; i < first; i++) cells.push(`<td class="o"></td>`);
     for (let i = 1; i <= n; i++) {
       const d = `${ym}-${pad2(i)}`, x = days.get(d), bys = x ? visBys(x.vis) : [], cls = [x && x.vis.length && { d: "vd", n: "vn", b: "vb", t: "" }[visCls(bys)], d === t0 && "td", !inR(d) && "o"].filter(Boolean).join(" ");
-      const it = x ? x.note.map((v) => `<span class="c ${v.block ? "x" : "t"}">${v.block ? "✕ " : ""}${esc(v.title)}</span>`).concat(x.vis.length ? [`<span class="c v">${esc(bys.join("・"))}臨場</span>`] : [], x.appt.map((a) => `<span class="c a">${esc(a.time)} ${esc(apTxt(a))}</span>`)) : [];
-      const more = it.length > 5 ? it.splice(4).length : 0;
-      cells.push(`<td${cls ? ` class="${cls}"` : ""}>${x ? `<a href="#d${d}">${i}</a>` : `<b>${i}</b>`}${it.join("")}${more ? `<span class="c">還有 ${more} 筆</span>` : ""}</td>`);
+      const it = x ? [x.vis.length ? `<span class="c v">${esc(bys.join("・"))}臨場</span>` : "", ...x.note.slice(0, 2).map((v) => `<span class="c ${v.block ? "x" : "t"}" title="${esc(v.title)}">${esc(v.title)}</span>`), x.ppl.length ? `<span class="c a">面談 ${x.ppl.length} 人</span>` : ""].join("") : "";
+      cells.push(`<td class="${cls}${x ? " h" : ""}"${x ? ` data-d="${d}"` : ""}>${x ? `<a class="n0" href="#d${d}">${i}</a>` : `<span class="n0">${i}</span>`}${it}</td>`);
     }
     while (cells.length % 7) cells.push(`<td class="o"></td>`);
     const rows = []; while (cells.length) rows.push(`<tr>${cells.splice(0, 7).join("")}</tr>`);
     const list = [...days].filter(([d]) => d.startsWith(ym)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
-    body += `<h2>${y - 1911} 年 ${m} 月</h2><table><thead><tr>${[..."日一二三四五六"].map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table><div style="height:14px"></div>` +
-      (list.length ? list.map(([d, x]) => dayHtml(d, x)).join("") : `<p class="none">這個月沒有安排。</p>`);
+    const mt = `${y - 1911} 年 ${m} 月`;
+    body += `<section class="mo" data-t="${mt}"><h2>${mt}</h2><div class="sp"><table><thead><tr>${[..."日一二三四五六"].map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` +
+      `<div class="ds">${list.length ? `<p class="tip">點有安排的日期看內容</p>${list.map(([d, x]) => dayHtml(d, x)).join("")}` : `<p class="none">這個月沒有安排。</p>`}</div></div></section>`;
     if (++m > 12) { m = 1; y++; }
   }
   const co = padCo(hyCfg(), window.HYWS ? HYWS.name() : ""), title = csTitle();
   const html = `<main><h1>${esc(title)}</h1><p class="sub">${co ? `${esc(co)}，` : ""}${esc(rocOf(o.from))}～${esc(rocOf(o.to))}。資料到 ${esc(nowText(new Date()).slice(0, 16))}，之後的異動要看新的檔案。</p>` +
-    `<div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
+    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不安排面談</span><span class="a">面談</span></div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
   let na = 0, nv = 0, nn = new Set(), nf = 0;
-  for (const x of days.values()) { na += x.appt.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
-  return { html, title, cut: cut.n, sum: `面談 ${na} 筆、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
+  for (const x of days.values()) { na += x.ppl.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
+  return { html, title, script: `<script>${CS_JS};csInit()<\/script>`, cut: cut.n, sum: `面談 ${na} 人次、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
 }
 const csPage = (title, body, script) => `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${CS_CSS}</style></head><body>${body}${script || ""}</body></html>`;
 // 有密碼：內容加密放在檔案裡，打開輸入密碼才看得到（跟備份同一種加密）
@@ -24641,11 +24690,11 @@ async function csLocked(title, html, pw) {
   let b = ""; for (let i = 0; i < u.length; i += 8192) b += String.fromCharCode(...u.subarray(i, i + 8192));
   const box = `<main><form id="f" style="max-width:420px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dfe5eb;border-radius:14px"><h1 style="font-size:21px">${esc(title)}</h1><noscript><p>這裡只能預覽，沒辦法輸入密碼。請用電腦的 Chrome 或 Edge 打開這個檔案。</p></noscript>` +
     `<label style="display:block;margin:14px 0 6px;font-weight:600" for="p">密碼</label><input id="p" type="password" autocomplete="off" style="width:100%;padding:10px;font:inherit;border:1px solid #9aa8b6;border-radius:8px"><button style="margin-top:14px;padding:9px 22px;font:inherit;border:0;border-radius:8px;background:#1f4e78;color:#fff;cursor:pointer">打開</button><p id="m" role="alert" style="color:#b42318"></p></form></main>`;
-  const js = `<script>(function(){var D="${btoa(b)}",f=document.getElementById("f"),m=document.getElementById("m");f.addEventListener("submit",async function(e){e.preventDefault();
+  const js = `<script>${CS_JS};(function(){var D="${btoa(b)}",f=document.getElementById("f"),m=document.getElementById("m");f.addEventListener("submit",async function(e){e.preventDefault();
 if(!window.crypto||!crypto.subtle){m.textContent="這個瀏覽器不能解密，請用電腦的 Chrome 或 Edge 打開";return}m.textContent="解密中…";
 try{var u=Uint8Array.from(atob(D),function(c){return c.charCodeAt(0)}),k=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.getElementById("p").value),"PBKDF2",false,["deriveKey"]);
 k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:u.slice(8,24),iterations:310000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);
-var t=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(24,36)},k,u.slice(36));document.body.innerHTML=new TextDecoder().decode(t)}catch(x){m.textContent="密碼不對"}})})()<\/script>`;
+var t=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(24,36)},k,u.slice(36));document.body.innerHTML=new TextDecoder().decode(t);csInit()}catch(x){m.textContent="密碼不對"}})})()<\/script>`;
   return csPage(title, box, js);
 }
 function csDialog() {
@@ -24654,24 +24703,24 @@ function csDialog() {
   const [y, m] = fmtDay(today()).split("-").map(Number), last = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
   const ck = (id, on, t, sub) => `<label class="cs-ck"><input type="checkbox" id="${id}"${on ? " checked" : ""}><span><b>${t}</b><small>${sub}</small></span></label>`;
   const d = hyDlg("csDlg", "分享月曆", "做一個只能看的月曆檔給主管、護理長，對方用瀏覽器打開，不用裝平台。", HY_I.today || HY_I.backup || "",
-    (csTitle().startsWith("臨場") ? `<p class="status err">還沒有填護理師姓名，檔名會只寫「臨場服務工作表」。請到「管理人員設定」填姓名。</p>` : "") + `<div class="hy-card"><h3>${esc(csTitle())}</h3><p class="hy-hint"><b>對方看得到</b>：面談（時間、姓名、部門、面談者）、臨場服務、工作註記、附表八。<br><b>不會放</b>：個人健康總覽、健康諮詢紀錄、健檢分級、逾期未追蹤、尚未追蹤、追蹤到期、預約的備註。</p>` +
+    (csTitle().startsWith("臨場") ? `<p class="status err">還沒有填護理師姓名，檔名會只寫「臨場服務工作表」。請到「管理人員設定」填姓名。</p>` : "") + `<div class="hy-card"><h3>${esc(csTitle())}</h3><p class="hy-hint"><b>對方看得到</b>：職醫、職護面談了誰（姓名、部門、評估項目）、臨場服務、工作註記、附表八。<br><b>不會放</b>：個人健康總覽、健康諮詢紀錄、健檢分級、逾期未追蹤、尚未追蹤、追蹤到期、預約的備註。</p>` +
     `<div class="cs-row"><label>從<input type="date" class="f-in" id="csFrom" value="${y}-${pad2(m)}-01"></label><label>到<input type="date" class="f-in" id="csTo" value="${last}"></label></div>` +
-    ck("csTopic", sv.topic, "顯示面談主題", "例如異常負荷、母性保護、工作適性復/配工：看得出健康狀況，對方有需要再勾。") +
+    ck("csTopic", sv.items !== false, "顯示評估項目", "例如異常負荷、母性保護、健檢報告異常諮詢。只有項目名稱，沒有檢查數值、哪一項異常和諮詢內容。不勾就只列姓名。") +
     ck("csF8p", sv.f8p, "附表八顯示個別人員的內容", "附表八裡「帶入諮詢、面談處理」的那幾行有姓名和處理情形；沒勾會拿掉，只寫有幾筆。") + `</div>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="csMake">產生分享檔</button><button type="button" class="btn" id="csLook">先看內容</button></div><p class="status" id="csMsg" role="status" aria-live="polite"></p>`);
   const msg = d.querySelector("#csMsg"), opt = () => {
-    const o = { from: $("csFrom").value, to: $("csTo").value, topic: $("csTopic").checked, f8p: $("csF8p").checked };
+    const o = { from: $("csFrom").value, to: $("csTo").value, items: $("csTopic").checked, f8p: $("csF8p").checked };
     if (!o.from || !o.to || o.to < o.from) throw Object.assign(new Error("請選對日期：「到」不能比「從」早"), { notice: true });
     if (Date.parse(o.to) - Date.parse(o.from) > 370 * 86400000) throw Object.assign(new Error("一次最多選一年"), { notice: true });
-    try { localStorage.setItem(CS_KEY, JSON.stringify({ topic: o.topic, f8p: o.f8p })); } catch (e) { /* 記不住沒關係 */ }
+    try { localStorage.setItem(CS_KEY, JSON.stringify({ items: o.items, f8p: o.f8p })); } catch (e) { /* 記不住沒關係 */ }
     return o;
   };
   d.querySelector("#csLook").addEventListener("click", (e) => run(e.currentTarget, msg, async () => {
     const x = csBuild(opt());
     let v = $("csPrev");
     if (!v) { v = document.createElement("dialog"); v.id = "csPrev"; document.body.append(v); v.addEventListener("click", (ev) => { if (ev.target.closest("[data-cs-x]")) v.close(); }); }
-    v.innerHTML = `<div class="dlg-bar"><b>對方看到的內容</b><span class="sp"></span><button type="button" class="btn small" data-cs-x>關閉</button></div><iframe title="分享的月曆" sandbox="allow-same-origin"></iframe>`;
-    v.querySelector("iframe").srcdoc = csPage(x.title, x.html);
+    v.innerHTML = `<div class="dlg-bar"><b>對方看到的內容</b><span class="sp"></span><button type="button" class="btn small" data-cs-x>關閉</button></div><iframe title="分享的月曆" sandbox="allow-scripts"></iframe>`;
+    v.querySelector("iframe").srcdoc = csPage(x.title, x.html, x.script);
     v.showModal();
     return x.sum;
   }));
@@ -24680,7 +24729,7 @@ function csDialog() {
     const pw = await askPw({ title: "分享檔的密碼", twice: true, allowEmpty: true, minLen: 6, okText: "產生",
       note: "對方打開時要輸入。<b>密碼不要跟檔案一起傳。</b><br>有密碼的檔要用電腦的 Chrome 或 Edge 開；留空白＝不加密碼，拿到檔案的人都看得到。" });
     if (pw === null) return "已取消";
-    const out = pw ? await csLocked(x.title, x.html, pw) : csPage(x.title, x.html), name = `${safe(x.title)}_${stampLocal()}.html`;
+    const out = pw ? await csLocked(x.title, x.html, pw) : csPage(x.title, x.html, x.script), name = `${safe(x.title)}_${stampLocal()}.html`;
     save(new TextEncoder().encode(out), name, "text/html");
     return `已下載 ${name}（${x.sum}${x.cut ? `；拿掉 ${x.cut} 筆個別人員的內容` : ""}）。用 Email 或 LINE 傳給對方${pw ? "，密碼另外給" : ""}。之後有異動，再產生一次傳新的。`;
   }));
