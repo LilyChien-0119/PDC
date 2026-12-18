@@ -22615,7 +22615,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1345";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1430";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24279,7 +24279,7 @@ $("visAdd").addEventListener("click", () => visDialog({ date: calSel || fmtDay(t
 // 外出資料包：加入的資料（健檢、名冊…）＋紀錄資料夾的紀錄，加密成一個檔（.hyout），用 LINE／Email 傳到平板
 // 平板：讀入資料包（輸入密碼）→ 照平常的方式看資料、寫紀錄（存在平板上，加密）→「帶回電腦」匯出一個加密檔（.hyback）
 // 電腦：匯入 .hyback → 先列出帶回的紀錄 → 確認後放進紀錄資料夾（員工的紀錄放進他的資料夾）
-const PAD_OUT_FMT = "Health You 外出資料包", PAD_BACK_FMT = "Health You 平板帶回紀錄";
+const PAD_OUT_FMT = "Health You 外出資料包 v2", PAD_OUT_OLD = "Health You 外出資料包", PAD_BACK_FMT = "Health You 平板帶回紀錄";
 const PAD_SKIP = /\.(pdf|jpe?g|png|gif|bmp|tiff?|heic|webp|docx?|pptx?|mp4|mov|exe|msi)$/i;
 const PAD_ROUTE_KIND = () => Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [v, k]));
 const padBytes = async (f) => padUnwrap(new Uint8Array(await f.arrayBuffer()));
@@ -24307,7 +24307,52 @@ async function padFresh(e) {
   }
   return null;
 }
-const PAD_KINDS = ["record", "exam", "roster", "result", "nmqx", "placemap"];
+const PAD_KINDS = ["record", "exam", "roster", "result", "nmqx", "placemap", "cbpdf", "hqpdf"];
+// 電腦讀好的內容（健檢、名冊、過勞量表 PDF…）直接帶過去：平板不用重讀原檔，算出來跟電腦一樣，檔案也小很多
+// 日期、對照表（Map）等轉成文字再轉回來；遇到不認得的東西就丟錯（改放原檔）
+function padEnc(v) {
+  if (v === undefined) return { $: "u" };
+  if (v === null || typeof v === "string" || typeof v === "boolean") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : { $: "n", v: String(v) };
+  if (Array.isArray(v)) return Array.from(v, padEnc);
+  const tag = Object.prototype.toString.call(v);
+  if (tag === "[object Date]") return { $: "d", v: v.getTime() };
+  if (tag === "[object Map]") return { $: "m", v: [...v].map(([a, b]) => [padEnc(a), padEnc(b)]) };
+  if (tag === "[object Set]") return { $: "s", v: [...v].map(padEnc) };
+  if (tag !== "[object Object]" || typeof v === "function" || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) throw new Error("不能轉換的內容");
+  const o = {};
+  for (const [k, x] of Object.entries(v)) o[k] = padEnc(x);
+  return "$" in v ? { $: "o", v: o } : o;
+}
+function padDec(v) {
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map(padDec);
+  const t = v.$;
+  if (t === "u") return undefined;
+  if (t === "n") return Number(v.v);
+  if (t === "d") return new Date(v.v);
+  if (t === "m") return new Map(v.v.map(([a, b]) => [padDec(a), padDec(b)]));
+  if (t === "s") return new Set(v.v.map(padDec));
+  const o = {};
+  for (const [k, x] of Object.entries(t === "o" ? v.v : v)) o[k] = padDec(x);
+  return o;
+}
+// 跟算出來的數字有關、只存在這個瀏覽器的設定：一起帶過去（管理範圍、健檢關鍵字、隱藏離職）
+const PAD_LS = /^(chc_scope|chc_hide_left|chc_kw_.+)$/;
+function padPrefs() {
+  const o = {}, pre = window.HYWS ? `ws:${HYWS.cur()}:` : "";
+  for (let i = 0; i < localStorage.length; i++) {
+    const raw = localStorage.key(i), k = raw && raw.startsWith(pre) ? raw.slice(pre.length) : "";
+    if (k && PAD_LS.test(k)) o[k] = localStorage.getItem(k);
+  }
+  return o;
+}
+// 核對用：人數、追蹤筆數（電腦匯出時、平板打開後各算一次，不一樣就提醒）
+function padSum() {
+  const D = dueAll(), fix = D.late.concat(D.upcoming).filter((x) => x.plan !== "醫師面談");
+  const t = fmtDay(today()), wk = fmtDay(new Date(Date.parse(t) + 7 * 86400000));
+  return { day: t, "人數": state.keys.length, "有期限的追蹤": fix.length, "沒有期限的追蹤": D.undated.length, "逾期未追蹤": D.late.length, "7 天內到期": D.upcoming.filter((x) => x.date <= wk).length };
+}
 // 大的 Excel：裡面貼的圖片平台用不到，清空（內容不變）；處理不了就照原檔
 async function padSlim(name, data) {
   if (!/\.(xlsx|xlsm)$/i.test(name) || data.byteLength < 1048576) return data;
@@ -24349,13 +24394,23 @@ async function padExport(msg) {
   }
   for (const [i, e] of all.entries()) {
     const r = cache.get(e.file), p = `d/${i}`;
-    if (e.scanKind || PAD_SKIP.test(e.file.name) || (r ? !PAD_KINDS.includes(r.kind) : !/\.(json|xlsx?|xlsm|csv)$/i.test(e.file.name))) { out1(e); continue; }
+    if (e.scanKind || (PAD_SKIP.test(e.file.name) && !(r && ["cbpdf", "hqpdf", "nmqx"].includes(r.kind))) || (r ? !PAD_KINDS.includes(r.kind) : !/\.(json|xlsx?|xlsm|csv)$/i.test(e.file.name))) { out1(e); continue; }
     if (r && r.kind === "record") {                // 紀錄只放內容：壓縮檔裡的諮詢表、附件不放
       if (r.rec["編號"] && newest.get(String(r.rec["編號"])).e !== e) { out1(e); continue; }
       const txt = JSON.stringify(r.rec), nm = (x) => x.replace(/\.zip$/i, ".json");
       zip.file(p, txt, { compression: "DEFLATE", date: new Date(e.file.lastModified || Date.now()) });
       list.push({ p, rel: nm(e.rel || e.file.name), name: nm(e.file.name), t: e.file.lastModified || 0, owner: e.owner || "", rec: !!e.fromRecDir });
       continue;
+    }
+    if (r) {
+      try {
+        const keep = Object.assign({}, r); delete keep.cols; delete keep._ms;                 // cols：平板上用標題列重建
+        const txt = JSON.stringify(padEnc(keep));
+        zip.file(p, txt, { compression: "DEFLATE", compressionOptions: { level: 6 } });
+        big.push([e.file.name, txt.length]);
+        list.push({ p, rel: e.rel || e.file.name, name: e.file.name, t: e.file.lastModified || 0, owner: e.owner || "", rec: !!e.fromRecDir, parsed: 1 });
+        continue;
+      } catch (x) { console.warn(e.file.name, x); }                                    // 轉不了：放原檔
     }
     const got = await padFresh(e);
     if (!got) { miss.push(e.rel || e.file.name); continue; }
@@ -24368,7 +24423,7 @@ async function padExport(msg) {
     list.push({ p, rel: e.rel || e.file.name, name: e.file.name, t: got.t || 0, owner: e.owner || "", rec: !!e.fromRecDir });
   }
   if (!list.length) throw new Error("檔案都讀不到，沒有匯出。請到「加入資料、資料夾」按「重新讀取資料夾」，再匯出一次");
-  zip.file("manifest.json", JSON.stringify({ "格式": PAD_OUT_FMT, "版本": 1, "匯出時間": nowText(new Date()), "工作區": window.HYWS ? HYWS.name() : "", "公司": padCo(padCfg(), window.HYWS ? HYWS.name() : ""), "標記": bkMine(), "人數": state.keys.length,
+  zip.file("manifest.json", JSON.stringify({ "格式": PAD_OUT_FMT, "版本": 1, "匯出時間": nowText(new Date()), "工作區": window.HYWS ? HYWS.name() : "", "公司": padCo(padCfg(), window.HYWS ? HYWS.name() : ""), "標記": bkMine(), "人數": state.keys.length, "核對": padSum(), "偏好": padPrefs(),
     "設定": padCfg(), "人員設定": window.hyMe ? window.hyMe() : {}, "檔案": list }));
   const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }, (m) => { msg.textContent = `打包中 ${Math.round(m.percent)}%`; });
   msg.textContent = "加密中…";
@@ -24445,7 +24500,7 @@ async function padImportWrite() {
 }
 // 左邊選單「紀錄」→「平板外出」
 function padCardsHtml() {
-  return `<div class="hy-card"><h3>匯出外出資料包</h3><p class="hy-hint">把目前讀進來的資料（健檢、名冊、紀錄）加密成一個檔，用 LINE 或 Email 傳到平板，在平板版打開。掃描檔、PDF、Word、備份檔和附件不放進去。</p>` +
+  return `<div class="hy-card"><h3>匯出外出資料包</h3><p class="hy-hint">把目前讀進來的資料（健檢、名冊、紀錄）加密成一個檔，用 LINE 或 Email 傳到平板，在平板版打開。掃描檔、Word、備份檔和附件不放進去；過勞量表、健康檢查問卷的 PDF 會放讀好的內容。</p>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="padOut">匯出外出資料包</button></div><p class="status" id="padOutMsg" role="status" aria-live="polite"></p></div>` +
     `<div class="hy-card"><h3>匯入平板帶回的紀錄</h3><p class="hy-hint">選平板「帶回電腦」匯出的檔案（.hyback），輸入密碼，確認後放進紀錄資料夾。</p>` +
     `<div class="hy-acts"><label class="btn" for="padInFile" id="padInPick">選帶回的檔案</label><input type="file" id="padInFile" accept=".hyback,.zip" hidden></div>` +
@@ -24464,7 +24519,7 @@ $("padTrip").addEventListener("click", padDlgOpen);
 // ---------- 平板 ----------
 if (window.HYPAD) (() => {
   const P = window.HYPAD;
-  let pw = null, packName = "", packCo = "", packTag = "";
+  let pw = null, packName = "", packCo = "", packTag = "", packBad = [];
   const recPaths = () => P.list().filter((x) => /\.(json|zip)$/i.test(x.path) && PAD_ROUTE_KIND()[x.path.split("/")[0]]);
   const gate = document.createElement("dialog");
   gate.className = "hy-dlg pad-gate";
@@ -24475,7 +24530,7 @@ if (window.HYPAD) (() => {
   async function openPack(bytes, pass, first) {
     const zip = await window.JSZip.loadAsync(await pwDecrypt(bytes, pass));
     const man = zip.file("manifest.json") ? JSON.parse(await zip.file("manifest.json").async("string")) : null;
-    if (!man || man["格式"] !== PAD_OUT_FMT) throw new Error("這不是電腦匯出的外出資料包");
+    if (!man || ![PAD_OUT_FMT, PAD_OUT_OLD].includes(man["格式"])) throw new Error("這不是電腦匯出的外出資料包");
     // 設定（單位、地點、範本）、管理人員設定：第一次讀入時放進來，重新載入頁面讓畫面照設定
     const cfg = JSON.stringify(man["設定"] || {}), me = JSON.stringify(man["人員設定"] || {});
     if (first) {
@@ -24489,9 +24544,16 @@ if (window.HYPAD) (() => {
     if (!salt) { salt = crypto.getRandomValues(new Uint8Array(16)); await P.meta("salt", salt); }
     await P.open(pass, salt);
     const list = [];
+    for (const [k, v] of Object.entries(man["偏好"] || {})) if (PAD_LS.test(k) && typeof v === "string") localStorage.setItem(k, v);
     for (const x of man["檔案"] || []) {
       const z = zip.file(x.p);
       if (!z) continue;
+      if (x.parsed) {                              // 電腦讀好的內容：不用重讀原檔
+        const f = new File([], x.name, { lastModified: x.t || Date.now() });
+        cache.set(f, revive(padDec(JSON.parse(await z.async("string")))));
+        list.push({ rel: x.rel, file: f, fromRecDir: false, owner: x.owner || undefined });
+        continue;
+      }
       list.push({ rel: x.rel, file: new File([await z.async("uint8array")], x.name, { lastModified: x.t || Date.now() }), fromRecDir: false, owner: x.owner || undefined });
     }
     pool.length = 0;
@@ -24501,6 +24563,12 @@ if (window.HYPAD) (() => {
     packCo = padCo(man["設定"], man["工作區"]); packTag = String(man["標記"] || "");
     packName = [man["工作區"] && man["工作區"] !== WS_DEF && man["工作區"] !== packCo ? `工作區：${man["工作區"]}` : "", `${String(man["匯出時間"] || "").slice(0, 16)} 從電腦匯出`].filter(Boolean).join("・");
     await loadRecDir(true);
+    packBad = [];
+    const a = man["核對"];
+    if (a && !recPaths().length) {                 // 平板還沒寫東西時：人數、追蹤筆數要跟電腦一樣
+      const b = padSum(), same = a.day === b.day;
+      for (const k of ["人數", "有期限的追蹤", "沒有期限的追蹤"].concat(same ? ["逾期未追蹤", "7 天內到期"] : [])) if (a[k] !== b[k]) packBad.push(`${k}：電腦 ${a[k]}、平板 ${b[k]}`);
+    }
     return man;
   }
   async function unlock(pass) {
@@ -24566,7 +24634,8 @@ if (window.HYPAD) (() => {
     let f = document.getElementById("padFab");
     if (!f) { f = document.createElement("button"); f.type = "button"; f.id = "padFab"; f.className = "btn pad-fab"; f.addEventListener("click", backDlg); document.body.append(f); }
     f.textContent = `${packCo ? `${packCo}｜` : ""}帶回電腦（${n} 筆）`;
-    b.innerHTML = `<span class="pad-co">${esc(packCo || "（沒有公司名稱）")}</span><span class="muted">${esc(packName)}</span><span>平板上的紀錄：<b>${n}</b> 筆</span><button type="button" class="btn small primary" id="padBack">帶回電腦</button>`;
+    b.innerHTML = `<span class="pad-co">${esc(packCo || "（沒有公司名稱）")}</span><span class="muted">${esc(packName)}</span><span>平板上的紀錄：<b>${n}</b> 筆</span><button type="button" class="btn small primary" id="padBack">帶回電腦</button>` +
+      (packBad.length ? `<span class="pad-warn" style="flex-basis:100%">⚠ 跟電腦匯出時不一樣：${esc(packBad.join("；"))}。請重新匯出一次；還是這樣請截圖。</span>` : "");
   }
   async function backFile() {
     const zip = new window.JSZip(), list = recPaths().length ? P.list().filter((x) => PAD_ROUTE_KIND()[x.path.split("/")[0]]) : [];
