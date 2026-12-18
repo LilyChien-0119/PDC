@@ -11353,7 +11353,7 @@ async function scanRoot(entries, cache, onProgress) {
     else if (rec["種類"] === "追蹤紀錄") p.track.push(trackFromRecord(rec, e.rel));
     else if (rec["種類"] === "追蹤單繳回") {      // 健康諮詢給的員工健康檢查異常追蹤單收回來了：哪一次諮詢（編號，沒有編號用諮詢日期）、繳回日期
       const c = rec["內容"] || {};
-      p.nback.push({ date: iso(recText(c["繳回日期"])), cid: recText(c["諮詢編號"]), cdate: iso(recText(c["諮詢日期"])), clinic: recText(c["就醫情形"]), rid: id, saved: recText(rec["存檔時間"]) });
+      p.nback.push({ date: iso(recText(c["繳回日期"])), cid: recText(c["諮詢編號"]), cdate: iso(recText(c["諮詢日期"])), clinic: recText(c["就醫情形"]), why: recText(c["未繳回原因"]), on: iso(recText(rec["日期"])), rid: id, saved: recText(rec["存檔時間"]) });
     }
     else if (rec["種類"] === "追蹤期限調整") {    // 逾期／到期的追蹤改期限：哪一項（計畫＋原本的期限）改到哪一天
       const c = rec["內容"] || {};
@@ -11392,7 +11392,9 @@ async function scanRoot(entries, cache, onProgress) {
   for (const p of people.values()) for (const c of p.consults) {
     // 有選「是否發送追蹤單」照選的；以前的紀錄（沒有這一欄）：有建議回診科別才算有給
     c.notice = c.sendNotice ? c.sendNotice === "是" : !/\.json$/i.test(String(c.src || "")) && !!c.dept;
-    const b = (p.nback || []).filter((x) => (c.rid ? x.cid === c.rid : !x.cid && x.cdate === c.date)).sort((x, y) => (x.saved < y.saved ? 1 : -1))[0];
+    const mine = (p.nback || []).filter((x) => (c.rid ? x.cid === c.rid : !x.cid && x.cdate === c.date)).sort((x, y) => (x.saved < y.saved ? 1 : -1));
+    const b = mine.find((x) => x.date), w = mine.find((x) => !x.date && x.why);
+    if (w) { c.nbWhy = w.why; c.nbWhyOn = w.on; c.nbWhyRid = w.rid; }              // 未繳回原因（健康總覽、今日待辦填的）
     if (b && b.date) { c.back = b.date; c.backRid = b.rid; c.backClinic = b.clinic || ""; }
   }
   // 人因性危害問卷電子檔、PDF：同一天已經有個人頁打的肌肉骨骼症狀調查表就用打的；
@@ -13856,8 +13858,9 @@ function focusHtml(data, opts) {
               `<span class="nb-form" hidden><input type="date" class="f-in nb-date" value="${esc(ref)}" aria-label="追蹤單繳回日期"> ` +
               `<span class="nb-clinic" role="radiogroup" aria-label="就醫情形">${["已就醫", "未就醫"].map((v) => `<label class="f-ck"><input type="radio" name="${gname}" value="${v}"><span>${v}</span></label>`).join("")}</span> ` +
               `<button type="button" class="btn small primary" data-nback="${esc(nc.rid || "")}" data-cdate="${esc(nc.date)}">確定</button> ` +
-              `<button type="button" class="btn small" data-nback-close>取消</button></span></span>`
+              `<button type="button" class="btn small" data-nback-close>取消</button></span><button type="button" class="btn small fx-track" data-nb-why="${esc((data.person || {}).id || "")}" data-cid="${esc(nc.rid || "")}" data-cdate="${esc(nc.date)}">${nc.nbWhy ? "修改未繳回原因" : "填寫未繳回原因"}</button></span>`
             : ` <span class="badge fx-pend">追蹤單未繳回</span>`;
+          if (nc.nbWhy) nb += ` <span class="muted">（未繳回原因：${esc(nc.nbWhy)}${nc.nbWhyOn ? `，${esc(roc(nc.nbWhyOn))} 註記` : ""}）</span>`;
         }
         todo.push(`${item} <span class="badge fx-done">已追蹤（${by}）</span>${nb}${more.length ? `<span class="muted">（${esc(more.join("；"))}）</span>` : ""}`);
       }
@@ -15389,7 +15392,7 @@ function consultCard(c, opts = {}) {
     `<button type="button" class="btn small" data-consult="${esc(c.rid)}" data-act="word">產生諮詢表、追蹤單</button></span>` : "";
   const rows = [["同仁諮詢內容", c.content], ["處理情形", c.handle], ["建議回診科別", c.dept], ["給同仁的建議", c.advice],
     ["健康衛教", c.edu], ["附單張", c.handouts], ["附件", c.attach], ["再追蹤日期", roc(c.followup)],
-    ["追蹤單", c.back ? `${roc(c.back)} 繳回${c.backClinic ? `（${c.backClinic}）` : ""}` : c.notice ? "尚未繳回" : ""]].filter(([, v]) => v);
+    ["追蹤單", c.back ? `${roc(c.back)} 繳回${c.backClinic ? `（${c.backClinic}）` : ""}` : c.notice ? `尚未繳回${c.nbWhy ? `（原因：${c.nbWhy}）` : ""}` : ""]].filter(([, v]) => v);
   const closed = c.closed ? `<span class="badge ${c.closed === "已結案" ? "closed-yes" : "closed-no"}">${esc(c.closed)}</span>` : "";
   return `<article class="card consult"><div class="top"><span class="date">${esc(roc(c.date) || "未填日期")}</span>` +
     [[c.role, c.staff].filter(Boolean).join(" "), c.method, c.loc].filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join("") + closed + tools + "</div>" +
@@ -22755,7 +22758,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1840";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1910";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -22949,6 +22952,54 @@ function hyNoticeOpen() {                        // 追蹤單還沒繳回：健�
   }
   return out.sort((a, b) => b.days - a.days);
 }
+// 追蹤單未繳回的原因：存成一筆「追蹤單繳回」紀錄（沒有繳回日期）；之後繳回了，原因還留著
+const NB_WHY = ["尚未就醫", "已預約就醫", "已就醫，追蹤單未帶回", "追蹤單遺失，已補發", "無法聯繫", "休假或留職停薪", "拒絕就醫"];
+function nbWhyDialog(pid, cid, cdate) {
+  const k = keyOf(pid), p = k && state && state.people.get(k);
+  if (!p) return;
+  const c = p.consults.find((x) => (cid ? x.rid === cid : !x.rid && x.date === cdate)) || {};
+  let dlg = $("nbWhyDlg");
+  if (!dlg) {
+    dlg = document.createElement("dialog"); dlg.id = "nbWhyDlg"; dlg.className = "pr-dlg appt-dlg"; document.body.appendChild(dlg);
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-nw-close]")) dlg.close(); });
+  }
+  dlg.innerHTML = `<form class="appt-form" novalidate><div class="dlg-bar"><b>追蹤單未繳回原因</b><span class="sp"></span><button type="button" class="btn small" data-nw-close>不存，關閉</button></div><div class="dlg-body">` +
+    `<p class="muted" style="margin:0">${esc(p.info.name || p.id)}（${esc(p.id)}）・${esc(rocOf(cdate))} 健康諮詢給的追蹤單</p>` +
+    `<label class="ap-f">未繳回原因<textarea id="nwText" rows="3" maxlength="200" placeholder="可點選下方常用原因，或自行輸入">${esc(c.nbWhy || "")}</textarea></label>` +
+    `<div class="nt-quick" role="group" aria-label="常用原因">${NB_WHY.map((t) => `<button type="button" data-nw-q="${t}">${t}</button>`).join("")}</div>` +
+    `<label class="ap-f">註記日期<input type="date" id="nwDate" value="${esc(fmtDay(today()))}"></label><p class="status" id="nwMsg" role="status" aria-live="polite"></p>` +
+    `</div><div class="dlg-foot">${c.nbWhyRid ? `<button type="button" class="btn danger" id="nwDel">刪除原因</button><span style="flex:1"></span>` : ""}<button type="submit" class="btn primary" id="nwSave">儲存</button></div></form>`;
+  const after = (line) => {
+    dlg.close(); hyTodayRender();
+    if (winTop() === "profile" && currentKey === k) { openPerson(k, true); $("oneStatus").className = "status"; $("oneStatus").textContent = line; }
+    return line;
+  };
+  // 點常用原因：加上去；已經有的再點一次拿掉
+  dlg.querySelector(".nt-quick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-nw-q]"); if (!b) return;
+    const l = $("nwText").value.split("；").map((x) => x.trim()).filter(Boolean), q = b.dataset.nwQ;
+    $("nwText").value = (l.includes(q) ? l.filter((x) => x !== q) : l.concat(q)).join("；"); $("nwMsg").textContent = "";
+  });
+  if (c.nbWhyRid) $("nwDel").addEventListener("click", () => {
+    const b = $("nwDel");
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "確定刪除？再按一次"; return; }
+    run(b, $("nwMsg"), async () => {
+      const { stuck } = await deleteRecord(c.nbWhyRid);
+      if (stuck.length) throw Object.assign(new Error(`這筆不在紀錄資料夾裡，網頁沒辦法刪，請到這裡把檔案刪掉：${stuck.join("、")}`), { notice: true });
+      return after("已刪除追蹤單未繳回原因");
+    });
+  });
+  dlg.querySelector("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const why = $("nwText").value.trim(), d = $("nwDate").value;
+    if (!why || !d) { $("nwMsg").className = "status err"; $("nwMsg").textContent = why ? "請填寫註記日期" : "請填寫未繳回原因"; return; }
+    const rec = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": `追蹤單未繳回原因-${p.id}-${cid || cdate}`, "種類": "追蹤單繳回", "職工編號": p.id, "姓名": p.info.name || "", "日期": d, "存檔時間": nowText(new Date()),
+      "內容": { "繳回日期": "", "未繳回原因": why, "諮詢編號": cid || "", "諮詢日期": cdate || "" } };
+    run($("nwSave"), $("nwMsg"), async () => { const m = await saveRecord(rec); await refresh(); return after(`已存追蹤單未繳回原因：${why}；${m}`); });
+  });
+  dlg.showModal(); $("nwText").focus();
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-nb-why]"); if (b) nbWhyDialog(b.dataset.nbWhy, b.dataset.cid, b.dataset.cdate); });
 function hyTodayRender() {
   const box = document.getElementById("todayPanel");
   if (!box || !state) return;
@@ -22963,8 +23014,10 @@ function hyTodayRender() {
     `<div class="appt-btns"><button type="button" class="btn small" data-appt-see="${esc(a.k)}">健康總覽</button><button type="button" class="btn small" data-due-consult="${esc(a.k)}">寫健康諮詢</button></div></div></li>`;
   const nbLi = (x) => `<li class="appt-it"><span class="appt-when num">${esc(rocOf(x.c.date))}</span><div class="appt-main"><div class="appt-who"><b>${esc(x.p.info.name || x.p.id)}</b> <span class="num muted">${esc(x.p.id)}</span> ` +
     `<span class="badge ${x.days > 30 ? "late" : "fx-pend"}">${x.days} 天未繳回</span></div><div class="appt-what">${esc(rocOf(x.c.date))} 健康諮詢給的員工健康檢查異常追蹤單</div>` +
-    `<div class="appt-btns"><button type="button" class="btn small" data-appt-see="${esc(x.k)}">健康總覽</button></div></div></li>`;
-  const sec = (id, title, sub, list, empty, open) => `<details class="hy-sec" id="${id}"${open ? " open" : ""}><summary><b>${title}</b> <span class="hy-cnt">${list.length}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</summary>` +
+    (x.c.nbWhy ? `<div class="appt-note"><b>未繳回原因：</b>${esc(x.c.nbWhy)}${x.c.nbWhyOn ? `<span class="muted">（${esc(rocOf(x.c.nbWhyOn))} 註記）</span>` : ""}</div>` : "") +
+    `<div class="appt-btns"><button type="button" class="btn small" data-appt-see="${esc(x.k)}">健康總覽</button><button type="button" class="btn small" data-nb-why="${esc(x.p.id)}" data-cid="${esc(x.c.rid || "")}" data-cdate="${esc(x.c.date)}">${x.c.nbWhy ? "修改未繳回原因" : "填寫未繳回原因"}</button></div></div></li>`;
+  const was = {}; box.querySelectorAll("details.hy-sec").forEach((x) => { was[x.id] = x.open; });      // 重畫時維持原本展開、收合的樣子
+  const sec = (id, title, sub, list, empty, open) => `<details class="hy-sec" id="${id}"${(id in was ? was[id] : open) ? " open" : ""}><summary><b>${title}</b> <span class="hy-cnt">${list.length}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</summary>` +
     (list.length ? `<ul class="appt-list due-list">${list.join("")}</ul>` : `<p class="hy-empty">${empty}</p>`) + "</details>";
   const ago = bkAgo();
   box.innerHTML = `<div class="hy-today-h"><h2>今日待辦</h2><span class="muted">${esc(rocOf(t))}（${esc(wdOf(t))}）</span><span class="sp"></span>` +
@@ -24539,7 +24592,7 @@ function padCfg() {
     locs: ["總部"], grp: "prefix", grading: "auto", tpl: {} };
 }
 // ====================== 分享月曆：給主管、護理長看的檔（只能看）======================
-// 只放：預約（時間、姓名、部門、面談者）、臨場、工作註記、附表八。健康總覽、健康諮詢、分級、追蹤到期、預約備註都不放。
+// 只放：預約（時間、姓名、部門、面談者）、臨場、工作註記、附表八。健康總覽、健康諮詢、分級、追蹤到期都不放；預約備註、個別人員內容有勾才放。
 // 附表八「帶入這天的諮詢、面談處理」是一人一行，等於諮詢內容：有職工編號、姓名的那幾行預設不列
 const CS_KEY = "hy_calshare";
 function csRedactor() {
@@ -24569,17 +24622,17 @@ function csRedactor() {
 const CS_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:20px 24px;background:#f4f6f8;color:#1d2733;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
 main{max-width:1240px;margin:0 auto}h1{margin:0;font-size:24px}h2{margin:22px 0 10px;font-size:20px}.sub{margin:2px 0 0;color:#5d6b7a;font-size:14.5px}.m{color:#5d6b7a;font-weight:400}.num{font-variant-numeric:tabular-nums;font-weight:600}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:14px 0 10px}.mn{display:none;align-items:center;gap:8px}.mn b{min-width:7.2em;text-align:center;font-size:19px}.mn button{width:36px;height:34px;font:inherit;font-size:19px;line-height:1;border:1px solid #cfd7df;border-radius:8px;background:#fff;color:inherit;cursor:pointer}.mn button:disabled{opacity:.35;cursor:default}
-.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.lg span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}.lg .d::before{background:#fff0b8}.lg .n::before{background:#fcdde9}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .a::before{background:#dbe8f7}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.lg span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}.lg .d::before{background:#fff0b8}.lg .n::before{background:#fcdde9}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .t::before{background:#eef7f1;border-color:#a9d3b6}.lg .a::before{background:#dbe8f7}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid #dfe5eb;border-radius:12px;overflow:hidden}th{padding:7px;font-size:14px;color:#5d6b7a;border-bottom:1px solid #dfe5eb}td{height:88px;padding:7px 8px;vertical-align:top;border-right:1px solid #edf1f4;border-bottom:1px solid #edf1f4;font-size:13.5px;line-height:1.45}td:last-child{border-right:0}tr:last-child td{border-bottom:0}td.o{background:#f7f9fa}
 td .n0{font-weight:600;color:inherit;text-decoration:none}td.td .n0{display:inline-block;padding:0 7px;border-radius:10px;background:#1f4e78;color:#fff}td.vd{background:#fff7dc}td.vn{background:#fef0f5}td.vb{background:linear-gradient(135deg,#fff7dc 0 50%,#fef0f5 50%)}td.h{cursor:pointer}td.h:hover{box-shadow:inset 0 0 0 2px #9dbbd8}td.on,td.on:hover{box-shadow:inset 0 0 0 2px #1f4e78}
 .c{display:block;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.c.x,.c.t,.c.a{width:fit-content;max-width:100%;padding:0 7px;border-radius:5px}.c.a{background:#dbe8f7;color:#1f4e78}.c.t{background:#eef7f1;color:#24543a}.c.x{background:#cdead5;color:#1d4a31}.c.v{color:#4b5967}
 .day{margin:0 0 7px;background:#fff;border:1px solid #dfe5eb;border-radius:10px}.day>summary{display:flex;gap:2px 10px;padding:9px 14px;cursor:pointer;list-style:none}.day>summary::-webkit-details-marker{display:none}.day>summary::after{content:"＋";margin-left:auto;color:#5d6b7a}.day[open]>summary::after{content:"－"}.day>summary b{flex:none;min-width:5.6em}.day>summary .s{min-width:0}.in{padding:0 14px 14px}
-.in h4{margin:12px 0 2px;font-size:14.5px;color:#4b5967}.g{border-top:1px solid #edf1f4}.g:first-child{border-top:0}.g>summary{display:flex;align-items:center;padding:9px 0 7px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:#4b5967}.g>summary::-webkit-details-marker{display:none}.g>summary::after{content:"";width:7px;height:7px;margin:0 5px 0 auto;border:solid #8794a1;border-width:0 2px 2px 0;transform:rotate(45deg)}.g[open]>summary::after{transform:rotate(-135deg)}.g>ul{padding-bottom:8px}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}.it{font-size:14.5px;color:#4b5967}.k{display:inline-block;margin-left:6px;padding:0 8px;border-radius:5px;background:#cdead5;color:#1d4a31;font-size:13px}.k.g{background:#e8edf1;color:#4b5967}
+.in h4{margin:12px 0 2px;font-size:14.5px;color:#4b5967}.g{border-top:1px solid #edf1f4}.g:first-child{border-top:0}.g>summary{display:flex;align-items:center;padding:9px 0 7px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:#4b5967}.g>summary::-webkit-details-marker{display:none}.g>summary::after{content:"";width:7px;height:7px;margin:0 5px 0 auto;border:solid #8794a1;border-width:0 2px 2px 0;transform:rotate(45deg)}.g[open]>summary::after{transform:rotate(-135deg)}.g>ul{padding:2px 2px 8px}.g{border-top:0;margin-top:8px}.g>summary{padding:6px 10px;border-radius:7px;color:#1d2733}.cd{background:#fff0b8}.cn{background:#fcdde9}.cb{background:linear-gradient(135deg,#fff0b8 0 50%,#fcdde9 50%)}.co{background:#e8edf1}.ca{background:#dbe8f7}.cx{background:#cdead5}.ct{background:#eef7f1;box-shadow:inset 0 0 0 1px #a9d3b6}.sw{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px;vertical-align:-1px}.day>summary .s>span{margin-right:12px;white-space:nowrap}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}.it{font-size:14.5px;color:#4b5967}.nt{white-space:pre-wrap;overflow-wrap:anywhere}.k{display:inline-block;margin-left:6px;padding:0 8px;border-radius:5px;background:#cdead5;color:#1d4a31;font-size:13px}.k.g{background:#e8edf1;color:#4b5967}
 .f8d{margin:12px 0 0;border:1px solid #dfe5eb;border-radius:9px}.f8d summary{padding:7px 12px;cursor:pointer;font-weight:600}.f8{padding:0 14px 12px;font-size:15px}.f8 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.none{margin:0;color:#5d6b7a}.tip{display:none}dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 40px);padding:0;border:0;border-radius:14px;color:inherit;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#1d273380}dialog header{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #dfe5eb;font-size:17px}dialog header button{margin-left:auto;padding:5px 16px;font:inherit;font-size:15px;border:1px solid #cfd7df;border-radius:8px;background:#fff;cursor:pointer}dialog .f8{padding:4px 20px 20px;font-size:16px}dialog h4{margin:14px 0 2px;font-size:15px;color:#4b5967}footer{margin:22px 0 0;font-size:13px;color:#5d6b7a}
 .js .mo{display:none}.js .mo.on{display:block}.js .mn{display:flex}.js h2{display:none}.ds{margin-top:12px}
 @media(max-width:820px){body{padding:14px}table{display:none}}
 @media(min-width:821px){.js .sp{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}.js .ds{margin:0;position:sticky;top:12px;overflow:auto;border-radius:10px;scrollbar-width:thin}.js .day>summary{position:sticky;top:0;z-index:1;background:#fff;border-radius:10px 10px 0 0}.js .day{display:none;margin:0}.js .day.on{display:block}.js .day>summary{pointer-events:none;border-bottom:1px solid #edf1f4}.js .day>summary::after,.js .day>summary .s{display:none}.js .day>summary b{font-size:18px}.js .tip{display:block;margin:0;padding:20px;border:1px dashed #cfd7df;border-radius:12px;color:#5d6b7a;text-align:center}.js .ds.pick .tip{display:none}}
-@media print{body{padding:0;background:#fff}td,.c,.k,.lg span::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.mn button{display:none}.ds{max-height:none!important}}`;
+@media print{body{padding:0;background:#fff}td,.c,.k,.g>summary,.sw,.lg span::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.mn button{display:none}.ds{max-height:none!important}}`;
 // 分享檔裡的小程式：換月份、點日期看那天（沒有它也能看：每個月往下排，每天一列、點開看內容）
 const CS_JS = `function csInit(){var M=document.querySelector("main");if(!M||!M.querySelector(".mo"))return;M.classList.add("js");var ms=[].slice.call(M.querySelectorAll(".mo")),b=M.querySelectorAll(".mn button"),t=M.querySelector(".mn b"),i=0;
 function go(n){i=Math.max(0,Math.min(ms.length-1,n));ms.forEach(function(x,k){x.classList.toggle("on",k===i)});t.textContent=ms[i].getAttribute("data-t");b[0].disabled=i===0;b[1].disabled=i===ms.length-1;fit()}
@@ -24618,7 +24671,7 @@ function csBuild(o) {
     const m = new Map();
     for (const a of x.appt) {
       if (!m.has(a.k)) m.set(a.k, []);
-      m.get(a.k).push({ p: a.p, time: a.time || "", by: a.who || "職護", plan: String(a.topic || "").split("、").filter(Boolean), did: new Set(), done: a.status === "完成" });
+      m.get(a.k).push({ p: a.p, time: a.time || "", by: a.who || "職護", plan: String(a.topic || "").split("、").filter(Boolean), did: new Set(), done: a.status === "完成", note: String(a.note || "").trim() });
     }
     for (const c of x.rec) {
       const rr = c.rid || c.c.rid ? state.records.get(c.rid || c.c.rid) : null, by = /醫/.test(c.c.role || (rr && rr.rec["紀錄者"]) || "") ? "職醫" : "職護";
@@ -24647,16 +24700,17 @@ function csBuild(o) {
   };
   const wd = (d) => "日一二三四五六"[new Date(`${d}T00:00:00Z`).getUTCDay()], md = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}（${wd(d)}）`;
   const pLi = (e) => { const it = e.did.size ? [...e.did] : e.plan, dept = deptOf(e.p);
-    return `<li>${e.time ? `<span class="num">${esc(e.time)}</span> ` : ""}<b>${esc(e.p.info.name || e.p.id)}</b>${dept ? ` <span class="m">${esc(dept)}</span>` : ""}${e.done ? `<span class="k g">已完成</span>` : ""}${o.items && it.length ? `<div class="it">${it.map(esc).join("、")}</div>` : ""}</li>`; };
+    return `<li>${e.time ? `<span class="num">${esc(e.time)}</span> ` : ""}<b>${esc(e.p.info.name || e.p.id)}</b>${dept ? ` <span class="m">${esc(dept)}</span>` : ""}${e.done ? `<span class="k g">已完成</span>` : ""}${o.items && it.length ? `<div class="it">${it.map(esc).join("、")}</div>` : ""}${o.note && e.note ? `<div class="it nt">備註：${esc(e.note)}</div>` : ""}</li>`; };
   const dayHtml = (d, x) => {
     const by = (w) => x.ppl.filter((e) => e.by === w), bys = visBys(x.vis);
-    const s = [bys.length ? `${bys.join("・")}臨場` : "", x.ppl.length ? `面談 ${x.ppl.length} 人` : "", ...x.note.map((n) => esc(n.title))].filter(Boolean).join("｜") || "附表八";
+    const vc = { d: "cd", n: "cn", b: "cb", t: "co" }[visCls(bys)], sw = (cl, t) => `<span><i class="sw ${cl}"></i>${t}</span>`;
+    const s = [bys.length ? sw(vc, `${bys.join("・")}臨場`) : "", x.ppl.length ? sw("ca", `面談 ${x.ppl.length} 人`) : "", ...x.note.map((n) => sw(n.block ? "cx" : "ct", esc(n.title)))].join("") || "附表八";
     // 東西多的日子：各組先收合，只看得到標題和人數；少的直接列出來
-    const long = x.ppl.length > 5 || x.ppl.length + x.vis.length + x.note.length > 7, g = (t, h) => `<details class="g"${long ? "" : " open"}><summary>${t}</summary>${h}</details>`;
+    const long = x.ppl.length > 5 || x.ppl.length + x.vis.length + x.note.length > 7, g = (cl, t, h) => `<details class="g"${long ? "" : " open"}><summary class="${cl}">${t}</summary>${h}</details>`;
     return `<details class="day${long ? " long" : ""}" id="d${d}"><summary><b>${md(d)}</b><span class="s m">${s}</span></summary><div class="in">` +
-      (x.note.length ? g("工作註記", `<ul>${x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.block ? `<span class="k">不安排面談</span>` : ""}${n.to > n.date ? `<div class="it">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</div>` : ""}${t ? `<div class="it">${esc(t)}</div>` : ""}</li>`; }).join("")}</ul>`) : "") +
-      (x.vis.length ? g("臨場服務", `<ul>${x.vis.map((v) => { const t = [...new Set(v.plans.map((y) => free(y.note)).filter(Boolean))].join("；"); return `<li><span class="num">${esc(visTime(v))}</span> <b>${esc(v.units.join("、") || "（沒選單位）")}</b><div class="it">${esc(visNames(v))}${t ? `；${esc(t)}` : ""}</div></li>`; }).join("")}</ul>`) : "") +
-      ["職醫", "職護"].map((w) => { const l = by(w); return l.length ? g(`${w}面談 ${l.length} 人`, `<ul>${l.map(pLi).join("")}</ul>`) : ""; }).join("") +
+      (x.note.length ? g(x.note.some((n) => n.block) ? "cx" : "ct", "工作註記", `<ul>${x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.block ? `<span class="k">不安排面談</span>` : ""}${n.to > n.date ? `<div class="it">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</div>` : ""}${t ? `<div class="it">${esc(t)}</div>` : ""}</li>`; }).join("")}</ul>`) : "") +
+      (x.vis.length ? g(vc, "臨場服務", `<ul>${x.vis.map((v) => { const t = [...new Set(v.plans.map((y) => free(y.note)).filter(Boolean))].join("；"); return `<li><span class="num">${esc(visTime(v))}</span> <b>${esc(v.units.join("、") || "（沒選單位）")}</b><div class="it">${esc(visNames(v))}${t ? `；${esc(t)}` : ""}</div></li>`; }).join("")}</ul>`) : "") +
+      ["職醫", "職護"].map((w) => { const l = by(w); return l.length ? g("ca", `${w}面談 ${l.length} 人`, `<ul>${l.map(pLi).join("")}</ul>`) : ""; }).join("") +
       (bys.includes("職護") && !by("職護").length && !x.f8.length && d <= t0 ? `<p class="none" style="margin-top:12px">職護這天沒有面談紀錄</p>` : "") +
       x.f8.map(f8Html).join("") + `</div></details>`;
   };
@@ -24683,7 +24737,7 @@ function csBuild(o) {
   }
   const co = padCo(hyCfg(), window.HYWS ? HYWS.name() : ""), title = csTitle();
   const html = `<main><h1>${esc(title)}</h1><p class="sub">${co ? `${esc(co)}，` : ""}${esc(rocOf(o.from))}～${esc(rocOf(o.to))}。資料到 ${esc(nowText(new Date()).slice(0, 16))}，之後的異動要看新的檔案。</p>` +
-    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不安排面談</span><span class="a">面談</span></div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
+    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span></div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
   let na = 0, nv = 0, nn = new Set(), nf = 0;
   for (const x of days.values()) { na += x.ppl.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
   return { html, title, script: `<script>${CS_JS};csInit()<\/script>`, cut: cut.n, sum: `面談 ${na} 人次、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
@@ -24708,16 +24762,17 @@ function csDialog() {
   const [y, m] = fmtDay(today()).split("-").map(Number), last = new Date(Date.UTC(y, m + 1, 0)).toISOString().slice(0, 10);
   const ck = (id, on, t, sub) => `<label class="cs-ck"><input type="checkbox" id="${id}"${on ? " checked" : ""}><span><b>${t}</b><small>${sub}</small></span></label>`;
   const d = hyDlg("csDlg", "分享月曆", "做一個只能看的月曆檔給主管、護理長，對方用瀏覽器打開，不用裝平台。", HY_I.today || HY_I.backup || "",
-    (csTitle().startsWith("臨場") ? `<p class="status err">還沒有填護理師姓名，檔名會只寫「臨場服務工作表」。請到「管理人員設定」填姓名。</p>` : "") + `<div class="hy-card"><h3>${esc(csTitle())}</h3><p class="hy-hint"><b>對方看得到</b>：職醫、職護面談了誰（姓名、部門、評估項目）、臨場服務、工作註記、附表八。<br><b>不會放</b>：個人健康總覽、健康諮詢紀錄、健檢分級、逾期未追蹤、尚未追蹤、追蹤到期、預約的備註。</p>` +
+    (csTitle().startsWith("臨場") ? `<p class="status err">還沒有填護理師姓名，檔名會只寫「臨場服務工作表」。請到「管理人員設定」填姓名。</p>` : "") + `<div class="hy-card"><h3>${esc(csTitle())}</h3><p class="hy-hint"><b>對方看得到</b>：職醫、職護面談了誰（姓名、部門、評估項目）、臨場服務、工作註記、附表八。<br><b>不會放</b>：個人健康總覽、健康諮詢紀錄、健檢分級、逾期未追蹤、尚未追蹤、追蹤到期。</p>` +
     `<div class="cs-row"><label>從<input type="date" class="f-in" id="csFrom" value="${y}-${pad2(m)}-01"></label><label>到<input type="date" class="f-in" id="csTo" value="${last}"></label></div>` +
     ck("csTopic", sv.items !== false, "顯示評估項目", "例如異常負荷、母性保護、健檢報告異常諮詢。只有項目名稱，沒有檢查數值、哪一項異常和諮詢內容。不勾就只列姓名。") +
+    ck("csNote", sv.note, "顯示預約備註", "新增預約時打在「備註」的內容，例如面談地點。會照原文顯示，有寫到病情的請先改掉再分享。") +
     ck("csF8p", sv.f8p, "附表八顯示個別人員的內容", "附表八裡「帶入諮詢、面談處理」的那幾行有姓名和處理情形；沒勾會拿掉，只寫有幾筆。") + `</div>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="csMake">產生分享檔</button><button type="button" class="btn" id="csLook">先看內容</button></div><p class="status" id="csMsg" role="status" aria-live="polite"></p>`);
   const msg = d.querySelector("#csMsg"), opt = () => {
-    const o = { from: $("csFrom").value, to: $("csTo").value, items: $("csTopic").checked, f8p: $("csF8p").checked };
+    const o = { from: $("csFrom").value, to: $("csTo").value, items: $("csTopic").checked, note: $("csNote").checked, f8p: $("csF8p").checked };
     if (!o.from || !o.to || o.to < o.from) throw Object.assign(new Error("請選對日期：「到」不能比「從」早"), { notice: true });
     if (Date.parse(o.to) - Date.parse(o.from) > 370 * 86400000) throw Object.assign(new Error("一次最多選一年"), { notice: true });
-    try { localStorage.setItem(CS_KEY, JSON.stringify({ items: o.items, f8p: o.f8p })); } catch (e) { /* 記不住沒關係 */ }
+    try { localStorage.setItem(CS_KEY, JSON.stringify({ items: o.items, note: o.note, f8p: o.f8p })); } catch (e) { /* 記不住沒關係 */ }
     return o;
   };
   d.querySelector("#csLook").addEventListener("click", (e) => run(e.currentTarget, msg, async () => {
