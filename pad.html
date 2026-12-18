@@ -1439,6 +1439,8 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .ap-f { display: grid; gap: 4px; font-size: 14px; font-weight: 600; margin: 0; }
 .ap-f input, .ap-f textarea { font: inherit; font-weight: 400; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--panel); color: var(--ink); min-width: 0; }
+.ap-who { position: relative; } .ap-sug { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin-top: 4px; max-height: 268px; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(16, 24, 40, .22); font-weight: 400; } .ap-sug[hidden] { display: none; }
+.ap-sug [data-ap-p] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 9px 12px; cursor: pointer; font-size: 15px; } .ap-sug [data-ap-p] + [data-ap-p] { border-top: 1px solid var(--line); } .ap-sug [data-ap-p]:hover, .ap-sug [aria-selected="true"] { background: var(--now-bg); } .ap-sug .muted { font-size: 13px; } .ap-sug p { margin: 0; padding: 9px 12px; }
 .ap-f input[readonly] { background: var(--bg); }
 .ap-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ap-time { display: flex; align-items: center; gap: 6px; }
@@ -21937,8 +21939,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   dlg.innerHTML = `<form class="appt-form" novalidate>` +
     `<div class="dlg-bar"><b>${rec ? "修改預約" : "新增預約"}</b><span class="sp"></span><button type="button" class="btn small" data-ap-close>不存，關閉</button></div>` +
     `<div class="dlg-body">` +
-    `<label class="ap-f">對象<input id="apWho" list="apPeople" autocomplete="off" placeholder="輸入職工編號或姓名" value="${p0 ? esc(`${p0.id} ${p0.info.name || ""}`.trim()) : ""}"${key && !rec ? " readonly" : ""}></label>` +
-    `<datalist id="apPeople">${state.keys.map((k) => { const p = state.people.get(k); return `<option value="${esc(`${p.id} ${p.info.name || ""}`.trim())}"${(p.oldIds || []).length ? ` label="原工號 ${esc(p.oldIds.join("、"))}"` : ""}>`; }).join("")}</datalist>` +
+    `<div class="ap-f ap-who"><label for="apWho">對象</label><input id="apWho" role="combobox" aria-expanded="false" aria-controls="apSug" aria-autocomplete="list" autocomplete="off" placeholder="輸入職工編號或姓名" value="${p0 ? esc(`${p0.id} ${p0.info.name || ""}`.trim()) : ""}"${key && !rec ? " readonly" : ""}><div class="ap-sug" id="apSug" role="listbox" aria-label="人員" hidden></div></div>` +
     `<div class="ap-row"><label class="ap-f">日期<input type="date" id="apDate" value="${esc(rec ? rec["日期"] : date || fmtDay(today()))}"></label>` +
     `<div class="ap-f"><span id="apTimeL">時間（24 小時制）</span><span class="ap-time" role="group" aria-labelledby="apTimeL">` +
     `<select id="apHour" aria-label="時"><option value="">時</option>${Array.from({ length: 24 }, (_, i) => opt(pad2(i), h0)).join("")}</select>` +
@@ -21961,6 +21962,35 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     const hit = state.keys.filter((x) => (state.people.get(x).info.name || "") === v);
     return hit.length === 1 ? hit[0] : null;
   };
+  // 對象：點一下就列出人員，打工號、姓名、部門都可以找（瀏覽器內建的清單在平板、有些瀏覽器不會跳出來）
+  if (!$("apWho").readOnly) {
+    const inp = $("apWho"), box = $("apSug"), t0 = fmtDay(today()), nz = (v) => String(v || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+    const all = state.keys.map((k) => { const p = state.people.get(k), left = PR.hasLeft(p, t0), dept = deptOf(p) || ""; return { v: `${p.id} ${p.info.name || ""}`.trim(), id: p.id, name: p.info.name || "", dept, left, old: p.oldIds || [], q: nz([p.id, p.info.name, dept, ...(p.oldIds || [])].join("|")), rank: (left ? 2 : 0) + (inScope(p) ? 0 : 1) }; }).sort((a, b) => a.rank - b.rank);
+    let at = -1, list = [];
+    const shut = () => { box.hidden = true; at = -1; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); };
+    const mark = () => { [...box.querySelectorAll("[data-ap-p]")].forEach((x, i) => { x.setAttribute("aria-selected", i === at); if (i === at) { x.scrollIntoView({ block: "nearest" }); inp.setAttribute("aria-activedescendant", x.id); } }); };
+    const show = (every) => {
+      const w = every ? [] : inp.value.trim().split(/\s+/).map(nz).filter(Boolean), hit = all.filter((x) => w.every((y) => x.q.includes(y)));
+      list = hit.slice(0, 60); at = w.length && list.length ? 0 : -1;
+      box.innerHTML = list.map((x, i) => `<div role="option" id="apP${i}" data-ap-p="${i}" aria-selected="false"><b>${esc(x.name || "（未填姓名）")}</b><span class="num">${esc(x.id)}</span><span class="muted">${esc([x.dept, x.old.length ? `原工號 ${x.old.join("、")}` : "", x.left ? "已離職" : ""].filter(Boolean).join("・"))}</span></div>`).join("") +
+        (hit.length > list.length ? `<p class="muted">還有 ${hit.length - list.length} 人，再多打幾個字</p>` : "") + (hit.length ? "" : `<p class="muted">找不到這個人，請確認工號或姓名</p>`);
+      box.hidden = false; box.scrollTop = 0; inp.setAttribute("aria-expanded", "true"); mark();
+    };
+    const take = (i) => { if (!list[i]) return; inp.value = list[i].v; shut(); $("apMsg").textContent = ""; };
+    const exact = () => all.some((x) => x.v === inp.value.trim());
+    inp.addEventListener("focus", () => { if (!dlg.dataset.boot) show(exact()); });
+    inp.addEventListener("click", () => { if (box.hidden) { if (exact()) inp.select(); show(exact()); } });
+    inp.addEventListener("input", () => show(false));
+    inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) shut(); }, 150));
+    inp.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;                     // 注音選字中
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (box.hidden) show(exact()); else if (list.length) { at = (at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + list.length) % list.length; mark(); } }
+      else if (e.key === "Enter" && !box.hidden) { e.preventDefault(); if (at >= 0) take(at); }
+      else if (e.key === "Escape" && !box.hidden) { e.preventDefault(); e.stopPropagation(); shut(); }
+    });
+    box.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") e.preventDefault(); });   // 按清單時不要讓輸入格失去焦點
+    box.addEventListener("click", (e) => { const x = e.target.closest("[data-ap-p]"); if (x) take(+x.dataset.apP); });
+  }
   const warn = () => {                           // 同一個時段已經有人預約：提醒（不擋）
     const d = $("apDate").value, t = timeOf();
     const same = d && t ? allAppts().filter((a) => a.status === "預約" && a.date === d && a.time === t && (!rec || a.rid !== rec["編號"])) : [];
@@ -22018,7 +22048,9 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     });
   });
   dlg.showModal();
+  if (rec) dlg.dataset.boot = "1";                 // 修改：先不要跳清單，點了才跳
   (key && !rec ? $("apHour") : $("apWho")).focus();
+  delete dlg.dataset.boot;
 }
 // ---------- 標記已追蹤（異常負荷、人因性危害）：一次追蹤存成一筆「追蹤紀錄」 ----------
 // 統計時「期間內至少追蹤過一次」＝完成；異常負荷的下次追蹤日從最近一次追蹤照指引表六的頻率算
@@ -22783,7 +22815,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2150";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2210";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24751,7 +24783,7 @@ function csBuild(o) {
   }
   const co = padCo(hyCfg(), window.HYWS ? HYWS.name() : ""), title = csTitle();
   const html = `<main>${sumCss ? `<style>${sumCss}</style>` : ""}<h1>${esc(title)}</h1><p class="sub">${co ? `${esc(co)}，` : ""}${esc(rocOf(o.from))}～${esc(rocOf(o.to))}。資料到 ${esc(nowText(new Date()).slice(0, 16))}，之後的異動要看新的檔案。</p>` +
-    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="f">附表八</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span>${[...days.values()].some((x) => x.give.length) ? `<span class="gv">送單張</span>` : ""}</div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。${o.anon ? "" : "內容有同仁姓名，請不要再轉傳。"}</footer></main>`;
+    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="f">附表八</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span>${[...days.values()].some((x) => x.give.length) ? `<span class="gv">發送追蹤/衛教單</span>` : ""}</div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。${o.anon ? "" : "內容有同仁姓名，請不要再轉傳。"}</footer></main>`;
   let na = 0, nv = 0, nn = new Set(), nf = 0;
   for (const x of days.values()) { na += x.ppl.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
   return { html, title, sums, anon: !!o.anon, script: `<script>${CS_JS};csInit()<\/script>`, sum: `${o.anon ? "已隱藏姓名" : "有顯示姓名"}；面談 ${na} 人次、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
@@ -24767,7 +24799,7 @@ function csMonth(list, o, t0, mask) {
     if (x.vis.length && past) {
       S.vd++;
       const all = x.vis.map((v) => [hmMin(v.start), hmMin(v.end)]); S.vAll += iv(all); if (all.some(([a, b]) => !(b > a))) S.vNo++;
-      for (const w of ["職醫", "職護"]) { const l = x.vis.filter((v) => v.bys.includes(w)); if (l.length) { const y = S.by[w] || (S.by[w] = { d: 0, m: 0 }); y.d++; y.m += iv(l.map((v) => [hmMin(v.start), hmMin(v.end)])); } }
+      for (const w of ["職醫", "職護"]) { const l = x.vis.filter((v) => v.bys.includes(w)); if (l.length) { const y = S.by[w] || (S.by[w] = { d: 0, m: 0 }); y.d++; if (w === "職醫") y.m += iv(l.map((v) => [hmMin(v.start), hmMin(v.end)])); } }
     }
     for (const rec of x.f8) { const c = rec["內容"] || {}, co = String(c.company || "").trim() || hyCo(); S.f8++; S.co[co] = (S.co[co] || 0) + 1; }
     S.sent += x.sent;
@@ -24779,9 +24811,9 @@ function csMonth(list, o, t0, mask) {
   const card = (cl, n, u, l, sub) => `<div class="kp"><div class="kl"><i class="sw ${cl}"></i>${l}</div><div class="kn">${n}<small>${u}</small></div>${sub ? `<div class="ks">${sub}</div>` : ""}</div>`;
   const h1 = (m) => Math.round(m / 6) / 10, its = Object.entries(S.items).sort((a, b) => b[1] - a[1]);
   const cards = card("cb", S.vd, "天", "臨場服務", [S.vNext ? `另已安排 ${S.vNext} 天` : "", ...Object.entries(S.by).map(([w, y]) => `${w} ${y.d} 天`)].filter(Boolean).join("<br>")) +
-    card("cb", h1(S.vAll), "小時", "臨場總時數", [...Object.entries(S.by).map(([w, y]) => `${w} ${hr(y.m)}`), S.vNo ? `${S.vNo} 天沒填時間，未計入` : ""].filter(Boolean).join("<br>")) +
+    card("cb", h1(S.vAll), "小時", "臨場總時數", [...(() => { const a = S.by["職醫"] ? h1(S.by["職醫"].m) : 0, b = Math.round((h1(S.vAll) - a) * 10) / 10; return [a ? `職醫 ${a} 小時` : "", b > 0 ? `${a ? "職護單獨" : "職護"} ${b} 小時` : ""]; })(), S.vNo ? `${S.vNo} 天沒填時間，未計入` : ""].filter(Boolean).join("<br>")) +
     card("ca", S.done, "人次", "面談、評估", [S.done ? `共 ${S.ids.size} 人` : "", two(S.dby), S.wait ? `已約未完成 ${S.wait}` : ""].filter(Boolean).join("<br>")) +
-    card("ca", S.cs, "筆", "健康諮詢紀錄", two(S.csBy)) + card("ca", S.ev, "份", "評估問卷", "") + card("cg", S.sent, "人次", "送衛教單張", "") +
+    card("ca", S.cs, "筆", "健康諮詢紀錄", two(S.csBy)) + card("ca", S.ev, "份", "評估問卷", "") + card("cg", S.sent, "人次", "追蹤/衛教單", "") +
     card("cf", S.f8, "份", "附表八", [...Object.entries(S.co).map(([c, n]) => `${esc(c)} ${n} 份`)].join("<br>")) +
     card("ct", S.band, "人", "傷口包紮", "") + card("ct", S.er, "人", "緊急送醫", "");
   return { line: [`臨場 ${S.vd} 天、${h1(S.vAll)} 小時`, `面談 ${S.done} 人次`, `健康諮詢紀錄 ${S.cs} 筆`, `附表八 ${S.f8} 份`, S.care ? `包紮送醫 ${S.care} 人` : ""].filter(Boolean).join("｜"),
