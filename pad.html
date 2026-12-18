@@ -2075,6 +2075,16 @@ dialog.hy-dlg .status { white-space: pre-line; }
 #calShare { margin-left: auto; } #calShare + .win-x { margin-left: 0; }
 .cs-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; } .cs-row label { display: grid; gap: 4px; font-weight: 600; }
 .cs-ck { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; } .cs-ck input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }
+.cal-sum { margin: 14px 0 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; } .cal-sum[hidden] { display: none; }
+.cal-sum > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 10px 16px; cursor: pointer; list-style: none; font-size: 14.5px; } .cal-sum > summary::-webkit-details-marker { display: none; }
+.cal-sum > summary:hover, .cal-sum > summary b { color: var(--ink); } #calSum > summary .muted { color: var(--muted); } .cal-sum > summary b { font-size: 15.5px; } .cal-sum > summary::after { content: "展開"; margin-left: auto; color: var(--brand); font-size: 14px; } .cal-sum[open] > summary::after { content: "收合"; }
+.cal-sum .kps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 1px; margin: 0 14px; background: var(--line); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; } .cal-sum .kp { padding: 9px 6px 9px 10px; background: var(--panel); }
+.cal-sum .kl { font-size: 13px; color: var(--muted); white-space: nowrap; } .cal-sum .kn { font-size: 24px; font-weight: 700; line-height: 1.35; } .cal-sum .kn small { margin-left: 4px; font-size: 13.5px; font-weight: 400; color: var(--muted); } .cal-sum .ks { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.cal-sum .kt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; align-items: start; margin: 11px 16px 13px; font-size: 14px; } .cal-sum .kt > b { white-space: nowrap; } .cal-sum .ki { display: flex; flex-wrap: wrap; gap: 4px 18px; } .cal-sum .kps:last-child { margin-bottom: 14px; }
+.cal-sum .sw { display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 5px; border: 1px solid rgba(0, 0, 0, .14); border-radius: 3px; vertical-align: -1px; } .cal-sum .cb { background: linear-gradient(135deg, var(--vd, #fbe7a1) 0 50%, var(--vn, #f8d0e0) 50%); } .cal-sum .ca { background: #dbe8f7; } .cal-sum .cf { background: #f0e4d4; } .cal-sum .ct { background: #cdead5; }
+@media (max-width: 1060px) { .cal-sum .kps { margin: 0 10px; } .cal-sum .kp { padding: 8px 4px 8px 7px; } .cal-sum .kl { font-size: 12px; } .cal-sum .sw { width: 9px; height: 9px; margin-right: 3px; } .cal-sum .kn { font-size: 21px; } .cal-sum .ks { font-size: 12px; } }
+@media (max-width: 800px) { .cal-sum .kps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .cal-sum .kps { grid-template-columns: 1fr 1fr; } }
 .cs-url { margin: 8px 0 0; padding: 8px 10px; max-height: 66px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; } .cs-first { margin-top: 12px; } .cs-first summary { cursor: pointer; font-weight: 600; } .cs-first .hy-hint { margin: 8px 0; } .cs-url:empty { display: none; }
 .cs-ck small { display: block; color: var(--muted); font-size: 13px; }
 #csPrev { width: min(1180px, calc(100vw - 24px)); height: calc(100vh - 32px); max-height: none; padding: 0; border: 0; border-radius: 14px; overflow: hidden; }
@@ -2382,6 +2392,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
      </div>
       <span class="status" id="apptStatus" role="status" aria-live="polite"></span>
     </div>
+    <details class="cal-sum" id="calSum" hidden></details>
     <div class="due-top" id="dueTop"></div>
     <div class="appt-split">
       <div class="cal" id="cal"></div>
@@ -21801,6 +21812,7 @@ function renderCal() {
       (nAll > nF + nA + nN + nR + nD + nW ? `<span class="cal-more">還有 ${nAll - nF - nA - nN - nR - nD - nW} 筆</span>` : "") + `</button>`;
   }
   $("cal").innerHTML = h + "</div>";
+  calSumRender();
   renderApptDay();
 }
 // 同一天、同一個人的好幾筆 → 一組（照第一筆出現的順序）
@@ -22765,7 +22777,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2025";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2040";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24681,6 +24693,7 @@ function csBuild(o) {
       f8Html(x.f8) + `</div></details>`;
   };
   const t0 = fmtDay(today());
+  const sums = [];
   let sumCss = ".day>summary .s>span{white-space:normal;display:inline-block}", body = "", [y, m] = o.from.split("-").map(Number);
   const end = o.to.slice(0, 7);
   for (let g = 0; g < 24; g++) {
@@ -24697,7 +24710,7 @@ function csBuild(o) {
     const rows = []; while (cells.length) rows.push(`<tr>${cells.splice(0, 7).join("")}</tr>`);
     const list = [...days].filter(([d]) => d.startsWith(ym)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const mt = `${y - 1911} 年 ${m} 月`;
-    const a0 = `${ym}-01`, b0 = `${ym}-${pad2(n)}`, part = o.from > a0 || o.to < b0 ? `（${md(o.from > a0 ? o.from : a0)}～${md(o.to < b0 ? o.to : b0)}）` : "", M = o.sum ? csMonth(list, o, t0) : null; if (M && !sumCss.includes(".kt")) sumCss += M.css;
+    const a0 = `${ym}-01`, b0 = `${ym}-${pad2(n)}`, part = o.from > a0 || o.to < b0 ? `（${md(o.from > a0 ? o.from : a0)}～${md(o.to < b0 ? o.to : b0)}）` : "", M = o.sum ? csMonth(list, o, t0) : null; if (M) { sums.push(M); if (!sumCss.includes(".kt")) sumCss += M.css; }
     const sumHtml = M ? `<details class="sum"><summary><b>${m} 月總結${part}</b><span class="m">${M.line}</span></summary>${M.html}</details>` : "";
     body += `<section class="mo" data-t="${mt}"><h2>${mt}</h2>${sumHtml}<div class="sp"><table><thead><tr>${[..."日一二三四五六"].map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` +
       `<div class="ds">${list.length ? `<p class="tip">點有安排的日期看內容</p>${list.map(([d, x]) => dayHtml(d, x)).join("")}` : `<p class="none">這個月沒有安排。</p>`}</div></div></section>`;
@@ -24708,7 +24721,7 @@ function csBuild(o) {
     `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="f">附表八</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span></div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
   let na = 0, nv = 0, nn = new Set(), nf = 0;
   for (const x of days.values()) { na += x.ppl.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
-  return { html, title, script: `<script>${CS_JS};csInit()<\/script>`, sum: `面談 ${na} 人次、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
+  return { html, title, sums, script: `<script>${CS_JS};csInit()<\/script>`, sum: `面談 ${na} 人次、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
 }
 // 一個月的總結：到今天為止做過的才算，還沒到的另外寫
 function csMonth(list, o, t0) {
@@ -24791,6 +24804,18 @@ crypto.subtle.importKey("raw",E.encode(document.getElementById("p").value),"PBKD
   return `<!DOCTYPE html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${h}'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>臨場服務工作表</title>` +
     `<style>${CS_CSS}\n.bx{max-width:420px;margin:12vh auto;padding:26px;background:#fff;border:1px solid #dfe5eb;border-radius:14px}.bx h1{font-size:21px}.bx label{display:block;margin:14px 0 6px;font-weight:600}.bx input{width:100%;padding:10px;font:inherit;border:1px solid #9aa8b6;border-radius:8px}.bx button{margin-top:14px;padding:9px 22px;font:inherit;border:0;border-radius:8px;background:#1f4e78;color:#fff;cursor:pointer}#m{color:#b42318}</style></head>` +
     `<body><main><div class="bx"><h1>臨場服務工作表</h1><p id="n" hidden>這裡沒有資料。請點護理師傳給你的完整連結。</p><form id="f"><label for="p">密碼</label><input id="p" type="password" autocomplete="off"><button>打開</button><p id="m" role="alert"></p></form></div></main><script>${js}<\/script></body></html>`;
+}
+// 平台自己的月曆：上面一列當月總結，預設收合，點開看細項（記住上次開或收）
+function calSumRender() {
+  const box = $("calSum");
+  if (!box) return;
+  const [y, m] = calYM, from = `${y}-${pad2(m)}-01`, to = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  let M = null;
+  if (state) try { M = csBuild({ from, to, sum: true, items: true, note: false, memo: false }).sums[0]; } catch (e) { console.warn(e); }
+  box.hidden = !M;
+  if (!M) return;
+  if (!box.dataset.on) { box.dataset.on = "1"; try { box.open = localStorage.getItem("chc_cal_sum") === "1"; } catch (e) { /* */ } box.addEventListener("toggle", () => { try { localStorage.setItem("chc_cal_sum", box.open ? "1" : "0"); } catch (e) { /* */ } }); new ResizeObserver(apptDayFit).observe(box); }
+  box.innerHTML = `<summary><b>${m} 月總結</b><span class="muted">${M.line}</span></summary>${M.html}`;
 }
 function csDialog() {
   if (!state) { $("apptStatus").className = "status err"; $("apptStatus").textContent = "請先讀取資料，再分享月曆"; return; }
