@@ -21485,7 +21485,8 @@ async function saveManual() {
 // 一筆預約一個紀錄檔（種類「預約面談」），直接存進紀錄資料夾裡的「預約面談名單」（不分個人資料夾）
 // 狀態：預約／完成／取消（取消的不算在月曆上，留著紀錄）
 // ============================================================
-const APPT_TOPICS = ["異常負荷評估面談", "健康檢查異常追蹤", "人因性危害評估", "母性健康保護面談", "不法侵害預防", "中高齡適性評估", "呼吸防護", "工作適性復/配工", "健康諮詢", "發送追蹤/衛教單"];
+const APPT_TOPICS = ["異常負荷評估面談", "健康檢查異常追蹤", "人因性危害評估", "母性健康保護面談", "不法侵害預防", "中高齡適性評估", "呼吸防護", "工作適性復/配工", "健康諮詢", "面談衛教", "發送追蹤/衛教單"];
+const APPT_TALK = "面談衛教";          // 有當面衛教：沒寫紀錄、或紀錄只勾僅作紀錄，都算面談
 const APPT_GIVE = "發送追蹤/衛教單";      // 只送單張，不是面談：不算面談人次，另外統計
 let calYM = null, calSel = "";
 const isoYMD = (y, m, d) => { const t = new Date(Date.UTC(y, m - 1, d)); return fmtDay(t); };
@@ -21500,6 +21501,15 @@ function apptRecSet() {
   if (state) state._apRec = set;
   return set;
 }
+// 這天的紀錄都寫未面談（僅作紀錄、書面）的人：就算有預約、按過完成，也不算面談
+function noTalkSet() {
+  if (!state) return new Set();
+  if (state._noTalk) return state._noTalk;
+  const talk = new Set(apptRecSet());
+  for (const k of state.keys) { const p = state.people.get(k); for (const a of p.appts || []) if (a.status !== "取消" && String(a.topic || "").split("、").includes(APPT_TALK)) talk.add(`${p.id}|${a.date}`); }
+  return (state._noTalk = new Set(recAll().filter((x) => csNoTalk(x) && !talk.has(`${x.p.id}|${x.date}`)).map((x) => `${x.p.id}|${x.date}`)));
+}
+const apptOnlyGive = (a) => { const l = String(a.topic || "").split("、").filter(Boolean); return l.length > 0 && l.every((t) => t === APPT_GIVE); };
 function allAppts() {
   const out = [];
   if (!state) return out;
@@ -21507,7 +21517,9 @@ function allAppts() {
   for (const k of state.keys) for (const a of state.people.get(k).appts || []) {
     const p = state.people.get(k), x = Object.assign({ k, p }, a);
     // 預約那天這個人已經有紀錄（健康諮詢、問卷、評估…）→ 算完成（不用再按「完成」）
-    if (x.status === "預約" && done.has(`${p.id}|${x.date}`)) { x.status = "完成"; x.auto = true; }
+    const key = `${p.id}|${x.date}`;
+    x.noTalk = noTalkSet().has(key);
+    if (x.status === "預約" && (done.has(key) || (x.noTalk && apptOnlyGive(x)))) { x.status = "完成"; x.auto = true; }
     out.push(x);
   }
   return out.sort((a, b) => { const x = `${a.date} ${a.time} ${a.rid}`, y = `${b.date} ${b.time} ${b.rid}`; return x < y ? -1 : x > y ? 1 : 0; });
@@ -21740,7 +21752,7 @@ function recvDialog() {
 // 一筆預約（full：月曆右邊的名單，按鈕比較多）
 function apptLi(a, full) {
   const name = a.p.info.name || a.p.id, rid = esc(a.rid);
-  const st = a.auto ? `<span class="badge fx-done">已完成（當天已有紀錄）</span>` : a.status === "完成" ? `<span class="badge fx-done">已完成</span>` : a.status === "取消" ? `<span class="badge closed-no">已取消</span>` : "";
+  const st = a.noTalk && a.status === "完成" ? `<span class="badge fx-pend">已完成（未面談）</span>` : a.auto ? `<span class="badge fx-done">已完成（當天已有紀錄）</span>` : a.status === "完成" ? `<span class="badge fx-done">已完成</span>` : a.status === "取消" ? `<span class="badge closed-no">已取消</span>` : "";
   let btns = `<button type="button" class="btn small" data-appt-see="${esc(a.k)}">健康總覽</button>`;
   if (full) {
     if (a.auto) btns += "";                                    // 當天有紀錄自動算完成：不用再改狀態
@@ -21815,7 +21827,7 @@ function renderCal() {
       notes.slice(0, nW).map((x) => `<span class="cal-it cal-note${x.block ? " blk" : ""}" title="${esc(noteTip(x))}">${x.block ? "✕ " : ""}${esc(x.title)}</span>`).join("") +
       list.slice(0, nA).map((a) => `<span class="cal-it${a.status === "完成" ? " done" : ""}">${a.status === "完成" ? "✓ " : ""}${esc(a.time)} ${esc(a.p.info.name || a.p.id)}</span>`).join("") +
       nbs.slice(0, nN).map((g) => calMark("cal-nb", g, "繳回")).join("") +
-      recs.slice(0, nR).map((g) => apDone.has(g.p.id) ? calMark("cal-rec cal-ap", g, "", "✓ ") : calMark("cal-rec", g)).join("") +
+      recs.slice(0, nR).map((g) => noTalkSet().has(`${g.p.id}|${iso}`) ? calMark("cal-rec", g, "未面談").replace(g.p.info.name ? /<span class="num">.*?<\/span> / : "", "") : apDone.has(g.p.id) ? calMark("cal-rec cal-ap", g, "", "✓ ") : calMark("cal-rec", g)).join("") +
       dues.slice(0, nD).map((g) => calMark("cal-due", g)).join("") +
       (nAll > nF + nA + nN + nR + nD + nW ? `<span class="cal-more">還有 ${nAll - nF - nA - nN - nR - nD - nW} 筆</span>` : "") + `</button>`;
   }
@@ -22159,7 +22171,7 @@ async function setApptStatus(rid, st, btn) {
   const rec = JSON.parse(JSON.stringify(r.rec));
   rec["內容"] = Object.assign({}, rec["內容"] || {}, { "狀態": st });
   rec["存檔時間"] = nowText(new Date());
-  run(btn, $("apptStatus"), () => saveAppt(rec, { "完成": "已標記面談完成", "取消": "已取消預約", "預約": "已改回預約" }[st]));
+  run(btn, $("apptStatus"), () => saveAppt(rec, { "完成": "已標記完成", "取消": "已取消預約", "預約": "已改回預約" }[st]));
 }
 function apptClick(e) {
   const b = e.target.closest("button");
@@ -22815,7 +22827,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2210";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2230";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24681,7 +24693,7 @@ function csItems(x) {
   return m.size ? [...m].map(([st, ds]) => (ds.size ? `${st}（${[...ds].join("、")}）` : st)) : ["健康諮詢"];
 }
 // 統計用的項目：只認平台固定的名稱（完全一樣才算），自己打在「其他」的主題不算；同一件事不同寫法併成一項
-const CS_CAT = { "健檢報告異常諮詢": "健檢異常追蹤", "健康檢查異常追蹤": "健檢異常追蹤", "健檢分級追蹤": "健檢異常追蹤", "健康風險個人諮詢": "健康風險諮詢", "健康諮詢": "健康諮詢",
+const CS_CAT = { "健檢報告異常諮詢": "健檢異常追蹤", "健康檢查異常追蹤": "健檢異常追蹤", "健檢分級追蹤": "健檢異常追蹤", "健康風險個人諮詢": "健康風險諮詢", "健康諮詢": "健康諮詢", "面談衛教": "面談衛教",
   "異常負荷評估": "異常負荷", "異常負荷評估面談": "異常負荷", "異常負荷追蹤": "異常負荷", "異常負荷": "異常負荷", "人因性危害評估": "人因性危害", "人因性危害追蹤": "人因性危害", "人因性危害": "人因性危害",
   "母性健康保護評估": "母性健康保護", "母性健康保護面談": "母性健康保護", "母性保護": "母性健康保護", "不法侵害預防": "不法侵害預防", "不法侵害": "不法侵害預防", "健康四大計畫": "健康四大計畫",
   "中高齡適性評估": "中高齡適性評估", "呼吸防護": "呼吸防護", "呼吸防護評估": "呼吸防護", "工作適性復/配工": "工作適性復/配工", "特殊健檢管理二級個人健康指導": "特殊健檢二級指導" };
@@ -24727,9 +24739,12 @@ function csBuild(o) {
     return [...m.values()].flat().sort((a, b) => (`${a.time || "99"}${a.p.id}` < `${b.time || "99"}${b.p.id}` ? -1 : 1));
   };
   // 只有送單張、當天沒有其他紀錄的：不算面談，自己一組
-  for (const x of days.values()) { const all = people(x), only = (e) => !e.did.size && e.plan.length > 0 && e.plan.every((t) => t === APPT_GIVE); x.ppl = all.filter((e) => !only(e)); x.give = all.filter(only); x.sent = all.filter((e) => e.done && e.plan.includes(APPT_GIVE)).length;
-    // 只有紀錄、沒有面談的人（當天另外有面談的不重複列）
-    const m = new Map(); for (const c of x.rec) if (csNoTalk(c) && !all.some((e) => e.p === c.p)) { if (!m.has(c.k)) m.set(c.k, { p: c.p, time: "", by: "", plan: [], did: new Set(), done: false, note: "" }); csItems(c).forEach((v) => m.get(c.k).did.add(v)); }
+  for (const [d, x] of days) {
+    const nt = (e) => noTalkSet().has(`${e.p.id}|${d}`), all = people(x), sends = (e) => e.plan.includes(APPT_GIVE), only = (e) => !e.did.size && e.plan.length > 0 && e.plan.every((t) => t === APPT_GIVE);
+    for (const e of all) if (nt(e) && sends(e)) e.done = true;
+    x.ppl = all.filter((e) => !nt(e) && !only(e)); x.give = all.filter((e) => (nt(e) ? sends(e) : only(e))); x.sent = all.filter((e) => e.done && sends(e)).length;
+    // 只有紀錄、沒有面談的人（已經列在面談、送單的不重複列）
+    const m = new Map(); for (const c of x.rec) if (csNoTalk(c) && !x.ppl.concat(x.give).some((e) => e.p === c.p)) { if (!m.has(c.k)) m.set(c.k, { p: c.p, time: "", by: "", plan: [], did: new Set(), done: false, note: "" }); csItems(c).forEach((v) => m.get(c.k).did.add(v)); }
     x.memo = [...m.values()]; }
   const visBys = (xs) => VIS_BY.filter((b) => xs.some((x) => x.bys.includes(b)));
   const visCls = (bys) => (bys.includes("職醫") && bys.includes("職護") ? "b" : bys.includes("職醫") ? "d" : bys.includes("職護") ? "n" : "t");
