@@ -1209,6 +1209,15 @@ table.files-tbl tbody tr:hover td { background: transparent; }
 .leave-box input:disabled { opacity: .45; }
 .leave-box input[type="date"] { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .add-scan select { font: inherit; font-size: 14px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.sel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; min-height: 34px; }
+.sel-bar.on { background: var(--now-bg); border-color: var(--brand); }
+.sel-n { font-size: 14px; color: var(--muted); } .sel-bar.on .sel-n { font-weight: 700; color: var(--ink); }
+.sel-acts { display: inline-flex; flex-wrap: wrap; gap: 8px; } .sel-acts[hidden] { display: none; }
+.sel-bar .sel-x { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.sel-bar .status:empty { display: none; } .sel-bar .status { flex-basis: 100%; }
+.who-l { display: grid; gap: 9px; font-size: 15px; } .who-l label { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; } .who-l label:has(input:disabled) { color: var(--muted); }
+.who-l textarea { width: 100%; box-sizing: border-box; font: inherit; } .who-l .status { margin: 0; } .who-l .status:empty { display: none; }
+#qsDateBox { display: flex; align-items: center; gap: 8px; margin-top: 12px; } #qsDateBox[hidden] { display: none; }
 .list-head h2 .status { font-weight: 400; margin-left: 8px; }
 .warn-t { color: var(--l3); margin-left: 4px; }
 /* 紀錄資料夾、衛教單張資料夾 */
@@ -2062,7 +2071,6 @@ dialog.hy-dlg .status { white-space: pre-line; }
       <button type="button" class="side-i" data-page="todayPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg><span class="si-t">今日待辦</span><span class="hy-n" hidden></span></button>
       <button type="button" class="side-i side-act" data-act="apptOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h2M14 13.5h2M8 16.5h2"/></svg><span class="si-t">月曆<small class="si-sub">預約、追蹤到期</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="side-i" data-page="apptPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="si-t">預約面談</span></button>
-      <button type="button" class="side-i side-act" data-act="planStats"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="4" width="3" height="13" rx="1"/></svg><span class="si-t">健康計畫統計<small class="si-sub">追蹤清單</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="side-grp g-rec"><p class="side-h">紀錄</p>
       <button type="button" class="side-i" data-page="f8Panel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11.5A1.5 1.5 0 0 1 17.5 21h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3"/><path d="M14 3v5h5M9.5 13h6M9.5 16.5h6"/></svg><span class="si-t">附表八</span></button>
@@ -2075,6 +2083,15 @@ dialog.hy-dlg .status { white-space: pre-line; }
     <div class="side-grp g-people"><p class="side-h">人員</p>
       <button type="button" class="side-i" data-page="listPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2A5.5 5.5 0 0 1 20.5 19"/></svg><span class="si-t">人員清單</span></button>
       <button type="button" class="side-i side-act" data-act="newPerson"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.2"/><path d="M4 19a6 6 0 0 1 12 0"/><path d="M19 8v6M16 11h6"/></svg><span class="si-t">新增人員<small class="si-sub">手動輸入</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="side-grp g-out"><p class="side-h">問卷與報表</p>
+      <button type="button" class="side-i side-act" data-act="planStats"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="4" width="3" height="13" rx="1"/></svg><span class="si-t">健康計畫統計<small class="si-sub">追蹤清單</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="side-i side-act" data-act="ivlOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10M3.5 14.5h17"/></svg><span class="si-t">人員面談總表<small class="si-sub">下載 Excel</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="side-i side-act" data-act="qsOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11.5A1.5 1.5 0 0 1 17.5 21h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3"/><path d="M14 3v5h5M9 12.5l1.2 1.2 2-2.2M14 13h2M9 17l1.2 1.2 2-2.2M14 17.5h2"/></svg><span class="si-t">產生問卷<small class="si-sub">過負荷、呼吸防護</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" id="planStats" hidden></button>
+      <button type="button" id="ivlOpen" hidden></button>
+      <button type="button" id="qsOpen" hidden></button>
+      <button type="button" id="newPerson" hidden></button>
     </div>
     <div class="side-grp g-data"><p class="side-h">資料</p>
       <button type="button" class="side-i" data-page="pick"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 11v6M9 14h6"/></svg><span class="si-t">加入資料、資料夾</span></button>
@@ -2179,16 +2196,16 @@ dialog.hy-dlg .status { white-space: pre-line; }
       </div>
     </div>
     <div class="lv-filter" id="lvFilter" role="group" aria-label="依最近分級篩選（可以複選）"></div>
-    <div class="actions">
-      <button type="button" class="btn" id="newPerson">新增人員（手動輸入）</button>
-      <button type="button" class="btn" id="planStats">健康計畫統計、追蹤清單</button>
-      <button type="button" class="btn" id="listXl" title="照目前的篩選、排序，把畫面上的人下載成人員面談總表（Excel）">下載面談總表</button>
-      <button type="button" class="btn" id="expSel" disabled>匯出勾選的人</button>
-      <button type="button" class="btn" id="pastePick" title="從 Excel 複製一欄工號或姓名，貼上就幫你勾好">貼上名單勾選</button>
-      <button type="button" class="btn" id="owSel" disabled>產生過負荷問卷（勾選的人）</button>
-      <button type="button" class="btn" id="rpSel" disabled>產生呼吸防護問卷（勾選的人）</button>
-      <label class="ow-date">填寫日期 <input type="date" id="owDate" required></label>
-      <span class="status" id="selN">勾選左邊的方框可以一次處理好幾個人；點姓名看個人頁</span>
+    <div class="sel-bar" id="selBar">
+      <span class="sel-n" id="selCnt"></span>
+      <button type="button" class="btn small" id="pastePick" title="從 Excel 複製一欄工號或姓名，貼上就幫你勾好">貼上名單勾選</button>
+      <span class="sel-acts" id="selActs" hidden>
+        <button type="button" class="btn small" id="qsSel">產生問卷</button>
+        <button type="button" class="btn small" id="ivlSel">下載面談總表</button>
+        <button type="button" class="btn small" id="expSel">匯出個人資料（壓縮檔）</button>
+        <button type="button" class="btn small sel-x" id="selClear">取消勾選</button>
+      </span>
+      <span class="status" id="selN" role="status" aria-live="polite"></span>
     </div>
     <div class="list-topbar" id="listTop" hidden aria-hidden="true"><div></div></div>
     <div class="tbl-wrap list-wrap">
@@ -2206,6 +2223,28 @@ dialog.hy-dlg .status { white-space: pre-line; }
       </table>
     </div>
   </section>
+
+  <dialog id="qsDlg" class="hy-dlg"><form method="dialog" onsubmit="return false"><header class="hy-dh"><div class="hy-di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11.5A1.5 1.5 0 0 1 17.5 21h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3"/><path d="M14 3v5h5M9 12.5l1.2 1.2 2-2.2M14 13h2M9 17l1.2 1.2 2-2.2M14 17.5h2"/></svg></div><div class="hy-dt"><h2>產生問卷</h2><p>一人一份，基本資料先帶好，合成一個 Word 檔。</p></div><button type="button" class="hy-dx" data-hy-close aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="hy-db">
+    <div class="hy-card"><h3>1. 哪一種問卷</h3><div class="who-l">
+      <label><input type="radio" name="qsKind" value="ow" checked> 過負荷評估問卷<span class="muted">（異常工作負荷）</span></label>
+      <label><input type="radio" name="qsKind" value="rp"> 呼吸防護生理評估問卷</label></div>
+      <label class="ow-date" id="qsDateBox">填寫日期 <input type="date" id="owDate" required></label>
+      <p class="hy-hint" id="qsHint"></p></div>
+    <div class="hy-card"><h3>2. 要哪些人</h3><div class="who-l">
+      <label><input type="radio" name="qsWho" value="sel"> 人員清單上勾選的 <b data-who="sel"></b> 人</label>
+      <label><input type="radio" name="qsWho" value="vis"> 人員清單上目前顯示的 <b data-who="vis"></b> 人<span class="muted" data-who="flt"></span></label>
+      <label><input type="radio" name="qsWho" value="all"> 管理範圍內全部在職的 <b data-who="all"></b> 人</label>
+      <label><input type="radio" name="qsWho" value="paste"> 貼上名單（從 Excel 複製工號或姓名）</label>
+      <textarea id="qsPaste" class="f-in" rows="4" aria-label="貼上的名單" hidden></textarea><p class="status" id="qsPasteMsg" role="status"></p></div></div>
+    <div class="hy-acts"><button type="button" class="btn primary" id="qsGo">產生 Word</button></div><p class="status" id="qsMsg" role="status" aria-live="polite"></p>
+  </div></form></dialog>
+  <dialog id="ivlDlg" class="hy-dlg"><form method="dialog" onsubmit="return false"><header class="hy-dh"><div class="hy-di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10M3.5 14.5h17"/></svg></div><div class="hy-dt"><h2>人員面談總表</h2><p>每人一列的 Excel：最近分級、追蹤狀況、過負荷和人因性危害結果。</p></div><button type="button" class="hy-dx" data-hy-close aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="hy-db">
+    <div class="hy-card"><h3>要哪些人</h3><div class="who-l">
+      <label><input type="radio" name="ivlWho" value="sel"> 人員清單上勾選的 <b data-who="sel"></b> 人</label>
+      <label><input type="radio" name="ivlWho" value="vis"> 人員清單上目前顯示的 <b data-who="vis"></b> 人<span class="muted" data-who="flt"></span></label>
+      <label><input type="radio" name="ivlWho" value="all"> 管理範圍內全部在職的 <b data-who="all"></b> 人</label></div></div>
+    <div class="hy-acts"><button type="button" class="btn primary" id="listXl">下載 Excel</button></div><p class="status" id="ivlMsg" role="status" aria-live="polite"></p>
+  </div></form></dialog>
 
   <section class="panel" id="apptPanel" hidden>
     <div class="list-head">
@@ -9666,7 +9705,7 @@ const inHandoutDir = (rel) => String(rel).split(/[\\/]/).slice(0, -1).some(isHan
 // 健康諮詢存成的壓縮檔：讀裡面的紀錄（.json）→ { kind: "record", rec }；不是的話 {}
 async function zipRecord(rel, file) {
   const base = String(rel).split(/[\\/]/).pop();
-  if (base.startsWith(PR_OUT_PREFIX) || (file.size || 0) > RECORD_ZIP_MAX) return {};
+  if (base.startsWith(PR_OUT_PREFIX) || /^HealthYou(備份|外出資料包|平板帶回)_/.test(base) || (file.size || 0) > RECORD_ZIP_MAX) return {};
   try {
     const zip = await root.JSZip.loadAsync(await file.arrayBuffer());
     const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir && /\.json$/i.test(n)).sort();
@@ -16261,7 +16300,7 @@ document.addEventListener("click", (e) => { const g = e.target.closest && e.targ
     pageUi();
   });
   for (const id of PAGES) mo.observe($(id), { attributes: true, attributeFilter: ["hidden", "disabled"] });
-  for (const id of ["newPerson", "planStats", "apptOpen"]) if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ["disabled"] });
+  for (const id of ["newPerson", "planStats", "apptOpen", "qsOpen", "ivlOpen"]) if ($(id)) mo.observe($(id), { attributes: true, attributeFilter: ["disabled"] });
   mo.observe($("srcAgain"), { attributes: true, childList: true, characterData: true, subtree: true, attributeFilter: ["hidden"] });
   let saved = "";
   try { saved = sessionStorage.getItem("chc_page") || ""; } catch (e) { saved = ""; }
@@ -16632,11 +16671,10 @@ function syncAll() {
 }
 function updateSel() {
   const n = picked.size;
-  $("expSel").disabled = $("owSel").disabled = !n;
-  $("expSel").textContent = n ? `匯出勾選的 ${n} 人（壓縮檔）` : "匯出勾選的人";
-  $("owSel").textContent = n ? `產生 ${n} 份過負荷問卷（Word）` : "產生過負荷問卷（勾選的人）";
-  $("rpSel").disabled = !n;
-  $("rpSel").textContent = n ? `產生 ${n} 份呼吸防護問卷（Word）` : "產生呼吸防護問卷（勾選的人）";
+  $("selBar").classList.toggle("on", n > 0);
+  $("selActs").hidden = !n;
+  $("selCnt").textContent = n ? `已勾選 ${n} 人` : "勾選左邊的方框，可以一次處理好幾個人；點姓名看個人頁";
+  if (!n) $("selN").textContent = "";
   syncAll();
 }
 $("ckAll").addEventListener("change", (e) => {
@@ -17010,9 +17048,9 @@ async function makeOw(list) {
 const pickedList = () => state.keys.filter((k) => picked.has(k)).map((k) => state.people.get(k));
 $("expSel").addEventListener("click", () => run($("expSel"), $("selN"), () => exportPeople(pickedList())));
 // 下載這份名單：畫面上看得到的列（篩選後），順序照目前排序
-$("listXl").addEventListener("click", () => run($("listXl"), $("selN"), async () => {
-  const trs = [...$("rows").children].filter((tr) => !tr.hidden);
-  if (!trs.length) throw new Error("目前篩選沒有人");
+$("listXl").addEventListener("click", () => run($("listXl"), $("ivlMsg"), async () => {
+  const want = new Set(whoKeys("ivl")), trs = [...$("rows").children].filter((tr) => want.has(tr.dataset.k));
+  if (!trs.length) throw new Error("沒有選到人");
   const day = fmtDay(today()), roc = window.PRView.roc;
   const LVF = { 1: "E2EFDA", 2: "FFF2CC", 3: "FCE4D6", 4: "F8CBAD" };
   const RKF = { lv1: "E2EFDA", lv2: "FFF2CC", lv3: "FCE4D6", lv4: "F8CBAD" };
@@ -17060,14 +17098,13 @@ $("listXl").addEventListener("click", () => run($("listXl"), $("selN"), async ()
   ws.views = [{ state: "frozen", ySplit: 1, xSplit: 2 }];
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + trs.length, column: cols.length } };
   ws.addRow([]);
-  const n = ws.addRow([`產生日期 ${roc(day)}，共 ${trs.length} 人（照畫面上的篩選、排序）。本檔含個人健康資料，請妥善保管。`]);
+  const n = ws.addRow([`產生日期 ${roc(day)}，共 ${trs.length} 人（照人員清單的排序）。本檔含個人健康資料，請妥善保管。`]);
   ws.mergeCells(n.number, 1, n.number, cols.length); n.font = { size: 9, color: { argb: "FF595959" } };
   window.PRStats.fitWb(wb);
   const name = `人員面談總表_${roc(day)}.xlsx`;
   save(new Uint8Array(await wb.xlsx.writeBuffer()), name, XLSX_MIME);
   return `已下載 ${name}（${trs.length} 人）`;
 }));
-$("owSel").addEventListener("click", () => run($("owSel"), $("selN"), () => makeOw(pickedList())));
 // ---- 呼吸防護問卷：一人一份（帶好基本資料、健檢報告評估，跟個人頁的「空白問卷」一樣），合成一個 Word ----
 async function buildRpBatch(list, day) {
   const docs = [];
@@ -17120,15 +17157,76 @@ async function buildRpBatch(list, day) {
   base.file("word/numbering.xml", numXml);
   return base.generateAsync({ type: "uint8array", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
 }
-$("rpSel").addEventListener("click", () => run($("rpSel"), $("selN"), async () => {
-  const list = pickedList();
-  if (!list.length) throw new Error("請先勾選人員");
+async function makeRp(list) {
   const day = today();
   const bytes = await buildRpBatch(list, day);
   const name = list.length === 1 ? PR.rpFileName(list[0], day, true) : `呼吸生理評估調查表_${list.length}人_${rocOf(fmtDay(day))}.docx`;
   save(bytes, name, DOCX);
   return `已下載 ${name}（${list.length} 人，一人一份接著排，帶好基本資料和健檢報告評估；每個人後面都加了一面空白頁，可以直接印雙面）`;
-}));
+}
+// 貼上的工號、姓名 → 哪些人（hit）、找不到的、同名不只一人的
+function pasteMatch(text) {
+  const toks = [...new Set(String(text || "").split(/[\r\n\t,，、;；]+/).map((s) => s.normalize("NFKC").trim()).filter(Boolean))];
+  const byId = new Map(), byName = new Map();
+  for (const k of state.keys) {
+    const p = state.people.get(k);
+    for (const id of [p.id, ...(p.oldIds || [])]) if (id) byId.set(String(id).toUpperCase(), k);
+    const nm = (p.info.name || "").replace(/\s+/g, "");
+    if (nm) byName.set(nm, (byName.get(nm) || []).concat(k));
+  }
+  const hit = new Set(), miss = [], dup = [];
+  for (const t of toks) {
+    const id = t.toUpperCase().replace(/\s+/g, "");
+    if (byId.has(id)) { hit.add(byId.get(id)); continue; }
+    const ks = byName.get(t.replace(/\s+/g, ""));
+    if (ks && ks.length === 1) { hit.add(ks[0]); continue; }
+    if (ks && ks.length > 1) { dup.push(t); continue; }
+    if (/^(工號|職工編號|員工編號|姓名|編號|NO\.?|序號|NAME|ID)$/i.test(t) || /^\d{1,3}$/.test(t)) continue;   // 標題列、序號不算
+    miss.push(t);
+  }
+  return { toks, hit, miss, dup };
+}
+// ---- 左邊選單「問卷與報表」：產生問卷、人員面談總表 ----
+// 要哪些人：勾選的、清單上看得到的、管理範圍內全部在職的、貼上的名單
+function whoKeys(pre) {
+  const v = (document.querySelector(`input[name="${pre}Who"]:checked`) || {}).value, t = fmtDay(today());
+  if (v === "paste") return [...pasteMatch($(pre + "Paste").value).hit];
+  if (v === "all") return [...$("rows").children].map((tr) => tr.dataset.k).filter((k) => { const p = state.people.get(k); return p && !PR.hasLeft(p, t) && inScope(p); });
+  return [...$("rows").children].filter((tr) => (v === "sel" ? picked.has(tr.dataset.k) : !tr.hidden)).map((tr) => tr.dataset.k);
+}
+function whoInit(pre, def) {
+  const d = $(pre + "Dlg"), rows = [...$("rows").children], t = fmtDay(today());
+  const n = { sel: picked.size, vis: rows.filter((tr) => !tr.hidden).length, all: state.keys.filter((k) => { const p = state.people.get(k); return !PR.hasLeft(p, t) && inScope(p); }).length };
+  for (const k of Object.keys(n)) { d.querySelector(`[data-who="${k}"]`).textContent = n[k]; d.querySelector(`input[name="${pre}Who"][value="${k}"]`).disabled = !n[k]; }
+  d.querySelector('[data-who="flt"]').textContent = n.vis < rows.length ? "（照目前的搜尋、篩選）" : "";
+  const x = d.querySelector(`input[name="${pre}Who"][value="${def}"]`);
+  if (x && !x.disabled) x.checked = true;
+}
+function qsUi() {
+  const rp = document.querySelector('input[name="qsKind"]:checked').value === "rp", paste = document.querySelector('input[name="qsWho"]:checked');
+  $("qsDateBox").hidden = rp;
+  $("qsHint").textContent = rp ? "帶好基本資料和健檢報告評估；每個人後面加一面空白頁，可以直接印雙面。" : "填寫日期那天有電子問卷的人會直接填好，沒有的是空白問卷。";
+  const isP = !!paste && paste.value === "paste";
+  $("qsPaste").hidden = !isP;
+  const m = isP ? pasteMatch($("qsPaste").value) : null;
+  $("qsPasteMsg").className = m && (m.miss.length || m.dup.length) ? "status err" : "status";
+  $("qsPasteMsg").textContent = !m || !m.toks.length ? "" : `找到 ${m.hit.size} 人` + (m.dup.length ? `；同名不只一人，請改貼工號：${m.dup.join("、")}` : "") + (m.miss.length ? `；找不到：${m.miss.slice(0, 20).join("、")}${m.miss.length > 20 ? ` 等 ${m.miss.length} 筆` : ""}` : "");
+  const n = paste ? whoKeys("qs").length : 0;
+  $("qsGo").textContent = n ? `產生 ${n} 份（Word）` : "產生 Word"; $("qsGo").disabled = !n;
+}
+function qsDlgOpen() { $("qsMsg").textContent = ""; whoInit("qs", picked.size ? "sel" : "paste"); qsUi(); $("qsDlg").showModal(); }
+function ivlDlgOpen() { $("ivlMsg").textContent = ""; whoInit("ivl", picked.size ? "sel" : "vis"); $("ivlDlg").showModal(); }
+for (const id of ["qsDlg", "ivlDlg"]) $(id).addEventListener("click", (e) => { if (e.target === $(id) || e.target.closest("[data-hy-close]")) $(id).close(); });
+$("qsDlg").addEventListener("change", qsUi);
+$("qsPaste").addEventListener("input", qsUi);
+$("qsOpen").addEventListener("click", qsDlgOpen); $("qsSel").addEventListener("click", qsDlgOpen);
+$("ivlOpen").addEventListener("click", ivlDlgOpen); $("ivlSel").addEventListener("click", ivlDlgOpen);
+$("qsGo").addEventListener("click", async () => {
+  const list = whoKeys("qs").map((k) => state.people.get(k)), rp = document.querySelector('input[name="qsKind"]:checked').value === "rp";
+  await run($("qsGo"), $("qsMsg"), () => { if (!list.length) throw new Error("沒有選到人"); return rp ? makeRp(list) : makeOw(list); });
+  qsUi();
+});
+$("selClear").addEventListener("click", () => { picked.clear(); for (const tr of $("rows").children) tr.querySelector("input").checked = false; updateSel(); });
 // ---- 貼上名單勾選：從 Excel 複製一欄（或幾欄）工號、姓名，貼上就勾好 ----
 $("pastePick").addEventListener("click", () => {
   let dlg = document.getElementById("pasteDlg");
@@ -17142,25 +17240,8 @@ $("pastePick").addEventListener("click", () => {
     document.body.appendChild(dlg);
     $("pasteCancel").addEventListener("click", () => dlg.close());
     $("pasteGo").addEventListener("click", () => {
-      const toks = [...new Set($("pasteTxt").value.split(/[\r\n\t,，、;；]+/).map((s) => s.normalize("NFKC").trim()).filter(Boolean))];
+      const { toks, hit, miss, dup } = pasteMatch($("pasteTxt").value);
       if (!toks.length) { $("pasteMsg").className = "status err"; $("pasteMsg").textContent = "還沒有貼上名單"; return; }
-      const byId = new Map(), byName = new Map();
-      for (const k of state.keys) {
-        const p = state.people.get(k);
-        for (const id of [p.id, ...(p.oldIds || [])]) if (id) byId.set(String(id).toUpperCase(), k);
-        const nm = (p.info.name || "").replace(/\s+/g, "");
-        if (nm) byName.set(nm, (byName.get(nm) || []).concat(k));
-      }
-      const hit = new Set(), miss = [], dup = [];
-      for (const t of toks) {
-        const id = t.toUpperCase().replace(/\s+/g, "");
-        if (byId.has(id)) { hit.add(byId.get(id)); continue; }
-        const ks = byName.get(t.replace(/\s+/g, ""));
-        if (ks && ks.length === 1) { hit.add(ks[0]); continue; }
-        if (ks && ks.length > 1) { dup.push(t); continue; }
-        if (/^(工號|職工編號|員工編號|姓名|編號|NO\.?|序號|NAME|ID)$/i.test(t) || /^\d{1,3}$/.test(t)) continue;   // 標題列、序號不算
-        miss.push(t);
-      }
       if ($("pasteClear").checked) picked.clear();
       for (const k of hit) picked.add(k);
       for (const tr of $("rows").children) tr.querySelector("input").checked = picked.has(tr.dataset.k);
@@ -22615,7 +22696,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1450";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1545";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -22646,6 +22727,7 @@ function hyDlg(id, title, sub, icon, bodyHtml) {
 // 備份：加入的資料夾、紀錄資料夾整份打包成「一個檔」，存到你選的位置（例如隨身碟）
 //   預設加密碼 → .chcbak（AES-GCM，跟原本的加密備份同一種）；不加密 → .zip
 // 還原：選備份檔（.chcbak 要輸入密碼）→ 選要放回去的資料夾；已經有的同名同大小檔跳過，不會蓋掉
+const BK_OWN = /^HealthYou(備份|外出資料包|平板帶回)_.*\.(chcbak|zip|hyout|hyback)$/i;      // 平台自己產生的檔：不再備份一次
 const BK_SKIP = ["thumbs.db", "desktop.ini", ".ds_store"];
 const BK_KEY = "backup-dir", BK_LAST = "chc_backup_last", BK_DAYS = 7;
 const BK_TEXT = /\.(json|txt|csv|html?|xml)$/i;
@@ -22681,7 +22763,7 @@ async function bkZipDir(zip, d, pre, P, depth) {
   const list = [];
   try { for await (const h of d.values()) list.push(h); } catch (e) { P.fail.push(`${pre}／（資料夾讀不到）`); return; }
   for (const h of list) {
-    if (h.name.startsWith(".") || h.name.startsWith("~$") || BK_SKIP.includes(h.name.toLowerCase())) continue;
+    if (h.name.startsWith(".") || h.name.startsWith("~$") || BK_SKIP.includes(h.name.toLowerCase()) || (h.kind === "file" && BK_OWN.test(h.name))) continue;
     if (h.kind === "directory") { if (h.name !== "_舊版" && depth < 12) await bkZipDir(zip, h, `${pre}/${h.name}`, P, depth + 1); continue; }
     await bkZipFile(zip, h, `${pre}/${h.name}`, P);
   }
@@ -22711,7 +22793,7 @@ async function bkBackup(ask) {
   if (!dirs.length && !files.length) throw Object.assign(new Error("還沒有加入任何資料夾或檔案，沒有東西可以備份"), { notice: true });
   for (const h of dirs.concat(files)) if (!(await permOK(h, "read", true))) throw Object.assign(new Error(`沒有讀取「${h.name}」的權限，請按允許後再備份一次`), { notice: true });
   const top = await bkTarget(ask);
-  if (await bkInside(top, dirs)) { await idbHandle([], BK_KEY); throw Object.assign(new Error("備份位置不能放在要備份的資料夾裡面，請按「換備份位置」選別的地方，例如隨身碟"), { notice: true }); }
+  const inside = await bkInside(top, dirs);          // 放在要備份的資料夾裡也可以：平台自己的備份檔、外出包不會再包進去
   const enc = $("bkEnc").checked;
   let pw = "";
   if (enc) {
@@ -22732,7 +22814,7 @@ async function bkBackup(ask) {
   try { localStorage.setItem(BK_LAST, new Date().toISOString()); } catch (e) { /* */ }
   try { await bkWrite(); } catch (e) { console.warn(e); }          // 日期也寫進紀錄資料夾：瀏覽器資料被清掉也記得
   hyTodayRender(); hySideBadges(); bkHead();
-  return `備份好了：${P.n} 個檔，存成「${top.name}／${name}」（${bkSize(bytes.length)}${enc ? "，有密碼" : "，沒有密碼"}）。舊的備份不會自動刪，空間不夠時自己刪最舊的。` + bkFailTxt(P);
+  return `備份好了：${P.n} 個檔，存成「${top.name}／${name}」（${bkSize(bytes.length)}${enc ? "，有密碼" : "，沒有密碼"}）。舊的備份不會自動刪，空間不夠時自己刪最舊的。` + (inside ? "\n（這個位置跟原本的資料在一起，資料夾整個不見時備份也會不見，有空可以另外複製一份到別的地方。）" : "") + bkFailTxt(P);
 }
 async function bkRestore(file) {
   const msg = $("rsMsg");
