@@ -2009,7 +2009,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cal-line .cal-show { display: inline-flex; }
 .cal-line .cal-nav #calMonth { min-width: 6.6em; }
 .cal-line .cal-sp { flex: 1 0 0; }
-@media (min-width: 1241px) { .cal-line { gap: 7px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 3px; } .cal-line .cal-show .cal-tg { gap: 5px; padding-left: 5px; padding-right: 5px; font-size: 13.5px; } .cal-line .btn { padding-left: 10px; padding-right: 10px; } }
+@media (min-width: 1241px) { .cal-line { gap: 7px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 3px; } .cal-line .cal-show .cal-tg { gap: 4px; padding-left: 4px; padding-right: 4px; font-size: 13px; } .cal-line .btn { padding-left: 10px; padding-right: 10px; } }
 .cal-tg { position: relative; padding: 5px 7px; border-color: transparent; background: transparent; border-radius: 8px; }
 .cal-tg:hover { background: var(--panel); border-color: var(--line); }
 .cal-tg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -2022,12 +2022,14 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cal-tg:has(input:not(:checked)) i { background: transparent; border-color: #b8c1ca; }
 .cal-tg:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
 #apptPage .appt-bar #apptStatus:empty { display: none; }
-@media (max-width: 1240px) { .cal-line { gap: 5px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 2px; } .cal-tg { font-size: 12.5px; padding: 4px 3px; gap: 4px; } .cal-tg i { width: 14px; height: 14px; } .cal-line .btn { font-size: 12.5px; padding-left: 7px; padding-right: 7px; } .cal-line .cal-nav #calMonth { font-size: 15px; min-width: 6.2em; } }
-@media (max-width: 1060px) { .cal-line { gap: 3px; } .cal-tg { font-size: 12px; padding: 4px 2px; gap: 3px; } .cal-line .btn { font-size: 12px; padding-left: 5px; padding-right: 5px; } .cal-line .cal-nav #calMonth { font-size: 14px; min-width: 5.8em; } }
+@media (max-width: 1240px) { .cal-line { gap: 5px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 2px; } .cal-tg { font-size: 12px; padding: 4px 2px; gap: 3px; } .cal-tg i { width: 14px; height: 14px; } .cal-line .btn { font-size: 12.5px; padding-left: 6px; padding-right: 6px; } .cal-line .cal-nav #calMonth { font-size: 15px; min-width: 6.2em; } }
+@media (max-width: 1060px) { .cal-line { gap: 3px; } .cal-tg { font-size: 11.5px; padding: 4px 1px; gap: 3px; } .cal-tg i { width: 12px; height: 12px; } .cal-line .btn { font-size: 12px; padding-left: 5px; padding-right: 5px; } .cal-line .cal-nav #calMonth { font-size: 14px; min-width: 5.8em; } }
 @media (max-width: 900px) { .cal-line { flex-wrap: wrap; } .cal-line .cal-show { flex: 1 1 100%; order: 3; flex-wrap: wrap; } .cal-tg { font-size: 14px; padding: 5px 7px; } }
 @media (max-width: 640px) { .cal-top { justify-content: center; } .cal-who { display: none; } }
 .day-h-vis { color: var(--brand); }
 .day-h-note { color: #2f6b45; }
+.day-h-f8 { color: #7a5230; } .day-h-f8 .btn { float: right; margin-top: -3px; }
+.cal-it.cal-f8, .cal-cnt.cal-cnt-f8 { background: #f0e4d4; color: #6b4626; } .cal-it.cal-f8 { font-weight: 600; } .cal-tg-f8 { --tb: #f0e4d4; --tc: #a9794c; }
 :root { --nt: #4A5568; --nt-bg: #E7EAEF; } @media (prefers-color-scheme: dark) { :root { --nt: #C3CBD8; --nt-bg: #353D4A; } }
 .cal-it.cal-note { background: #f1f9f3; color: #24543a; box-shadow: inset 0 0 0 1px #a9d3b6; font-weight: 600; } .cal-it.cal-note.blk { background: #cdead5; color: #1d4a31; box-shadow: inset 4px 0 0 #4c9c69; padding-left: 9px; }
 .cal-tg-note { --tb: #4c9c69; --tc: #cdead5; } .cal-cnt.cal-cnt-note { background: #cdead5; color: #1d4a31; }
@@ -2072,6 +2074,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 #calShare { margin-left: auto; } #calShare + .win-x { margin-left: 0; }
 .cs-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; } .cs-row label { display: grid; gap: 4px; font-weight: 600; }
 .cs-ck { display: flex; gap: 9px; align-items: flex-start; margin: 0 0 10px; cursor: pointer; } .cs-ck input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; }
+.cs-url { margin: 8px 0 0; font-size: 13.5px; overflow-wrap: anywhere; user-select: all; } .cs-url:empty { display: none; }
 .cs-ck small { display: block; color: var(--muted); font-size: 13px; }
 #csPrev { width: min(1180px, calc(100vw - 24px)); height: calc(100vh - 32px); max-height: none; padding: 0; border: 0; border-radius: 14px; overflow: hidden; }
 #csPrev[open] { display: flex; flex-direction: column; } #csPrev .dlg-bar { display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); } #csPrev .dlg-bar .sp { flex: 1; } #csPrev iframe { flex: 1; border: 0; width: 100%; background: #fff; }
@@ -2348,7 +2351,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 
   <section id="apptPage" class="win" hidden>
    <div class="win-box" role="dialog" aria-modal="true" aria-labelledby="apptTitle" tabindex="-1">
-    <div class="win-head"><b class="win-title" id="apptTitle">月曆：預約、臨場、工作註記、追蹤到期</b>
+    <div class="win-head"><b class="win-title" id="apptTitle">月曆：預約、臨場、附表八、工作註記、追蹤到期</b>
       <button type="button" class="btn" id="calShare" title="做一個只能看的月曆檔給主管、護理長：沒有健康總覽和健康諮詢紀錄">分享月曆</button>
       <button type="button" class="btn win-x" id="apptBack">關閉 <span aria-hidden="true">✕</span></button></div>
     <div class="win-body">
@@ -2363,6 +2366,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
       <span class="cal-show" role="group" aria-label="月曆上顯示">
         <label class="cal-tg cal-tg-vd" title="按一下顯示或隱藏"><input type="checkbox" id="calShowVisD" checked><i aria-hidden="true"></i>職醫臨場</label>
         <label class="cal-tg cal-tg-vn" title="按一下顯示或隱藏"><input type="checkbox" id="calShowVisN" checked><i aria-hidden="true"></i>職護臨場</label>
+        <label class="cal-tg cal-tg-f8" title="按一下顯示或隱藏"><input type="checkbox" id="calShowF8" checked><i aria-hidden="true"></i>附表八</label>
         <label class="cal-tg cal-tg-note" title="按一下顯示或隱藏"><input type="checkbox" id="calShowNote" checked><i aria-hidden="true"></i>工作註記</label>
         <label class="cal-tg cal-tg-appt" title="按一下顯示或隱藏"><input type="checkbox" id="calShowAppt" checked><i aria-hidden="true"></i>預約</label>
         <label class="cal-tg cal-tg-due" title="按一下顯示或隱藏"><input type="checkbox" id="calShowDue" checked><i aria-hidden="true"></i>追蹤到期</label>
@@ -21532,7 +21536,7 @@ function dueAll() {
   return out;
 }
 const roc = (s) => rocOf(s);
-let calShow = { note: true, visD: true, visN: true, appt: true, due: true, rec: true, nb: true };
+let calShow = { f8: true, note: true, visD: true, visN: true, appt: true, due: true, rec: true, nb: true };
 try { const v = JSON.parse(localStorage.getItem("chc_cal_show") || "null"); if (v && typeof v === "object") calShow = Object.assign(calShow, v.vis === false && v.visD === undefined ? { visD: false, visN: false } : {}, v); } catch (e) { /* 存不了就用預設 */ }
 // 月曆上的「諮詢／追蹤紀錄」：個人頁打的紀錄（健康諮詢、標記已追蹤、過負荷問卷、人因性危害的問卷／評估），照紀錄上的日期；
 // 離職的人也列（是過去做過的事）。從 Excel 匯入的過負荷問卷不列（那是填問卷的日子，不是面談）
@@ -21777,22 +21781,23 @@ function renderCal() {
     const apDone = new Set((apDay.get(iso) || []).map((a) => a.p.id));   // 這天有預約、而且已經完成的人
     // 已完成的預約：那個人那天已經有綠色的「已完成紀錄」就不重複顯示
     const list = (byDay.get(iso) || []).filter((a) => !(a.status === "完成" && recHere.has(a.p.id))), dues = byPerson(dueDay.get(iso) || []), recs = byPerson(recDay.get(iso) || []), nbs = byPerson(nbDay.get(iso) || []);
-    const notes = calShow.note ? noteOn(iso) : [], nAll = list.length + nbs.length + recs.length + dues.length + notes.length, vs = visDay.get(iso) || [];
-    const visBy = VIS_BY.filter((by) => vs.some((v) => v.by === by)), room = 4;
+    const notes = calShow.note ? noteOn(iso) : [], f8s = calShow.f8 ? f8On(iso) : [], nF = f8s.length ? 1 : 0, nAll = nF + list.length + nbs.length + recs.length + dues.length + notes.length, vs = visDay.get(iso) || [];
+    const visBy = VIS_BY.filter((by) => vs.some((v) => v.by === by)), room = 4 - nF;
     // 每格固定行數：先每一種各放一筆（預約、到期、繳回、已完成），還有位子再照順序補；放不下的寫「還有幾筆」
     const len = [list.length, dues.length, nbs.length, recs.length, notes.length], got = [0, 0, 0, 0, 0], turn = [4, 0, 1, 2, 3];      // 工作註記排最前面
-    for (let left = nAll > room ? room - 1 : nAll, any = true; left > 0 && any;) { any = false; for (const q of turn) if (left > 0 && got[q] < len[q]) { got[q]++; left--; any = true; } }
+    for (let left = nAll - nF > room ? room - 1 : nAll - nF, any = true; left > 0 && any;) { any = false; for (const q of turn) if (left > 0 && got[q] < len[q]) { got[q]++; left--; any = true; } }
     const [nA, nD, nN, nR, nW] = got;
     const cls = ["cal-d", +iso.slice(5, 7) !== m ? "out" : "", iso === t ? "today" : "", iso === calSel ? "sel" : "", i % 7 === 0 || i % 7 === 6 ? "wkend" : "", visBy.includes("職醫") && visBy.includes("職護") ? "vis-both" : visBy.includes("職醫") ? "vis-doc" : visBy.includes("職護") ? "vis-nurse" : ""].filter(Boolean).join(" ");
-    h += `<button type="button" class="${cls}" data-cal="${iso}" aria-pressed="${iso === calSel}" aria-label="${rocOf(iso)}（${wdOf(iso)}）${vs.length ? `，臨場：${visBy.join("、")}` : ""}${notes.length ? `，工作註記：${esc(notes.map(noteTip).join("；"))}` : ""}${list.length ? `，預約 ${list.length} 位` : ""}${nbs.length ? `，追蹤單繳回 ${nbs.length} 人` : ""}${recs.length ? `，已完成紀錄 ${recs.length} 人` : ""}${dues.length ? `，追蹤到期 ${dues.length} 人` : ""}">` +
-      `<span class="cal-top"${vs.length ? ` title="臨場：${esc(visRows(iso).map((x) => `${visTime(x)} ${x.units.join("、")}（${x.bys.join("、")}）`).join("\n"))}"` : ""}><span class="cal-n">${+iso.slice(8)}</span>${vs.length ? `<span class="cal-who">${esc(visBy.join("・"))}</span>` : ""}</span>` + (nAll ? `<span class="cal-cnts">${notes.length ? `<span class="cal-cnt cal-cnt-note">${notes.length}</span>` : ""}${list.length ? `<span class="cal-cnt">${list.length}</span>` : ""}${nbs.length ? `<span class="cal-cnt cal-cnt-nb">${nbs.length}</span>` : ""}` +
+    h += `<button type="button" class="${cls}" data-cal="${iso}" aria-pressed="${iso === calSel}" aria-label="${rocOf(iso)}（${wdOf(iso)}）${vs.length ? `，臨場：${visBy.join("、")}` : ""}${nF ? `，附表八 ${f8s.length} 份` : ""}${notes.length ? `，工作註記：${esc(notes.map(noteTip).join("；"))}` : ""}${list.length ? `，預約 ${list.length} 位` : ""}${nbs.length ? `，追蹤單繳回 ${nbs.length} 人` : ""}${recs.length ? `，已完成紀錄 ${recs.length} 人` : ""}${dues.length ? `，追蹤到期 ${dues.length} 人` : ""}">` +
+      `<span class="cal-top"${vs.length ? ` title="臨場：${esc(visRows(iso).map((x) => `${visTime(x)} ${x.units.join("、")}（${x.bys.join("、")}）`).join("\n"))}"` : ""}><span class="cal-n">${+iso.slice(8)}</span>${vs.length ? `<span class="cal-who">${esc(visBy.join("・"))}</span>` : ""}</span>` + (nAll ? `<span class="cal-cnts">${nF ? `<span class="cal-cnt cal-cnt-f8">${f8s.length}</span>` : ""}${notes.length ? `<span class="cal-cnt cal-cnt-note">${notes.length}</span>` : ""}${list.length ? `<span class="cal-cnt">${list.length}</span>` : ""}${nbs.length ? `<span class="cal-cnt cal-cnt-nb">${nbs.length}</span>` : ""}` +
         `${recs.length ? `<span class="cal-cnt cal-cnt-rec">${recs.length}</span>` : ""}${dues.length ? `<span class="cal-cnt cal-cnt-due">${dues.length}</span>` : ""}</span>` : "") +
+      (nF ? `<span class="cal-it cal-f8" title="${esc(f8s.map((x) => `附表八：${x.time ? `${x.time} ` : ""}${x.co}`).join("\n"))}">${esc(f8Tag(f8s))}</span>` : "") +
       notes.slice(0, nW).map((x) => `<span class="cal-it cal-note${x.block ? " blk" : ""}" title="${esc(noteTip(x))}">${x.block ? "✕ " : ""}${esc(x.title)}</span>`).join("") +
       list.slice(0, nA).map((a) => `<span class="cal-it${a.status === "完成" ? " done" : ""}">${a.status === "完成" ? "✓ " : ""}${esc(a.time)} ${esc(a.p.info.name || a.p.id)}</span>`).join("") +
       nbs.slice(0, nN).map((g) => calMark("cal-nb", g, "繳回")).join("") +
       recs.slice(0, nR).map((g) => apDone.has(g.p.id) ? calMark("cal-rec cal-ap", g, "", "✓ ") : calMark("cal-rec", g)).join("") +
       dues.slice(0, nD).map((g) => calMark("cal-due", g)).join("") +
-      (nAll > nA + nN + nR + nD + nW ? `<span class="cal-more">還有 ${nAll - nA - nN - nR - nD - nW} 筆</span>` : "") + `</button>`;
+      (nAll > nF + nA + nN + nR + nD + nW ? `<span class="cal-more">還有 ${nAll - nF - nA - nN - nR - nD - nW} 筆</span>` : "") + `</button>`;
   }
   $("cal").innerHTML = h + "</div>";
   renderApptDay();
@@ -21843,6 +21848,7 @@ function renderApptDay() {
     `<button type="button" class="btn small" data-note-new="${esc(iso)}">新增註記</button></span></div>` +
     (calShow.note ? noteDayHtml(iso) : "") +
     ((calShow.visD || calShow.visN) && typeof visDayHtml === "function" ? visDayHtml(iso) : "") +
+    (calShow.f8 ? f8DayHtml(iso) : "") +
     (calShow.appt ? `<h3 class="day-h">預約 <span class="muted">${act.length ? `${act.length} 位` : "沒有預約"}</span></h3>` +
       (act.length ? `<ul class="appt-list">${act.map((a) => apptLi(a, true)).join("")}</ul>` : "") +
       (can.length ? `<details class="appt-cancel"><summary>已取消 ${can.length} 筆</summary><ul class="appt-list">${can.map((a) => apptLi(a, true)).join("")}</ul></details>` : "") : "") +
@@ -22123,7 +22129,7 @@ function apptClick(e) {
   if (b.dataset.noteEdit) noteDialog({ rid: b.dataset.noteEdit });
 }
 $("apptPage").addEventListener("click", apptClick);
-for (const [id, key] of [["calShowVisD", "visD"], ["calShowVisN", "visN"], ["calShowNote", "note"], ["calShowAppt", "appt"], ["calShowDue", "due"], ["calShowRec", "rec"], ["calShowNb", "nb"]]) {
+for (const [id, key] of [["calShowVisD", "visD"], ["calShowVisN", "visN"], ["calShowF8", "f8"], ["calShowNote", "note"], ["calShowAppt", "appt"], ["calShowDue", "due"], ["calShowRec", "rec"], ["calShowNb", "nb"]]) {
   $(id).checked = calShow[key];
   $(id).addEventListener("change", () => { calShow[key] = $(id).checked; try { localStorage.setItem("chc_cal_show", JSON.stringify(calShow)); } catch (e) { /* 不記也沒關係 */ } renderCal(); });
 }
@@ -22758,7 +22764,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1910";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1930";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24251,31 +24257,12 @@ function visAll() {
     return { rid: rec["編號"], rec, date: String(rec["日期"] || ""), by: c["人員"] === "職醫" ? "職醫" : "職護", name: String(c["姓名"] || ""),
       units: Array.isArray(c["單位"]) ? c["單位"].map(String) : c["單位"] ? [String(c["單位"])] : [], start: String(c["開始"] || ""), end: String(c["結束"] || ""), note: String(c["備註"] || "") };
   }).filter((v) => /^\d{4}-\d{2}-\d{2}$/.test(v.date));
-  visFromF8(out);
   out.sort((a, b) => (`${a.date} ${a.start} ${a.by}` < `${b.date} ${b.start} ${b.by}` ? -1 : 1));
   state._vis = out;
   return out;
 }
-// 寫過附表八的日子也是臨場：照執行日期、勾的執行人員、時間帶進來（同一天、同一個人員、同一個單位已經有臨場安排的不重複；
-// 同一天幾個單位、時間一樣的合成一筆）。f8＝附表八的編號 [[單位, 編號], …]
 const visHm = (h, m) => { const a = String(h || "").trim(), b = String(m || "").trim() || "0"; return /^\d{1,2}$/.test(a) && /^\d{1,2}$/.test(b) && +a < 24 && +b < 60 ? `${pad2(+a)}:${pad2(+b)}` : ""; };
-function visFromF8(out) {
-  const planned = out.slice(), got = new Map();
-  for (const { rec } of f8Recs()) {
-    const c = rec["內容"] || {}, date = String(rec["日期"] || "").slice(0, 10), unit = String(c.company || "").trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
-    const bys = [c.s_doc === true && "職醫", c.s_nurse === true && "職護"].filter(Boolean);
-    for (const by of bys.length ? bys : ["其他人員"]) {
-      if (planned.some((v) => v.date === date && (v.by === by || by === "其他人員") && (!unit || !v.units.length || v.units.includes(unit)))) continue;
-      const start = visHm(c.t1h, c.t1m), end = visHm(c.t2h, c.t2m), key = [date, by, start, end].join("|");
-      let v = got.get(key);
-      if (!v) { v = { rid: "", rec: null, date, by, name: "", units: [], start, end, note: "", f8: [] }; got.set(key, v); out.push(v); }
-      if (unit && !v.units.includes(unit)) v.units.push(unit);
-      v.f8.push([unit, rec["編號"]]);
-    }
-  }
-}
-const visTime = (v) => (v.start ? `${v.start}${v.end ? `–${v.end}` : ""}` : v.f8 ? "（沒填時間）" : "（時間未定）");
+const visTime = (v) => (v.start ? `${v.start}${v.end ? `–${v.end}` : ""}` : "（時間未定）");
 const visWho = (v) => `${v.by}${v.name ? ` ${v.name}` : ""}`;
 // 預約面談時：這天有沒有臨場
 function visHint(iso, by) {
@@ -24284,36 +24271,22 @@ function visHint(iso, by) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return "";
   const day = visAll().filter((v) => v.date === iso), mine = day.filter((v) => v.by === by);
   if (mine.length) return `這天${by}臨場：${mine.map((v) => `${visTime(v)}${v.units.length ? `（${v.units.join("、")}）` : ""}`).join("；")}`;
-  const uses = visAll().some((v) => v.by === by && !v.f8);
+  const uses = visAll().some((v) => v.by === by);
   if (by === "職醫" || uses) { if (el) el.classList.add("none"); return `這天沒有安排${by}臨場${day.length ? `（有${[...new Set(day.map((v) => v.by))].join("、")}臨場）` : ""}`; }
   return "";
 }
-// 這一天的臨場 → 一份附表八一列（執行人員寫在同一列）；先填的「臨場安排」併進那份附表八，不另外列
-// 還沒寫附表八的安排：同一時間、同一單位的職醫、職護也合成一列
-// 月曆上要不要顯示：職醫、職護分開開關（附表八沒勾醫護的「其他人員」：有開一個就顯示）
+// 臨場服務只看自己安排的（「新增臨場」），跟附表八分開：寫了附表八不會變成臨場，排了臨場也不會變成附表八
 const visOn = (by) => (by === "職醫" ? calShow.visD : by === "職護" ? calShow.visN : calShow.visD || calShow.visN);
 const VIS_BY = ["職醫", "職護", "其他人員"];
 function visRows(iso) {
   const unitOf = (c) => { const n = String(c || "").trim(), u = (window.hyUnits ? window.hyUnits() : []).find((x) => String(x.s).trim() === n || String(x.f || "").trim() === n); return u ? String(u.s).trim() : n; };
+  // 同一時間、同一單位的職醫、職護合成一列
   const rows = [], byId = new Map();
-  for (const { rec } of f8Recs()) {
-    if (String(rec["日期"] || "").slice(0, 10) !== iso) continue;
-    const c = rec["內容"] || {}, bys = [c.s_doc === true && "職醫", c.s_nurse === true && "職護"].filter(Boolean);
-    const row = { f8: rec["編號"], units: [unitOf(c.company)].filter(Boolean), start: visHm(c.t1h, c.t1m), end: visHm(c.t2h, c.t2m), bys: bys.length ? bys : ["其他人員"], plans: [], miss: [] };
-    rows.push(row); byId.set(row.f8, row);
-  }
-  const f8rows = rows.slice();
   for (const v of visAll()) {
-    if (v.date !== iso || v.f8) continue;
-    const us = v.units.map(unitOf), hit = f8rows.filter((x) => !us.length || !x.units.length || x.units.some((u) => us.includes(u)));
-    // 同一單位一天有好幾份（上午、下午）：併到時間重疊的那份
-    const take = hit.filter((x) => !v.start || !v.end || !x.start || !x.end || (v.start < x.end && x.start < v.end));
-    for (const x of take.length ? take : hit.slice(0, 1)) { x.plans.push(v); if (!x.bys.includes(v.by) && !x.miss.includes(v.by)) x.miss.push(v.by); }
-    const left = us.filter((u) => !hit.some((x) => !x.units.length || x.units.includes(u)));
-    if (hit.length && !left.length) continue;
-    const units = hit.length ? left : us, key = `${v.start}|${v.end}|${units.join("、")}`;
+    if (v.date !== iso) continue;
+    const units = v.units.map(unitOf), key = `${v.start}|${v.end}|${units.join("、")}`;
     let row = byId.get(key);
-    if (!row) { row = { f8: "", units, start: v.start, end: v.end, bys: [], plans: [], miss: [] }; byId.set(key, row); rows.push(row); }
+    if (!row) { row = { units, start: v.start, end: v.end, bys: [], plans: [] }; byId.set(key, row); rows.push(row); }
     if (!row.bys.includes(v.by)) row.bys.push(v.by);
     row.plans.push(v);
   }
@@ -24324,7 +24297,7 @@ function visRows(iso) {
 // 只有職護的也一樣合在一起，跟有職醫的分開
 function visGroups(rows) {
   const nm = (x, by) => [...new Set(x.plans.filter((v) => v.by === by && v.name.trim()).map((v) => v.name.replace(/\s+/g, "")))].sort().join("、");
-  const lead = (x) => (x.bys.includes("職醫") || (!x.f8 && x.miss.includes("職醫")) ? "職醫" : x.bys.includes("職護") ? "職護" : "其他人員");
+  const lead = (x) => (x.bys.includes("職醫") ? "職醫" : x.bys.includes("職護") ? "職護" : "其他人員");
   const named = {}, m = new Map();
   for (const x of rows) { const by = lead(x), n = nm(x, by); if (n) (named[by] = named[by] || new Set()).add(n); }
   for (const x of rows) {
@@ -24336,22 +24309,20 @@ function visGroups(rows) {
 }
 // 右邊這一天的臨場
 function visDayHtml(iso) {
-  const groups = visGroups(visRows(iso).filter((x) => x.bys.concat(x.miss).some(visOn)));
+  const groups = visGroups(visRows(iso).filter((x) => x.bys.some(visOn)));
   const whoOf = (xs) => VIS_BY.filter((by) => xs.some((x) => x.bys.includes(by))).map((by) => {
     const n = [...new Set(xs.flatMap((x) => x.plans).filter((v) => v.by === by && v.name.trim()).map((v) => v.name.trim()))].join("、");
     return `${by}${n ? ` ${n}` : ""}`;
   }).join("、");
-  const btns = (x) => (x.f8 ? `<button type="button" class="btn small" data-vis-f8="|${esc(x.units.join())}|${esc(x.f8)}">看附表八</button>`
-    : (x.units.length ? x.units : [""]).map((u) => `<button type="button" class="btn small" data-vis-f8="${esc(x.plans[0].rid)}|${esc(u)}|">寫附表八${x.units.length > 1 ? `（${esc(u)}）` : ""}</button>`).join("")) +
+  const btns = (x) =>
     x.plans.filter((v, i, a) => !a.slice(0, i).some((y) => y.by !== v.by && visSame(y, v))).map((v, i, a) => `<button type="button" class="btn small" data-vis-edit="${esc(v.rid)}">修改安排${a.length > 1 ? `（${esc(v.by)}）` : ""}</button>`).join("");
-  const more = (x) => (x.miss.length ? `<div class="appt-note muted">有安排${esc(x.miss.join("、"))}，附表八沒有勾</div>` : "") +
-    [...new Set(x.plans.map((v) => v.note).filter(Boolean))].map((n) => `<div class="appt-note muted">${esc(n)}</div>`).join("");
+  const more = (x) => [...new Set(x.plans.map((v) => v.note).filter(Boolean))].map((n) => `<div class="appt-note muted">${esc(n)}</div>`).join("");
   const unit = (x) => esc(x.units.join("、") || "（沒選單位）");
   const li = (xs) => {
     const x0 = xs[0], who = whoOf(xs);
     if (xs.length === 1) return `<li class="appt-it g-it vis-it"><div class="appt-main"><div class="appt-who"><b>${esc(visTime(x0))}</b> ${unit(x0)}</div>` +
       `<div class="appt-what">${esc(who)}</div>${more(x0)}<div class="appt-btns">${btns(x0)}</div></div></li>`;
-    const ss = xs.map((x) => x.start).filter(Boolean).sort(), es = xs.map((x) => x.end).filter(Boolean).sort(), all = { start: ss[0] || "", end: es[es.length - 1] || "", f8: x0.f8 };
+    const ss = xs.map((x) => x.start).filter(Boolean).sort(), es = xs.map((x) => x.end).filter(Boolean).sort(), all = { start: ss[0] || "", end: es[es.length - 1] || "" };
     return `<li class="appt-it g-it vis-it"><div class="appt-main"><div class="appt-who"><b>${esc(visTime(all))}</b> ${esc(who)}</div>` +
       xs.map((x) => `<div class="vis-u"><div class="vis-un"><b>${unit(x)}</b> <span class="num">${esc(visTime(x))}</span>${whoOf([x]) !== who && x.bys.length < VIS_BY.filter((by) => xs.some((y) => y.bys.includes(by))).length ? ` <span class="muted">只有${esc(x.bys.join("、"))}</span>` : ""}</div>` +
         `${more(x)}<div class="appt-btns">${btns(x)}</div></div>`).join("") + `</div></li>`;
@@ -24359,15 +24330,23 @@ function visDayHtml(iso) {
   return `<h3 class="day-h day-h-vis">臨場服務 <span class="muted">${groups.length ? `${groups.length} 筆` : "沒有"}</span></h3>` +
     (groups.length ? `<ul class="appt-list vis-list">${groups.map(li).join("")}</ul>` : "");
 }
-// 寫／看這天的附表八：日期、單位、執行人員（這天有臨場的醫師、護理人員都勾）先帶好
-function visOpenF8(arg) {
-  const [rid, unit, f8id] = String(arg).split("|");
-  const v = visAll().find((x) => x.rid === rid);
-  if (!v && !f8id) return;
-  if (f8id) { const hit = f8Recs().find((x) => x.rec["編號"] === f8id); pop({ tab: "f8", rid: f8id }, () => openEditor("f8", null, hit ? hit.rec : null)); return; }
-  const day = visAll().filter((x) => x.date === v.date && (!unit || !x.units.length || x.units.includes(unit)));
-  const staff = [...new Set(day.filter((x) => x.by !== "其他人員").map((x) => (x.by === "職醫" ? "s_doc" : "s_nurse")))];
-  pop({ tab: "f8", vdate: v.date, vco: unit, vstaff: staff.join(",") }, () => openEditor("f8", null, null, { date: v.date, co: unit, staff }));
+// ---------- 附表八（月曆上自己一類，跟臨場服務分開）----------
+const f8On = (iso) => f8Recs().filter((x) => String(x.rec["日期"] || "").slice(0, 10) === iso).map(({ rec }) => {
+  const c = rec["內容"] || {}, start = visHm(c.t1h, c.t1m), end = visHm(c.t2h, c.t2m);
+  return { id: rec["編號"], rec, co: String(c.company || "").trim() || hyCo(), time: start ? `${start}${end ? `–${end}` : ""}` : "",
+    who: F8_STAFF.filter(([k]) => c[k] === true && k !== "s_rel").map(([, l]) => l.replace("勞工健康服務之", "")).join("、") };
+}).sort((a, b) => (`${a.time || "99"}${a.co}` < `${b.time || "99"}${b.co}` ? -1 : 1));
+const f8Tag = (xs) => `附表八 ${xs.length > 1 ? `${xs.length} 份` : xs[0].co}`;
+function f8DayHtml(iso) {
+  const l = f8On(iso);
+  return `<h3 class="day-h day-h-f8">附表八 <span class="muted">${l.length ? `${l.length} 份` : "沒有"}</span><button type="button" class="btn small" data-vis-f8="|${esc(iso)}">寫附表八</button></h3>` +
+    (l.length ? `<ul class="appt-list">${l.map((x) => `<li class="appt-it g-it"><div class="appt-main"><div class="appt-who">${x.time ? `<b>${esc(x.time)}</b> ` : ""}${esc(x.co)}</div>` +
+      `${x.who ? `<div class="appt-what">${esc(x.who)}</div>` : ""}<div class="appt-btns"><button type="button" class="btn small" data-vis-f8="${esc(x.id)}|">看附表八</button></div></div></li>`).join("")}</ul>` : "");
+}
+function visOpenF8(arg) {                        // 「編號|」＝看那一份；「|日期」＝寫那天的
+  const [id, date] = String(arg).split("|");
+  if (id) { const hit = f8Recs().find((x) => x.rec["編號"] === id); pop({ tab: "f8", rid: id }, () => openEditor("f8", null, hit ? hit.rec : null)); return; }
+  pop({ tab: "f8", vdate: date, vco: "", vstaff: "" }, () => openEditor("f8", null, null, { date, co: "", staff: [] }));
 }
 const VIS_LAST = "chc_vis_name_";
 const visSame = (a, b) => a.date === b.date && a.start === b.start && a.end === b.end && a.units.slice().sort().join() === b.units.slice().sort().join() && (a.note === b.note || !a.note || !b.note);
@@ -24375,7 +24354,7 @@ function visSet(v) {
   const o = {};
   if (!v) return o;
   o[v.by] = v;
-  const other = visAll().find((x) => !x.f8 && x.by !== v.by && visSame(x, v));
+  const other = visAll().find((x) => x.by !== v.by && visSame(x, v));
   if (other) o[other.by] = other;
   return o;
 }
@@ -24622,17 +24601,17 @@ function csRedactor() {
 const CS_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;padding:20px 24px;background:#f4f6f8;color:#1d2733;font:16px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
 main{max-width:1240px;margin:0 auto}h1{margin:0;font-size:24px}h2{margin:22px 0 10px;font-size:20px}.sub{margin:2px 0 0;color:#5d6b7a;font-size:14.5px}.m{color:#5d6b7a;font-weight:400}.num{font-variant-numeric:tabular-nums;font-weight:600}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:14px 0 10px}.mn{display:none;align-items:center;gap:8px}.mn b{min-width:7.2em;text-align:center;font-size:19px}.mn button{width:36px;height:34px;font:inherit;font-size:19px;line-height:1;border:1px solid #cfd7df;border-radius:8px;background:#fff;color:inherit;cursor:pointer}.mn button:disabled{opacity:.35;cursor:default}
-.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.lg span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}.lg .d::before{background:#fff0b8}.lg .n::before{background:#fcdde9}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .t::before{background:#eef7f1;border-color:#a9d3b6}.lg .a::before{background:#dbe8f7}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.lg span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px;vertical-align:-2px;border:1px solid #0002}.lg .d::before{background:#fff0b8}.lg .n::before{background:#fcdde9}.lg .x::before{background:#cdead5;border-color:#4c9c69}.lg .t::before{background:#eef7f1;border-color:#a9d3b6}.lg .a::before{background:#dbe8f7}.lg .f::before{background:#f0e4d4}
 table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:1px solid #dfe5eb;border-radius:12px;overflow:hidden}th{padding:7px;font-size:14px;color:#5d6b7a;border-bottom:1px solid #dfe5eb}td{height:88px;padding:7px 8px;vertical-align:top;border-right:1px solid #edf1f4;border-bottom:1px solid #edf1f4;font-size:13.5px;line-height:1.45}td:last-child{border-right:0}tr:last-child td{border-bottom:0}td.o{background:#f7f9fa}
 td .n0{font-weight:600;color:inherit;text-decoration:none}td.td .n0{display:inline-block;padding:0 7px;border-radius:10px;background:#1f4e78;color:#fff}td.vd{background:#fff7dc}td.vn{background:#fef0f5}td.vb{background:linear-gradient(135deg,#fff7dc 0 50%,#fef0f5 50%)}td.h{cursor:pointer}td.h:hover{box-shadow:inset 0 0 0 2px #9dbbd8}td.on,td.on:hover{box-shadow:inset 0 0 0 2px #1f4e78}
-.c{display:block;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.c.x,.c.t,.c.a{width:fit-content;max-width:100%;padding:0 7px;border-radius:5px}.c.a{background:#dbe8f7;color:#1f4e78}.c.t{background:#eef7f1;color:#24543a}.c.x{background:#cdead5;color:#1d4a31}.c.v{color:#4b5967}
+.c{display:block;margin-top:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.c.x,.c.t,.c.a{width:fit-content;max-width:100%;padding:0 7px;border-radius:5px}.c.a{background:#dbe8f7;color:#1f4e78}.c.t{background:#eef7f1;color:#24543a}.c.f{width:fit-content;max-width:100%;padding:0 7px;border-radius:5px;background:#f0e4d4;color:#6b4626}.c.x{background:#cdead5;color:#1d4a31}.c.v{color:#4b5967}
 .day{margin:0 0 7px;background:#fff;border:1px solid #dfe5eb;border-radius:10px}.day>summary{display:flex;gap:2px 10px;padding:9px 14px;cursor:pointer;list-style:none}.day>summary::-webkit-details-marker{display:none}.day>summary::after{content:"＋";margin-left:auto;color:#5d6b7a}.day[open]>summary::after{content:"－"}.day>summary b{flex:none;min-width:5.6em}.day>summary .s{min-width:0}.in{padding:0 14px 14px}
-.in h4{margin:12px 0 2px;font-size:14.5px;color:#4b5967}.g{border-top:1px solid #edf1f4}.g:first-child{border-top:0}.g>summary{display:flex;align-items:center;padding:9px 0 7px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:#4b5967}.g>summary::-webkit-details-marker{display:none}.g>summary::after{content:"";width:7px;height:7px;margin:0 5px 0 auto;border:solid #8794a1;border-width:0 2px 2px 0;transform:rotate(45deg)}.g[open]>summary::after{transform:rotate(-135deg)}.g>ul{padding:2px 2px 8px}.g{border-top:0;margin-top:8px}.g>summary{padding:6px 10px;border-radius:7px;color:#1d2733}.cd{background:#fff0b8}.cn{background:#fcdde9}.cb{background:linear-gradient(135deg,#fff0b8 0 50%,#fcdde9 50%)}.co{background:#e8edf1}.ca{background:#dbe8f7}.cx{background:#cdead5}.ct{background:#eef7f1;box-shadow:inset 0 0 0 1px #a9d3b6}.sw{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px;vertical-align:-1px}.day>summary .s>span{margin-right:12px;white-space:nowrap}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}.it{font-size:14.5px;color:#4b5967}.nt{white-space:pre-wrap;overflow-wrap:anywhere}.k{display:inline-block;margin-left:6px;padding:0 8px;border-radius:5px;background:#cdead5;color:#1d4a31;font-size:13px}.k.g{background:#e8edf1;color:#4b5967}
-.f8d{margin:12px 0 0;border:1px solid #dfe5eb;border-radius:9px}.f8d summary{padding:7px 12px;cursor:pointer;font-weight:600}.f8{padding:0 14px 12px;font-size:15px}.f8 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.none{margin:0;color:#5d6b7a}.tip{display:none}dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 40px);padding:0;border:0;border-radius:14px;color:inherit;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#1d273380}dialog header{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #dfe5eb;font-size:17px}dialog header button{margin-left:auto;padding:5px 16px;font:inherit;font-size:15px;border:1px solid #cfd7df;border-radius:8px;background:#fff;cursor:pointer}dialog .f8{padding:4px 20px 20px;font-size:16px}dialog h4{margin:14px 0 2px;font-size:15px;color:#4b5967}footer{margin:22px 0 0;font-size:13px;color:#5d6b7a}
+.in h4{margin:12px 0 2px;font-size:14.5px;color:#4b5967}.g{border-top:1px solid #edf1f4}.g:first-child{border-top:0}.g>summary{display:flex;align-items:center;padding:9px 0 7px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:#4b5967}.g>summary::-webkit-details-marker{display:none}.g>summary::after{content:"";width:7px;height:7px;margin:0 5px 0 auto;border:solid #8794a1;border-width:0 2px 2px 0;transform:rotate(45deg)}.g[open]>summary::after{transform:rotate(-135deg)}.g>ul{padding:2px 2px 8px}.g{border-top:0;margin-top:8px}.g>summary{padding:6px 10px;border-radius:7px;color:#1d2733}.cd{background:#fff0b8}.cn{background:#fcdde9}.cb{background:linear-gradient(135deg,#fff0b8 0 50%,#fcdde9 50%)}.co{background:#e8edf1}.ca{background:#dbe8f7}.cf{background:#f0e4d4}.cx{background:#cdead5}.ct{background:#eef7f1;box-shadow:inset 0 0 0 1px #a9d3b6}.sw{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:3px;vertical-align:-1px}.day>summary .s>span{margin-right:12px;white-space:nowrap}ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-top:1px solid #edf1f4}li:first-child{border-top:0}.it{font-size:14.5px;color:#4b5967}.nt{white-space:pre-wrap;overflow-wrap:anywhere}.k{display:inline-block;margin-left:6px;padding:0 8px;border-radius:5px;background:#cdead5;color:#1d4a31;font-size:13px}.k.g{background:#e8edf1;color:#4b5967}
+.f8d{margin:8px 0 0}.f8d summary{padding:6px 10px;border-radius:7px;background:#f0e4d4;font-size:14.5px;cursor:pointer;font-weight:600;list-style:none}.f8d summary::-webkit-details-marker{display:none}.f8{padding:0 14px 12px;font-size:15px}.f8 p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.none{margin:0;color:#5d6b7a}.tip{display:none}dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100vh - 40px);padding:0;border:0;border-radius:14px;color:inherit;box-shadow:0 20px 60px #0004}dialog::backdrop{background:#1d273380}dialog header{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #dfe5eb;font-size:17px}dialog header button{margin-left:auto;padding:5px 16px;font:inherit;font-size:15px;border:1px solid #cfd7df;border-radius:8px;background:#fff;cursor:pointer}dialog .f8{padding:4px 20px 20px;font-size:16px}dialog h4{margin:14px 0 2px;font-size:15px;color:#4b5967}footer{margin:22px 0 0;font-size:13px;color:#5d6b7a}
 .js .mo{display:none}.js .mo.on{display:block}.js .mn{display:flex}.js h2{display:none}.ds{margin-top:12px}
 @media(max-width:820px){body{padding:14px}table{display:none}}
 @media(min-width:821px){.js .sp{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}.js .ds{margin:0;position:sticky;top:12px;overflow:auto;border-radius:10px;scrollbar-width:thin}.js .day>summary{position:sticky;top:0;z-index:1;background:#fff;border-radius:10px 10px 0 0}.js .day{display:none;margin:0}.js .day.on{display:block}.js .day>summary{pointer-events:none;border-bottom:1px solid #edf1f4}.js .day>summary::after,.js .day>summary .s{display:none}.js .day>summary b{font-size:18px}.js .tip{display:block;margin:0;padding:20px;border:1px dashed #cfd7df;border-radius:12px;color:#5d6b7a;text-align:center}.js .ds.pick .tip{display:none}}
-@media print{body{padding:0;background:#fff}td,.c,.k,.g>summary,.sw,.lg span::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.mn button{display:none}.ds{max-height:none!important}}`;
+@media print{body{padding:0;background:#fff}td,.c,.k,.g>summary,.f8d summary,.sw,.lg span::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}.mn button{display:none}.ds{max-height:none!important}}`;
 // 分享檔裡的小程式：換月份、點日期看那天（沒有它也能看：每個月往下排，每天一列、點開看內容）
 const CS_JS = `function csInit(){var M=document.querySelector("main");if(!M||!M.querySelector(".mo"))return;M.classList.add("js");var ms=[].slice.call(M.querySelectorAll(".mo")),b=M.querySelectorAll(".mn button"),t=M.querySelector(".mn b"),i=0;
 function go(n){i=Math.max(0,Math.min(ms.length-1,n));ms.forEach(function(x,k){x.classList.toggle("on",k===i)});t.textContent=ms[i].getAttribute("data-t");b[0].disabled=i===0;b[1].disabled=i===ms.length-1;fit()}
@@ -24704,7 +24683,7 @@ function csBuild(o) {
   const dayHtml = (d, x) => {
     const by = (w) => x.ppl.filter((e) => e.by === w), bys = visBys(x.vis);
     const vc = { d: "cd", n: "cn", b: "cb", t: "co" }[visCls(bys)], sw = (cl, t) => `<span><i class="sw ${cl}"></i>${t}</span>`;
-    const s = [bys.length ? sw(vc, `${bys.join("・")}臨場`) : "", x.ppl.length ? sw("ca", `面談 ${x.ppl.length} 人`) : "", ...x.note.map((n) => sw(n.block ? "cx" : "ct", esc(n.title)))].join("") || "附表八";
+    const s = [bys.length ? sw(vc, `${bys.join("・")}臨場`) : "", x.f8.length ? sw("cf", "附表八") : "", x.ppl.length ? sw("ca", `面談 ${x.ppl.length} 人`) : "", ...x.note.map((n) => sw(n.block ? "cx" : "ct", esc(n.title)))].join("");
     // 東西多的日子：各組先收合，只看得到標題和人數；少的直接列出來
     const long = x.ppl.length > 5 || x.ppl.length + x.vis.length + x.note.length > 7, g = (cl, t, h) => `<details class="g"${long ? "" : " open"}><summary class="${cl}">${t}</summary>${h}</details>`;
     return `<details class="day${long ? " long" : ""}" id="d${d}"><summary><b>${md(d)}</b><span class="s m">${s}</span></summary><div class="in">` +
@@ -24724,7 +24703,7 @@ function csBuild(o) {
     for (let i = 0; i < first; i++) cells.push(`<td class="o"></td>`);
     for (let i = 1; i <= n; i++) {
       const d = `${ym}-${pad2(i)}`, x = days.get(d), bys = x ? visBys(x.vis) : [], cls = [x && x.vis.length && { d: "vd", n: "vn", b: "vb", t: "" }[visCls(bys)], d === t0 && "td", !inR(d) && "o"].filter(Boolean).join(" ");
-      const it = x ? [x.vis.length ? `<span class="c v">${esc(bys.join("・"))}臨場</span>` : "", ...x.note.slice(0, 2).map((v) => `<span class="c ${v.block ? "x" : "t"}" title="${esc(v.title)}">${esc(v.title)}</span>`), x.ppl.length ? `<span class="c a">面談 ${x.ppl.length} 人</span>` : ""].join("") : "";
+      const it = x ? [x.vis.length ? `<span class="c v">${esc(bys.join("・"))}臨場</span>` : "", x.f8.length ? `<span class="c f">附表八${x.f8.length > 1 ? ` ${x.f8.length} 份` : ""}</span>` : "", ...x.note.slice(0, 2).map((v) => `<span class="c ${v.block ? "x" : "t"}" title="${esc(v.title)}">${esc(v.title)}</span>`), x.ppl.length ? `<span class="c a">面談 ${x.ppl.length} 人</span>` : ""].join("") : "";
       cells.push(`<td class="${cls}${x ? " h" : ""}"${x ? ` data-d="${d}"` : ""}>${x ? `<a class="n0" href="#d${d}">${i}</a>` : `<span class="n0">${i}</span>`}${it}</td>`);
     }
     while (cells.length % 7) cells.push(`<td class="o"></td>`);
@@ -24737,7 +24716,7 @@ function csBuild(o) {
   }
   const co = padCo(hyCfg(), window.HYWS ? HYWS.name() : ""), title = csTitle();
   const html = `<main><h1>${esc(title)}</h1><p class="sub">${co ? `${esc(co)}，` : ""}${esc(rocOf(o.from))}～${esc(rocOf(o.to))}。資料到 ${esc(nowText(new Date()).slice(0, 16))}，之後的異動要看新的檔案。</p>` +
-    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span></div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
+    `<div class="bar"><div class="mn"><button type="button" aria-label="上個月">‹</button><b aria-live="polite"></b><button type="button" aria-label="下個月">›</button></div><div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="f">附表八</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span></div></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
   let na = 0, nv = 0, nn = new Set(), nf = 0;
   for (const x of days.values()) { na += x.ppl.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
   return { html, title, script: `<script>${CS_JS};csInit()<\/script>`, cut: cut.n, sum: `面談 ${na} 人次、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
@@ -24767,7 +24746,9 @@ function csDialog() {
     ck("csTopic", sv.items !== false, "顯示評估項目", "例如異常負荷、母性保護、健檢報告異常諮詢。只有項目名稱，沒有檢查數值、哪一項異常和諮詢內容。不勾就只列姓名。") +
     ck("csNote", sv.note, "顯示預約備註", "新增預約時打在「備註」的內容，例如面談地點。會照原文顯示，有寫到病情的請先改掉再分享。") +
     ck("csF8p", sv.f8p, "附表八顯示個別人員的內容", "附表八裡「帶入諮詢、面談處理」的那幾行有姓名和處理情形；沒勾會拿掉，只寫有幾筆。") + `</div>` +
-    `<div class="hy-acts"><button type="button" class="btn primary" id="csMake">產生分享檔</button><button type="button" class="btn" id="csLook">先看內容</button></div><p class="status" id="csMsg" role="status" aria-live="polite"></p>`);
+    `<div class="hy-acts"><button type="button" class="btn primary" id="csMake">產生分享檔</button><button type="button" class="btn" id="csLook">先看內容</button></div><p class="status" id="csMsg" role="status" aria-live="polite"></p>` +
+    `<div class="hy-card"><h3>用連結分享（手機可直接點開）</h3><p class="hy-hint">產生一個加密的檔，上傳到 GitHub（跟 pad.html 同一個地方），再把連結傳給對方，點開輸入密碼就看得到。之後更新只要上傳同名的檔取代，連結不會變。</p>` +
+    `<div class="hy-acts"><button type="button" class="btn primary" id="csLink">產生連結用檔案</button><button type="button" class="btn" id="csCopy">複製連結</button></div><p class="cs-url" id="csUrl"></p><p class="status" id="csLinkMsg" role="status" aria-live="polite"></p></div>`);
   const msg = d.querySelector("#csMsg"), opt = () => {
     const o = { from: $("csFrom").value, to: $("csTo").value, items: $("csTopic").checked, note: $("csNote").checked, f8p: $("csF8p").checked };
     if (!o.from || !o.to || o.to < o.from) throw Object.assign(new Error("請選對日期：「到」不能比「從」早"), { notice: true });
@@ -24784,10 +24765,36 @@ function csDialog() {
     v.showModal();
     return x.sum;
   }));
+  // 連結：檔名固定（每個工作區一個），放在跟手機問卷頁、pad.html 同一個網址底下
+  const lmsg = d.querySelector("#csLinkMsg"), fname = () => {
+    let n = ""; try { n = localStorage.getItem("hy_calshare_file") || ""; } catch (e) { /* */ }
+    if (!/^work-[a-z0-9]{6}\.html$/.test(n)) { n = `work-${[...crypto.getRandomValues(new Uint8Array(6))].map((b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("")}.html`; try { localStorage.setItem("hy_calshare_file", n); } catch (e) { /* */ } }
+    return n;
+  };
+  const link = async () => { let u = ""; try { const b = await owqrUrl(true); u = b ? new URL(fname(), String(b).replace(/[#?].*$/, "")).href : ""; } catch (e) { /* 沒有設定網址 */ } return u; };
+  const made = () => { try { return !!localStorage.getItem("hy_calshare_made"); } catch (e) { return false; } };
+  const showUrl = async () => { const u = made() ? await link() : ""; $("csUrl").textContent = u; $("csCopy").hidden = !u; };
+  $("csCopy").hidden = true; showUrl();
+  d.querySelector("#csCopy").addEventListener("click", (e) => run(e.currentTarget, lmsg, async () => {
+    const u = await link();
+    try { await navigator.clipboard.writeText(`${csTitle()}：${u}`); return "已複製連結，貼到 LINE 或 Email 就可以。密碼請另外給。"; } catch (er) { return "這個瀏覽器不能自動複製，請自己選取上面的連結複製"; }
+  }));
+  d.querySelector("#csLink").addEventListener("click", (e) => run(e.currentTarget, lmsg, async () => {
+    const x = csBuild(opt());
+    const pw = await askPw({ title: "連結的密碼", twice: true, minLen: 10, okText: "產生",
+      note: "GitHub 上的檔任何人都下載得到，<b>全靠這個密碼保護</b>：至少 10 個字，不要用生日、電話、公司名稱。<br>要更新時用同一個密碼，對方就不用重新記。密碼不要跟連結一起傳。" });
+    if (pw === null) return "已取消";
+    const n = fname();
+    save(new TextEncoder().encode(await csLocked("臨場服務工作表", x.html, pw)), n, "text/html");      // 外面這頁不寫姓名、公司
+    try { localStorage.setItem("hy_calshare_made", "1"); } catch (er) { /* */ }
+    await showUrl();
+    return `已下載 ${n}（${x.sum}）。\n1. 上傳到 GitHub，跟 pad.html 放在一起；檔名要一模一樣，如果下載後變成「${n.replace(".html", " (1).html")}」，先改回來。\n2. 等一兩分鐘，按「複製連結」傳給對方。` +
+      (await link() ? "" : "\n⚠ 平台還沒有設定手機問卷的網址，所以沒辦法顯示連結：網址是你的 GitHub 網頁網址後面加上這個檔名。");
+  }));
   d.querySelector("#csMake").addEventListener("click", (e) => run(e.currentTarget, msg, async () => {
     const x = csBuild(opt());
     const pw = await askPw({ title: "分享檔的密碼", twice: true, allowEmpty: true, minLen: 6, okText: "產生",
-      note: "對方打開時要輸入。<b>密碼不要跟檔案一起傳。</b><br>有密碼的檔要用電腦的 Chrome 或 Edge 開；留空白＝不加密碼，拿到檔案的人都看得到。" });
+      note: "對方打開時要輸入。<b>密碼不要跟檔案一起傳。</b><br>有密碼的檔要用電腦的 Chrome 或 Edge 開（要給手機看，請用下面的「產生連結用檔案」）；留空白＝不加密碼，拿到檔案的人都看得到。" });
     if (pw === null) return "已取消";
     const out = pw ? await csLocked(x.title, x.html, pw) : csPage(x.title, x.html, x.script), name = `${safe(x.title)}_${stampLocal()}.html`;
     save(new TextEncoder().encode(out), name, "text/html");
