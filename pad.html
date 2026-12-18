@@ -2,6 +2,20 @@
 <html lang="zh-Hant">
 <head>
 <script>
+if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: function (n) { n = Math.trunc(n) || 0; return this[n < 0 ? this.length + n : n]; }, writable: true, configurable: true });
+// 程式沒有跑起來（例如瀏覽器太舊）：在畫面上說清楚，不要只剩空的選單
+(function () {
+  var errs = [];
+  addEventListener("error", function (e) { if (e && e.message && !window.__hyReady) errs.push(e.message); });
+  addEventListener("load", function () { setTimeout(function () {
+    if (window.__hyReady) return;
+    var d = document.createElement("div");
+    d.id = "hyFail"; d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;z-index:99999;left:0;right:0;top:0;padding:18px 20px;background:#B3261E;color:#fff;font:16px/1.6 system-ui,sans-serif";
+    d.textContent = "平台沒有正常啟動，請先不要使用。" + (typeof HTMLDialogElement === "undefined" ? "這個瀏覽器太舊，請把 iPad 更新到 iPadOS 15.4 以上。" : "請把這個畫面截圖。") + (errs.length ? "（" + errs.slice(0, 2).join("；") + "）" : "");
+    document.body.appendChild(d);
+  }, 1500); });
+})();
 // ====================== 通用版：工作區（一個事業單位／客戶一個，資料、設定完全分開） ======================
 // 這個瀏覽器記的東西（加入的資料夾、紀錄資料夾、設定、篩選…）都依工作區分開存；遮住密碼、視訊小視窗是全部共用
 (function () {
@@ -1262,7 +1276,7 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--panel); border: 1px solid var(--line);
   border-radius: 12px; overflow: hidden; }
 .cal-hd { padding: 8px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
-.cal-d { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 108px; min-width: 0; padding: 6px; font: inherit;
+.cal-d { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 136px; min-width: 0; padding: 6px; font: inherit;
   text-align: left; color: var(--ink); background: var(--panel); border: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); cursor: pointer; }
 .cal-d:nth-child(7n) { border-right: 0; }
 .cal-d:hover { background: color-mix(in srgb, var(--brand) 6%, var(--panel)); }
@@ -1279,7 +1293,6 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .cal-it.cal-due { background: var(--panel); color: var(--l3); box-shadow: inset 0 0 0 1px var(--l3); }
 .cal-it.cal-nb { background: var(--nb-bg); color: var(--nb); }
 .cal-g .cal-tag { flex: none; font-size: 10.5px; font-weight: 700; }
-.cal-tg-nb input { accent-color: var(--nb); }
 .day-h-nb { color: var(--nb); }
 /* 諮詢／追蹤紀錄：做過的事，綠色 */
 .cal-it.cal-rec { background: var(--rc-bg); color: var(--rc); }
@@ -1308,9 +1321,6 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .cal-cnts { display: none; }
 .cal-show { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .cal-tg { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; cursor: pointer; background: var(--panel); }
-.cal-tg-appt input { accent-color: var(--brand); }
-.cal-tg-due input { accent-color: var(--l3); }
-.cal-tg-rec input { accent-color: var(--rc); }
 .due-top { display: grid; gap: 10px; margin-top: 14px; }
 .due-top[hidden] { display: none; }
 .due-sec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
@@ -1386,15 +1396,17 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .rv-row .muted { margin-left: 6px; font-weight: 400; }
 .cal-more { font-size: 12px; color: var(--muted); padding: 0 6px; }
 .cal-cnt { display: none; }
-.appt-day { position: sticky; top: 72px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.appt-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.appt-day { position: sticky; top: 72px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px 14px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: auto; scrollbar-color: color-mix(in srgb, var(--muted) 70%, var(--panel)) var(--bg); scrollbar-gutter: stable; }
+.appt-day:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.appt-day-head { position: sticky; top: 0; z-index: 1; background: var(--panel); padding-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .appt-day-head b { font-size: 16px; }
 .appt-day-head .btn { margin-left: auto; }
 .appt-cancel { margin-top: 10px; font-size: 14px; }
 .appt-cancel summary { cursor: pointer; color: var(--muted); }
 @media (max-width: 960px) {
   .appt-split { grid-template-columns: 1fr; }
-  .appt-day { position: static; }
+  .appt-day { position: static; overflow: visible; max-height: none !important; }
 }
 @media (max-width: 640px) {
   .cal-d { min-height: 58px; padding: 4px; align-items: center; }
@@ -1428,6 +1440,13 @@ label.chk input { width: 16px; height: 16px; margin: 0; accent-color: var(--bran
 .ap-tp label { font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
 .ap-tp-o { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-top: 6px; }
 .ap-tp-o input { flex: 1; }
+.ap-slots:empty { display: none; }
+.ap-slots .ap-sl-h { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); }
+.ap-slots .ap-sl { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-slots .ap-sl button { font: inherit; font-size: 14px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.ap-slots .ap-sl button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+.ap-slots .ap-sl button:disabled { background: var(--bg); color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
+.ap-slots .ap-sl button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .ap-warn { margin: 0; font-size: 14px; color: var(--l3); }
 .ap-warn:empty, .appt-form .status:empty { display: none; }
 .appt-form .status { margin: 0; }
@@ -1714,22 +1733,7 @@ dialog.hy-dlg .status { margin: 10px 0 0; }
 .side-i .hy-n { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--l4); color: #fff; font-size: 11.5px; font-weight: 700; text-align: center; line-height: 18px; }
 .side-i.hy-dot::after { content: ""; position: absolute; right: 12px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--l3); }
 
-/* ---- 全域搜尋 ---- */
 .tool-head { gap: 14px; }
-.hy-search { position: relative; flex: 0 1 320px; min-width: 200px; margin-left: auto; }
-.hy-search .hy-s-i { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; color: var(--muted); pointer-events: none; }
-.hy-search input { width: 100%; box-sizing: border-box; font: inherit; font-size: 14.5px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 64px 8px 34px; min-height: 38px; }
-.hy-search input:focus { outline: 2px solid var(--focus); outline-offset: 0; border-color: transparent; }
-.hy-search input::-webkit-search-cancel-button { display: none; }
-.hy-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font: 600 11px/1 system-ui, sans-serif; color: var(--muted); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 3px 6px; pointer-events: none; }
-.hy-search input:focus ~ .hy-kbd { display: none; }
-.hy-s-list { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0; min-width: 300px; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(16, 24, 40, .18); max-height: 60vh; overflow-y: auto; }
-.hy-s-list li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-.hy-s-list li[aria-selected="true"], .hy-s-list li:hover { background: var(--grid); }
-.hy-s-list li .num { color: var(--muted); font-size: 13px; }
-.hy-s-list li .muted { font-size: 12.5px; flex: 1; }
-.hy-s-list .hy-s-none { color: var(--muted); cursor: default; }
-html.solo .hy-search { display: none; }
 
 /* ---- 個人頁：人員卡往下捲也固定在上面 ---- */
 #profile #view .pr-head { position: sticky; top: var(--head-top, 0px); z-index: 5; background: var(--bg); padding-top: 10px; padding-bottom: 10px; margin-top: -10px; }
@@ -1824,6 +1828,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cf-two textarea { width: 100%; box-sizing: border-box; }
 .cf-tpl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 0; border-top: 1px dashed var(--line); }
 .cf-tpl b { min-width: 190px; }
+.cf-foot .btn { flex: none; white-space: nowrap; }
 .cf-foot { display: flex; align-items: center; gap: 12px; padding: 12px 0; background: var(--bg); }
 @media (max-width: 760px) { .cf-two { grid-template-columns: 1fr; } }
 .ws-box { padding: 4px 4px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
@@ -1844,7 +1849,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .cf-units td:first-child { width: 1%; }
 .cf-units .cf-t { width: auto; min-width: 96px; }
 .cf-units .cf-l { width: 100%; min-width: 130px; box-sizing: border-box; font: inherit; font-size: 13.5px; }
-/* 人員設定 */
+/* 管理人員設定 */
 #mePanel .me-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 18px; }
 #mePanel .me-f { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 #mePanel .me-f .muted { font-size: 12.5px; }
@@ -1852,11 +1857,19 @@ dialog.hy-dlg .status { white-space: pre-line; }
 #mePanel .me-f .f-in { width: 100%; max-width: 360px; box-sizing: border-box; }
 #mePanel .ap-time { display: inline-flex; align-items: center; gap: 6px; }
 #mePanel .ap-time select { width: auto; min-width: 72px; }
+#mePanel .me-wk { border-collapse: collapse; margin: 4px 0 10px; }
+#mePanel .me-wk th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 4px 18px 4px 0; }
+#mePanel .me-wk td { padding: 5px 18px 5px 0; font-size: 14.5px; white-space: nowrap; }
+#mePanel .me-wk label { display: inline-flex; align-items: center; gap: 7px; }
+#mePanel .me-wk select, #mePanel #meSlotMin { font: inherit; font-size: 14px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+#mePanel .me-wk select:disabled { opacity: .45; }
+#mePanel .me-wkbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 16px; font-size: 14.5px; }
+@media (max-width: 760px) { #mePanel .me-wk, #mePanel .me-wk tbody, #mePanel .me-wk tr, #mePanel .me-wk td { display: block; } #mePanel .me-wk thead { display: none; } #mePanel .me-wk tr { padding: 6px 0; border-bottom: 1px solid var(--line); } }
 #mePanel .me-ws { width: 100%; max-width: 720px; }
 #mePanel .me-ws th, #mePanel .me-ws td { text-align: left; }
 #mePanel .me-f .ap-time select { width: 90px !important; min-width: 0; flex: none; }
 /* 平板版：電腦才用的功能不顯示（讀資料、選資料夾、備份、事業單位設定、職醫外出填寫、列印） */
-.hy-pad #sideNav [data-page="pick"], .hy-pad #sideNav [data-act="bkOpen"], .hy-pad #sideNav [data-act="docOpen"],
+.hy-pad #sideNav [data-page="pick"], .hy-pad #sideNav [data-act="bkOpen"], .hy-pad #sideNav [data-act="docOpen"], .hy-pad #sideNav [data-act="padTrip"],
 .hy-pad #sideNav [data-page="cfgPanel"], .hy-pad #wsBox, .hy-pad #edPrint, .hy-pad [data-dlg="print"] { display: none !important; }
 .hy-pad #edQrShow, .hy-pad #edQrScan, .hy-pad #edQrLabel, .hy-pad #edOwQr { display: none !important; }
 
@@ -1965,12 +1978,50 @@ dialog.hy-dlg .status { white-space: pre-line; }
 /* ---- 現場危害辨識 css end ---- */
 
 /* 臨場安排 */
-.cal-it.cal-vis { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
-.cal-it.cal-vis-nurse { background: color-mix(in srgb, var(--brand) 70%, var(--panel)); }
-.cal-tg-vis input { accent-color: var(--brand); }
+/* 有臨場的日子：整格上底色。職醫黃色、職護粉紅色，兩種都有＝斜角各半 */
+#apptPage { --vd: color-mix(in srgb, #F2BE00 36%, var(--panel)); --vn: color-mix(in srgb, #E8488A 24%, var(--panel)); }
+.cal-d.vis-doc, .cal-d.vis-doc:hover { background: var(--vd); }
+.cal-d.vis-nurse, .cal-d.vis-nurse:hover { background: var(--vn); }
+.cal-d.vis-both, .cal-d.vis-both:hover { background: linear-gradient(135deg, var(--vd) 50%, var(--vn) 50%); }
+.cal-d.vis-doc:hover, .cal-d.vis-nurse:hover, .cal-d.vis-both:hover { box-shadow: inset 0 0 0 1px var(--brand); }
+.cal-d.vis-doc.sel, .cal-d.vis-nurse.sel, .cal-d.vis-both.sel { box-shadow: inset 0 0 0 2px var(--brand); }
+.cal-d.vis-doc .cal-more, .cal-d.vis-nurse .cal-more, .cal-d.vis-both .cal-more { color: var(--ink); }
+.cal-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.cal-who { font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 上面那一排：顏色格子＋名稱，按一下開關（關掉＝空心、字變淡）；全部排成一行 */
+.cal-line { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; width: 100%; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 2px; }
+.cal-line .btn { flex: none; padding-left: 11px; padding-right: 11px; }
+.cal-line .cal-nav, .cal-line .cal-show { flex: none; gap: 6px; }
+.cal-line .cal-show { display: inline-flex; }
+.cal-line .cal-nav #calMonth { min-width: 6.6em; }
+.cal-line .cal-sp { flex: 1 0 0; }
+.cal-tg { position: relative; padding: 5px 7px; border-color: transparent; background: transparent; border-radius: 8px; }
+.cal-tg:hover { background: var(--panel); border-color: var(--line); }
+.cal-tg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.cal-tg i { flex: none; display: inline-block; box-sizing: border-box; width: 16px; height: 16px; border-radius: 4px; background: var(--tb); border: 1.5px solid var(--tc); }
+.cal-tg-vd { --tb: var(--vd); --tc: #B98F00; } .cal-tg-vn { --tb: var(--vn); --tc: #C9467F; }
+.cal-tg-appt { --tb: color-mix(in srgb, var(--brand) 20%, var(--panel)); --tc: var(--brand); } .cal-tg-due { --tb: var(--panel); --tc: var(--l3); }
+.cal-tg-nb { --tb: var(--nb-bg); --tc: var(--nb); } .cal-tg-rec { --tb: var(--rc-bg); --tc: var(--rc); }
+.cal-tg-due i { background: linear-gradient(135deg, var(--l3) 30%, var(--panel) 30%); }
+.cal-tg:has(input:not(:checked)) { color: var(--muted); text-decoration: line-through; }
+.cal-tg:has(input:not(:checked)) i { background: transparent; border-style: dashed; border-color: var(--muted); }
+.cal-tg:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
+#apptPage .appt-bar #apptStatus:empty { display: none; }
+@media (max-width: 1240px) { .cal-line { gap: 5px; } .cal-line .cal-nav, .cal-line .cal-show { gap: 2px; } .cal-tg { font-size: 13px; padding: 4px 5px; gap: 4px; } .cal-tg i { width: 14px; height: 14px; } .cal-line .btn { font-size: 13px; padding-left: 8px; padding-right: 8px; } .cal-line .cal-nav #calMonth { font-size: 15px; min-width: 6.2em; } }
+@media (max-width: 1060px) { .cal-tg { font-size: 12.5px; padding: 4px 3px; gap: 3px; } .cal-line .btn { font-size: 12.5px; padding-left: 6px; padding-right: 6px; } .cal-line .cal-nav #calMonth { font-size: 14px; min-width: 5.8em; } }
+@media (max-width: 900px) { .cal-line { flex-wrap: wrap; } .cal-line .cal-show { flex: 1 1 100%; order: 3; flex-wrap: wrap; } .cal-tg { font-size: 14px; padding: 5px 7px; } }
+@media (max-width: 640px) { .cal-top { justify-content: center; } .cal-who { display: none; } }
 .day-h-vis { color: var(--brand); }
 .appt-day-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .vis-it .appt-who b { margin-right: 4px; }
+.vs-who { border: 0; padding: 0; display: grid; gap: 8px; }
+.vs-who legend { padding: 0; margin-bottom: 4px; }
+.vs-w { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.vs-w label { flex: none; font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+.vs-w > input { flex: 1; } .vs-w > input[hidden] { display: none; }
+.vis-u { margin-top: 8px; padding-left: 10px; border-left: 3px solid var(--line); }
+.vis-un { font-size: 14px; }
+.vis-un .num { color: var(--muted); margin-left: 4px; }
 .ap-vis { margin: 0; font-size: 14px; color: var(--brand); }
 .ap-vis.none { color: var(--muted); }
 .vis-units { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -1979,6 +2030,22 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .rec-route { border-collapse: collapse; margin: 6px 0 2px; font-size: 13.5px; }
 .rec-route th, .rec-route td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; vertical-align: top; }
 .rec-route th { background: var(--now-bg); font-weight: 600; }
+/* 舊版 Safari（16.2 以前）沒有 color-mix：改用固定色 */
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  :root { --cm1: rgba(31,78,121,.10); --cm2: rgba(31,78,121,.17); --cmg: rgba(90,100,115,.16); --cmd: #FBE8A6; --cmn: #F9D0E2; }
+  @media (prefers-color-scheme: dark) { :root { --cm1: rgba(91,155,213,.16); --cm2: rgba(91,155,213,.28); --cmg: rgba(160,170,185,.18); --cmd: #66571A; --cmn: #4F2A40; } }
+  .pr-side a:hover, .rosa-t tr:has(input:checked) td, .side-i.on, #docDlg .dd-pick:has(input:checked), #docDlg .dd-drop:hover, #docDlg .dd-drop.has, #docDlg .dd-ico, .hy-di, .cal-d:hover { background: var(--cm1); }
+  .pr-side-sub a.sub.on, .mh-ref .mh-rt tr.mh-rc th, .kim-lv tr.on td, .cal-it { background: var(--cm2); }
+  .kim-grey, .kim-tbl td.kim-na { background: var(--cmg); } .cal-d.wkend { background: var(--bg); }
+  .hy-alert { border: 1px solid var(--l3); }
+  .cal-it.done { background: var(--l1-bg); } .cal-it.cal-due { background: var(--panel); } .cal-it.cal-nb { background: var(--nb-bg); } .cal-it.cal-rec { background: var(--rc-bg); } .cal-it.cal-rec.cal-ap { background: var(--l1-bg); }
+  #apptPage { --vd: var(--cmd); --vn: var(--cmn); } .cal-tg-appt { --tb: var(--cm2); }
+  .cal-d.vis-doc, .cal-d.vis-doc:hover { background: var(--vd); } .cal-d.vis-nurse, .cal-d.vis-nurse:hover { background: var(--vn); } .cal-d.vis-both, .cal-d.vis-both:hover { background: linear-gradient(135deg, var(--vd) 50%, var(--vn) 50%); }
+}
+/* 平板：哪一家公司 */
+.pad-co { flex-basis: 100%; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.pad-now { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--now-bg); font-size: 15px; } .pad-now b { font-size: 18px; display: block; margin-top: 2px; }
+.pad-warn { color: var(--l4); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -2001,7 +2068,9 @@ dialog.hy-dlg .status { white-space: pre-line; }
       <button type="button" class="side-i" data-page="f8Panel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v11.5A1.5 1.5 0 0 1 17.5 21h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3"/><path d="M14 3v5h5M9.5 13h6M9.5 16.5h6"/></svg><span class="si-t">附表八</span></button>
       <button type="button" class="side-i" data-page="hzPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l9 15.5H3z"/><path d="M12 10v4.5M12 17.2v.3"/></svg><span class="si-t">現場危害辨識</span></button>
       <button type="button" class="side-i side-act" data-act="docOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M15 5h2.5A1.5 1.5 0 0 1 19 6.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-13A1.5 1.5 0 0 1 6.5 5H9"/><path d="M9 12h6M9 15.5h4"/></svg><span class="si-t">職醫外出填寫<small class="si-sub">匯出、匯入</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" class="side-i side-act" data-act="padTrip"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M10.5 18h3"/><path d="M9.5 7.5L8 9l1.5 1.5M8 9h8M14.5 11.5L16 13l-1.5 1.5M16 13H8"/></svg><span class="si-t">平板外出<small class="si-sub">匯出、匯入</small></span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" id="docOpen" hidden></button>
+      <button type="button" id="padTrip" hidden></button>
     </div>
     <div class="side-grp g-people"><p class="side-h">人員</p>
       <button type="button" class="side-i" data-page="listPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2A5.5 5.5 0 0 1 20.5 19"/></svg><span class="si-t">人員清單</span></button>
@@ -2012,7 +2081,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
       <button type="button" class="side-i" data-page="checkPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5.5c0 4.6-3.3 8.4-8 9.5-4.7-1.1-8-4.9-8-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="si-t">資料檢查</span></button>
       <button type="button" class="side-i side-act" data-act="bkOpen"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2.5h5.5A2.5 2.5 0 0 1 20 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/></svg><span class="si-t">備份與還原</span><svg class="si-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" class="side-i" data-page="cfgPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="si-t">事業單位設定</span></button>
-      <button type="button" class="side-i" data-page="mePanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="si-t">人員設定</span></button>
+      <button type="button" class="side-i" data-page="mePanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="si-t">管理人員設定</span></button>
       <button type="button" id="bkOpen" hidden></button>
     </div>
   </nav>
@@ -2223,28 +2292,32 @@ dialog.hy-dlg .status { white-space: pre-line; }
       <button type="button" class="btn win-x" id="apptBack">關閉 <span aria-hidden="true">✕</span></button></div>
     <div class="win-body">
     <div class="actions bar appt-bar">
+     <div class="cal-line">
       <span class="cal-nav">
         <button type="button" class="btn small" id="calPrev" aria-label="上個月">‹</button>
         <b id="calMonth" aria-live="polite"></b>
         <button type="button" class="btn small" id="calNext" aria-label="下個月">›</button>
-        <button type="button" class="btn small" id="calToday">回到本月</button>
+        <button type="button" class="btn small" id="calToday">本月</button>
       </span>
       <span class="cal-show" role="group" aria-label="月曆上顯示">
-        <label class="cal-tg cal-tg-vis"><input type="checkbox" id="calShowVis" checked> 臨場</label>
-        <label class="cal-tg cal-tg-appt"><input type="checkbox" id="calShowAppt" checked> 預約</label>
-        <label class="cal-tg cal-tg-due"><input type="checkbox" id="calShowDue" checked> 追蹤到期</label>
-        <label class="cal-tg cal-tg-nb"><input type="checkbox" id="calShowNb" checked> 追蹤單繳回</label>
-        <label class="cal-tg cal-tg-rec"><input type="checkbox" id="calShowRec" checked> 已完成紀錄</label>
+        <label class="cal-tg cal-tg-vd" title="按一下顯示或隱藏"><input type="checkbox" id="calShowVisD" checked><i aria-hidden="true"></i>職醫臨場</label>
+        <label class="cal-tg cal-tg-vn" title="按一下顯示或隱藏"><input type="checkbox" id="calShowVisN" checked><i aria-hidden="true"></i>職護臨場</label>
+        <label class="cal-tg cal-tg-appt" title="按一下顯示或隱藏"><input type="checkbox" id="calShowAppt" checked><i aria-hidden="true"></i>預約</label>
+        <label class="cal-tg cal-tg-due" title="按一下顯示或隱藏"><input type="checkbox" id="calShowDue" checked><i aria-hidden="true"></i>追蹤到期</label>
+        <label class="cal-tg cal-tg-nb" title="按一下顯示或隱藏"><input type="checkbox" id="calShowNb" checked><i aria-hidden="true"></i>追蹤單繳回</label>
+        <label class="cal-tg cal-tg-rec" title="按一下顯示或隱藏"><input type="checkbox" id="calShowRec" checked><i aria-hidden="true"></i>已完成紀錄</label>
       </span>
-      <button type="button" class="btn primary" id="apptAdd">新增預約</button>
-      <button type="button" class="btn" id="visAdd">新增臨場安排</button>
-      <button type="button" class="btn" id="recvSet">健檢報告收到日</button>
+      <span class="cal-sp"></span>
+      <button type="button" class="btn small primary" id="apptAdd">新增預約</button>
+      <button type="button" class="btn small" id="visAdd">新增臨場</button>
+      <button type="button" class="btn small" id="recvSet">健檢報告收到日</button>
+     </div>
       <span class="status" id="apptStatus" role="status" aria-live="polite"></span>
     </div>
     <div class="due-top" id="dueTop"></div>
     <div class="appt-split">
       <div class="cal" id="cal"></div>
-      <aside class="appt-day" id="apptDay" aria-live="polite"></aside>
+      <aside class="appt-day" id="apptDay" aria-live="polite" aria-label="這一天的清單" tabindex="0"></aside>
     </div>
     </div>
    </div>
@@ -2349,7 +2422,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   root.hyCfg = cfg;
   root.hyCfgSaved = () => !!load();
   root.hyCfgSave = (v) => { root.localStorage.setItem(KEY, JSON.stringify(v)); };
-  // 人員設定（自己的姓名、證書字號、預設值）：所有工作區共用
+  // 管理人員設定（自己的姓名、證書字號、預設值）：所有工作區共用
   const MEK = "hy_me";
   root.hyMe = () => { if (root.HYCFG) return {}; try { const v = JSON.parse(root.localStorage.getItem(MEK) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
   root.hyMeSaved = () => { try { return !root.HYCFG && !!root.localStorage.getItem(MEK); } catch (e) { return false; } };
@@ -2981,9 +3054,22 @@ function hasYes(v) { return !isNoText(norm(v)); }
 
 const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// 關鍵字開頭的 (?<!甲)(?<!乙)（前面不是甲、乙才算）：舊版 Safari（iPad）不支援，自己看前面的字，結果一樣
+function noRe(pattern) {
+  const not = [];
+  let m, p = pattern;
+  while ((m = /^\(\?<!([^()]*)\)/.exec(p))) { not.push(m[1]); p = p.slice(m[0].length); }
+  const re = new RegExp(p, "g");
+  if (!not.length) return re;
+  return {
+    get lastIndex() { return re.lastIndex; }, set lastIndex(v) { re.lastIndex = v; },
+    exec(s) { let x; while ((x = re.exec(s))) { if (!not.some((w) => s.slice(0, x.index).endsWith(w))) return x; re.lastIndex = x.index + 1; } return null; },
+  };
+}
+
 // s 裡有出現 pattern，而且至少有一次「沒有被否定」才算數
 function hitPositive(s, pattern, checkAfter = true, afterPat = null) {
-  const re = new RegExp(pattern, "g");
+  const re = noRe(pattern);
   let m;
   while ((m = re.exec(s))) {
     if (m[0] === "") { re.lastIndex++; continue; }
@@ -3101,7 +3187,7 @@ function xraySentenceLevel(s) {
   const benign = XRAY_BENIGN.some((w) => s.includes(normText(w)));
   s = xrayStrip(s);
   for (const [lv, words] of XRAY_KEYWORDS) {
-    if (lv === 1) { if (words.some((w) => new RegExp(normText(w)).test(s))) return 1; }
+    if (lv === 1) { if (words.some((w) => noRe(normText(w)).exec(s))) return 1; }
     else if (words.some((w) => hitPositive(s, normText(w)))) return lv;
   }
   if (benign) return 1;                          // 例如「雙側乳頭陰影」
@@ -3195,7 +3281,7 @@ function show(v) {
 }
 
 function splitSentences(text) {
-  return pyStr(text).split(/[，,、;；。\n\r]+|(?<!\d)\.(?!\d)/)
+  return pyStr(text).replace(/\./g, (c, i, t) => (/\d/.test(t[i - 1] || "") || /\d/.test(t[i + 1] || "") ? c : "\n")).split(/[，,、;；。\n\r]+/)
     .filter((p) => p && p.trim()).map((p) => p.trim());
 }
 
@@ -4408,9 +4494,9 @@ function detectYear(people, cols, fname) {
       return best[0];
     }
   }
-  let m = fname.match(/(?<!\d)(20\d{2})(?!\d)/);
+  let m = fname.match(/(?:^|\D)(20\d{2})(?!\d)/);
   if (m) return parseInt(m[1], 10);
-  m = fname.match(/(?<!\d)(1[01]\d)(?!\d)/);
+  m = fname.match(/(?:^|\D)(1[01]\d)(?!\d)/);
   if (m) return parseInt(m[1], 10) + 1911;
   return null;
 }
@@ -9863,7 +9949,7 @@ function cbPrinted(lines) {
   let p = one(/個人[^0-9\n]{0,10}分數[ \t]*:?[ \t]*([0-9]+(?:\.[0-9]+)?)/), w = one(/工作[^0-9\n]{0,10}分數[ \t]*:?[ \t]*([0-9]+(?:\.[0-9]+)?)/);
   if (p === "" || w === "") {
     const at = text.search(/計\s*分/);
-    const nums = at < 0 ? [] : [...text.slice(at).matchAll(/(?<![0-9.])([0-9]{1,3}(?:\.[0-9]+)?)(?=\s*\(?\s*分級|\s*$|\s*\n)/g)].map((m) => m[1]);
+    const nums = at < 0 ? [] : [...text.slice(at).matchAll(/(?:^|[^0-9.])([0-9]{1,3}(?:\.[0-9]+)?)(?=\s*\(?\s*分級|\s*$|\s*\n)/g)].map((m) => m[1]);
     if (p === "" && w === "" && nums.length >= 2) { p = nums[0]; w = nums[1]; }
   }
   return { p, w };
@@ -16112,6 +16198,7 @@ function addEntries(list) {
   for (const x of list) {
     if (x.file && /\.txt$/i.test(x.file.name)) txt = true;
     if (x.file && x.file.name === "CHC平台設定.txt") { cfgSeen.set(x.rel || x.file.name, x.file); continue; }     // 平台自己的設定檔，不是資料
+    if (x.file && /^HealthYou設定備份.*\.json$/i.test(x.file.name)) continue;     // 設定備份（平台自己寫的），不是資料
     if (x.file && /^CHC簽名使用紀錄.*\.txt$/i.test(x.file.name)) continue;     // 簽名使用紀錄（平台自己寫的），不是資料
     if (x.owner) {                    // 手動指定給某人：同一個檔原本的位置就不算了
       for (let i = pool.length - 1; i >= 0; i--) if (sameFile(pool[i].file, x.file)) pool.splice(i, 1);
@@ -17316,8 +17403,10 @@ async function loadRecDir(quiet) {
   cfgCache = null;                               // 換了紀錄資料夾：設定重新讀
   const list = [];
   let loose = 0, bad = 0, scans = 0;
+  setSeen = [];
   const walk = async (dir, prefix, depth) => {
     for await (const h of dir.values()) {
+      if (h.kind === "file" && BK_RE.test(h.name)) setSeen.push({ path: prefix.split("/").slice(1), h });
       try {                                      // 單一個檔、資料夾讀不到（例如剛好被搬走）就略過，不影響其他的
         if (h.kind === "file" && /\.(json|zip)$/i.test(h.name)) list.push({ rel: `${prefix}/${h.name}`, file: await h.getFile(), fromRecDir: true });
         // 每個人資料夾裡的掃描檔（「加入這個人的掃描檔」複製進來的，或自己放進去的）：靠資料夾名稱的職工編號對人
@@ -17328,6 +17417,7 @@ async function loadRecDir(quiet) {
     }
   };
   await walk(recDir, recDir.name, 0);
+  await setLocate();                             // 平台設定檔放在最外層還是副資料夾
   recRoutes = [];
   for (const k of ["person", "f8", "appt", "recv"]) if (!(await routeDir(k))) recRoutes.push(`「${ROUTES[k]}」`);
   for (const [from, h] of await looseRecs()) { try { if (await tidyTarget(from, h, false)) loose++; } catch (e) { /* 不是紀錄 */ } }
@@ -18526,6 +18616,27 @@ const OWQR_URL_KEY = "chc_owqr_url", CFG_OWQR = "手機問卷網址";
 // 平台設定存在紀錄資料夾最外層的「CHC平台設定.txt」（一行一個「名稱=值」，記事本打得開；不放員工資料）
 // 換新版網頁檔、換電腦、瀏覽器清掉資料都還在；沒有紀錄資料夾時先記在瀏覽器
 const CFG_FILE = "CHC平台設定.txt";
+// 平台自己的檔（設定備份、CHC平台設定、簽名使用紀錄）放在紀錄資料夾的哪裡：預設最外層，可以換到裡面的副資料夾
+// 瀏覽器記住位置；瀏覽器資料被清掉、或副資料夾改名搬家 → 讀紀錄資料夾時看「HealthYou設定備份_工作區.json」在哪就用哪
+const SET_SUB = "hy_set_sub";
+let setSeen = [];
+function setPath() { try { const a = JSON.parse(localStorage.getItem(SET_SUB) || "[]"); return Array.isArray(a) ? a.filter((x) => typeof x === "string" && x) : []; } catch (e) { return []; } }
+function setPathSave(p) { try { if (p.length) localStorage.setItem(SET_SUB, JSON.stringify(p)); else localStorage.removeItem(SET_SUB); } catch (e) { /* */ } }
+async function subDir(base, path) { let d = base; for (const n of path) d = await d.getDirectoryHandle(n); return d; }
+async function setDir(base) {
+  const p = window.HYPAD ? [] : setPath();
+  if (!p.length) return base;
+  try { return await subDir(base, p); } catch (e) { if (e && e.name === "NotFoundError") return base; throw e; }
+}
+const setWhere = (base) => { const p = setPath(); return p.length ? `「${[base.name, ...p].join("／")}」` : `「${base.name}」最外層`; };
+async function setLocate() {
+  if (window.HYPAD) return;
+  const now = setPath(), key = (p) => p.join("/");
+  if (setSeen.some((x) => key(x.path) === key(now)) && now.length) return;
+  const got = await cfgBkParse(setSeen), mine = cfgBkPick(got) || got[0];           // 這個工作區的；沒有就跟別的工作區放同一個地方
+  if (mine) { setPathSave(mine.path); return; }
+  if (now.length) { try { await subDir(recDir, now); } catch (e) { if (e && e.name === "NotFoundError") setPathSave([]); } }
+}
 let cfgCache = null, cfgDir = null;
 // 設定檔放的地方：這個分頁的紀錄資料夾；還沒選（例如另開的分頁、沒按「繼續用上次的」）→ 上次選的紀錄資料夾
 // quiet：不跳出權限詢問（背景用），只用這個分頁已經讀好的紀錄資料夾
@@ -18554,7 +18665,7 @@ async function cfgRead(quiet) {
   if (!base) return cfgCache || {};
   if (cfgCache && cfgDir === base) return cfgCache;
   let o = {};
-  try { o = cfgParse(await txtOf(await (await base.getFileHandle(CFG_FILE)).getFile())); }
+  try { o = cfgParse(await txtOf(await (await (await setDir(base)).getFileHandle(CFG_FILE)).getFile())); }
   catch (e) { if (!e || e.name !== "NotFoundError") { console.warn(e); return cfgCache || {}; } }   // 讀不到（例如權限）：下次再讀，不要記成「沒有設定」
   cfgCache = o; cfgDir = base;
   return o;
@@ -18567,7 +18678,7 @@ async function cfgWrite(key, val, quiet) {
   if (val) o[key] = val; else delete o[key];
   const body = "\uFEFF# Health you健康管理平台的設定（可以用記事本改，一行一個「名稱=值」；這個檔不要放員工資料）\r\n" +
     Object.entries(o).map(([k, v]) => `${k}=${v}`).join("\r\n") + "\r\n";
-  const w = await (await base.getFileHandle(CFG_FILE, { create: true })).createWritable();
+  const w = await (await (await setDir(base)).getFileHandle(CFG_FILE, { create: true })).createWritable();
   await w.write(body);
   await w.close();
   cfgCache = o; cfgDir = base;
@@ -18944,7 +19055,7 @@ function sigFlush() {
     if (!base) return false;
     const todo = sigLsList().filter((x) => !x.w);
     if (!todo.length) return true;
-    const fh = await base.getFileHandle(SIG_LOG, { create: true });
+    const fh = await (await setDir(base)).getFileHandle(SIG_LOG, { create: true });
     const old = await fh.getFile();
     let head = "";
     if (!old.size) head = "﻿# Health you健康管理平台的簽名使用紀錄（平台自動寫入，請不要修改。表單代號：HC＝健康諮詢紀錄、RT＝適性配工復工追蹤紀錄、F8＝附表八、MH＝母性健康保護評估）\r\n" + SIG_LOG_COLS.join("\t") + "\r\n";
@@ -18974,7 +19085,7 @@ async function sigBook() {
   try {
     const base = await cfgBase(false);
     if (base) {
-      const text = await txtOf(await (await base.getFileHandle(SIG_LOG)).getFile());
+      const text = await txtOf(await (await (await setDir(base)).getFileHandle(SIG_LOG)).getFile());
       for (const ln of text.split(/\r?\n/)) {
         const a = ln.split("\t");
         if (a[1] === "採用") put(a[2], a[0], `用在 ${a[3]}・${(S.FORMS[a[4]] || {}).name || a[4]}・${a[5]}`);
@@ -21308,8 +21419,8 @@ function dueAll() {
   return out;
 }
 const roc = (s) => rocOf(s);
-let calShow = { vis: true, appt: true, due: true, rec: true, nb: true };
-try { const v = JSON.parse(localStorage.getItem("chc_cal_show") || "null"); if (v && typeof v === "object") calShow = Object.assign(calShow, v); } catch (e) { /* 存不了就用預設 */ }
+let calShow = { visD: true, visN: true, appt: true, due: true, rec: true, nb: true };
+try { const v = JSON.parse(localStorage.getItem("chc_cal_show") || "null"); if (v && typeof v === "object") calShow = Object.assign(calShow, v.vis === false && v.visD === undefined ? { visD: false, visN: false } : {}, v); } catch (e) { /* 存不了就用預設 */ }
 // 月曆上的「諮詢／追蹤紀錄」：個人頁打的紀錄（健康諮詢、標記已追蹤、過負荷問卷、人因性危害的問卷／評估），照紀錄上的日期；
 // 離職的人也列（是過去做過的事）。從 Excel 匯入的過負荷問卷不列（那是填問卷的日子，不是面談）
 const REC_FORM = [["ow", "過負荷問卷"], ["nmq", "肌肉骨骼症狀問卷"], ["rosa", "ROSA"], ["baua", "BAuA初篩"], ["rtw", "適性配/復工評估"], ["rp", "呼吸防護生理評估"], ["mh", "母性健康保護"]];
@@ -21542,7 +21653,7 @@ function renderCal() {
   }
   if (calShow.rec) for (const x of recAll()) { if (!recDay.has(x.date)) recDay.set(x.date, []); recDay.get(x.date).push(x); }
   const visDay = new Map();
-  if (calShow.vis && typeof visAll === "function") for (const v of visAll()) { if (!visDay.has(v.date)) visDay.set(v.date, []); visDay.get(v.date).push(v); }
+  if (typeof visAll === "function") for (const v of visAll()) { if (!visOn(v.by)) continue; if (!visDay.has(v.date)) visDay.set(v.date, []); visDay.get(v.date).push(v); }
   if (calShow.nb) for (const x of nbAll()) { if (!nbDay.has(x.date)) nbDay.set(x.date, []); nbDay.get(x.date).push(x); }
   if (calShow.due) for (const x of dueAll().upcoming) { if (!dueDay.has(x.date)) dueDay.set(x.date, []); dueDay.get(x.date).push(x); }
   const t = fmtDay(today());
@@ -21553,13 +21664,16 @@ function renderCal() {
     const apDone = new Set((apDay.get(iso) || []).map((a) => a.p.id));   // 這天有預約、而且已經完成的人
     // 已完成的預約：那個人那天已經有綠色的「已完成紀錄」就不重複顯示
     const list = (byDay.get(iso) || []).filter((a) => !(a.status === "完成" && recHere.has(a.p.id))), dues = byPerson(dueDay.get(iso) || []), recs = byPerson(recDay.get(iso) || []), nbs = byPerson(nbDay.get(iso) || []);
-    const nA = Math.min(list.length, 3), nN = Math.min(nbs.length, Math.max(1, 4 - nA)), nR = Math.min(recs.length, Math.max(1, 4 - nA - nN)), nD = Math.min(dues.length, Math.max(1, 4 - nA - nN - nR));
-    const nAll = list.length + nbs.length + recs.length + dues.length;
-    const cls = ["cal-d", +iso.slice(5, 7) !== m ? "out" : "", iso === t ? "today" : "", iso === calSel ? "sel" : "", i % 7 === 0 || i % 7 === 6 ? "wkend" : ""].filter(Boolean).join(" ");
-    h += `<button type="button" class="${cls}" data-cal="${iso}" aria-pressed="${iso === calSel}" aria-label="${rocOf(iso)}（${wdOf(iso)}）${(visDay.get(iso) || []).length ? `，臨場：${(visDay.get(iso) || []).map((v) => v.by).join("、")}` : ""}${list.length ? `，預約 ${list.length} 位` : ""}${nbs.length ? `，追蹤單繳回 ${nbs.length} 人` : ""}${recs.length ? `，已完成紀錄 ${recs.length} 人` : ""}${dues.length ? `，追蹤到期 ${dues.length} 人` : ""}">` +
-      `<span class="cal-n">${+iso.slice(8)}</span>` + (nAll ? `<span class="cal-cnts">${list.length ? `<span class="cal-cnt">${list.length}</span>` : ""}${nbs.length ? `<span class="cal-cnt cal-cnt-nb">${nbs.length}</span>` : ""}` +
+    const nAll = list.length + nbs.length + recs.length + dues.length, vs = visDay.get(iso) || [];
+    const visBy = VIS_BY.filter((by) => vs.some((v) => v.by === by)), room = 4;
+    // 每格固定行數：先每一種各放一筆（預約、到期、繳回、已完成），還有位子再照順序補；放不下的寫「還有幾筆」
+    const len = [list.length, dues.length, nbs.length, recs.length], got = [0, 0, 0, 0];
+    for (let left = nAll > room ? room - 1 : nAll, any = true; left > 0 && any;) { any = false; for (let q = 0; q < 4 && left > 0; q++) if (got[q] < len[q]) { got[q]++; left--; any = true; } }
+    const [nA, nD, nN, nR] = got;
+    const cls = ["cal-d", +iso.slice(5, 7) !== m ? "out" : "", iso === t ? "today" : "", iso === calSel ? "sel" : "", i % 7 === 0 || i % 7 === 6 ? "wkend" : "", visBy.includes("職醫") && visBy.includes("職護") ? "vis-both" : visBy.includes("職醫") ? "vis-doc" : visBy.includes("職護") ? "vis-nurse" : ""].filter(Boolean).join(" ");
+    h += `<button type="button" class="${cls}" data-cal="${iso}" aria-pressed="${iso === calSel}" aria-label="${rocOf(iso)}（${wdOf(iso)}）${vs.length ? `，臨場：${visBy.join("、")}` : ""}${list.length ? `，預約 ${list.length} 位` : ""}${nbs.length ? `，追蹤單繳回 ${nbs.length} 人` : ""}${recs.length ? `，已完成紀錄 ${recs.length} 人` : ""}${dues.length ? `，追蹤到期 ${dues.length} 人` : ""}">` +
+      `<span class="cal-top"${vs.length ? ` title="臨場：${esc(visRows(iso).map((x) => `${visTime(x)} ${x.units.join("、")}（${x.bys.join("、")}）`).join("\n"))}"` : ""}><span class="cal-n">${+iso.slice(8)}</span>${vs.length ? `<span class="cal-who">${esc(visBy.join("・"))}</span>` : ""}</span>` + (nAll ? `<span class="cal-cnts">${list.length ? `<span class="cal-cnt">${list.length}</span>` : ""}${nbs.length ? `<span class="cal-cnt cal-cnt-nb">${nbs.length}</span>` : ""}` +
         `${recs.length ? `<span class="cal-cnt cal-cnt-rec">${recs.length}</span>` : ""}${dues.length ? `<span class="cal-cnt cal-cnt-due">${dues.length}</span>` : ""}</span>` : "") +
-      (visDay.get(iso) || []).map((v) => `<span class="cal-it cal-vis cal-vis-${v.by === "職醫" ? "doc" : "nurse"}">${esc(v.by)}${v.start ? ` ${esc(v.start)}` : ""}${v.units.length ? ` ${esc(v.units.join("、"))}` : ""}</span>`).join("") +
       list.slice(0, nA).map((a) => `<span class="cal-it${a.status === "完成" ? " done" : ""}">${a.status === "完成" ? "✓ " : ""}${esc(a.time)} ${esc(a.p.info.name || a.p.id)}</span>`).join("") +
       nbs.slice(0, nN).map((g) => calMark("cal-nb", g, "繳回")).join("") +
       recs.slice(0, nR).map((g) => apDone.has(g.p.id) ? calMark("cal-rec cal-ap", g, "", "✓ ") : calMark("cal-rec", g)).join("") +
@@ -21591,7 +21705,19 @@ function dueGroupLi(g) {
     `${lines}<div class="appt-btns"><button type="button" class="btn small" data-appt-see="${esc(g.k)}">健康總覽</button>` +
     `<button type="button" class="btn small" data-due-appt="${esc(g.k)}" data-date="${esc(x0.date && x0.date >= t ? x0.date : t)}">安排預約</button></div></div></li>`;
 }
+// 右邊清單：高度剛好到視窗底，內容多就在裡面捲（日期、按鈕固定在上面）
+function apptDayFit() {
+  const el = $("apptDay"), body = winBody("apptPage");
+  if (!el || !body || !body.clientHeight) return;
+  el.style.maxHeight = `${Math.max(280, Math.floor(body.getBoundingClientRect().bottom - el.getBoundingClientRect().top - 16))}px`;
+}
+winBody("apptPage").addEventListener("scroll", apptDayFit, { passive: true });
+window.addEventListener("resize", apptDayFit);
+new ResizeObserver(apptDayFit).observe($("dueTop"));
+let apptDayWas = "";
 function renderApptDay() {
+  if (apptDayWas !== calSel) { apptDayWas = calSel; $("apptDay").scrollTop = 0; }
+  requestAnimationFrame(apptDayFit);
   const iso = calSel, list = allAppts().filter((a) => a.date === iso);
   const act = list.filter((a) => a.status !== "取消"), can = list.filter((a) => a.status === "取消");
   const dues = calShow.due ? dueAll().upcoming.filter((x) => x.date === iso) : [];
@@ -21600,7 +21726,7 @@ function renderApptDay() {
   $("apptDay").innerHTML = `<div class="appt-day-head"><b>${esc(rocOf(iso))}（${wdOf(iso)}）</b>` +
     `<span class="appt-day-btns"><button type="button" class="btn small primary" data-appt-new="${esc(iso)}">新增這天的預約</button>` +
     `<button type="button" class="btn small" data-vis-new="${esc(iso)}">新增臨場安排</button></span></div>` +
-    (calShow.vis && typeof visDayHtml === "function" ? visDayHtml(iso) : "") +
+    ((calShow.visD || calShow.visN) && typeof visDayHtml === "function" ? visDayHtml(iso) : "") +
     (calShow.appt ? `<h3 class="day-h">預約 <span class="muted">${act.length ? `${act.length} 位` : "沒有預約"}</span></h3>` +
       (act.length ? `<ul class="appt-list">${act.map((a) => apptLi(a, true)).join("")}</ul>` : "") +
       (can.length ? `<details class="appt-cancel"><summary>已取消 ${can.length} 筆</summary><ul class="appt-list">${can.map((a) => apptLi(a, true)).join("")}</ul></details>` : "") : "") +
@@ -21610,6 +21736,30 @@ function renderApptDay() {
       (recs.length ? `<ul class="appt-list rec-list">${byPerson(recs).map(recLi).join("")}</ul>` : "") : "") +
     (calShow.due ? `<h3 class="day-h day-h-due">追蹤到期 <span class="muted">${dues.length ? `${byPerson(dues).length} 人・${dues.length} 筆` : iso < fmtDay(today()) ? "過去的在上面「逾期未追蹤」" : "沒有"}</span></h3>` +
       (dues.length ? `<ul class="appt-list due-list">${byPerson(dues).map(dueGroupLi).join("")}</ul>` : "") : "");
+}
+// 可以面談的時段：職護＝「管理人員設定」的每週時段（沒設定就看這天的職護臨場）；職醫＝這天安排的職醫臨場時間
+// 已經有人的（取消的不算）、今天已經過去的 → 不能選；只是幫忙挑，時間還是可以自己選
+const hmMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : NaN; };
+const minHm = (n) => `${pad2(Math.floor(n / 60))}:${pad2(n % 60)}`;
+function apptSlots(iso, by, skipRid) {
+  const S = (window.hyMe && window.hyMe().slots) || {}, len = +S.min || 30, out = { set: false, len, list: [] };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return out;
+  const [y, m, d] = iso.split("-").map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const weekly = by === "職護" && S.w && Object.keys(S.w).length > 0;
+  const vis = weekly ? [] : visAll().filter((v) => v.date === iso && v.by === by && v.start && v.end).map((v) => [v.start, v.end]);
+  const ranges = weekly ? S.w[wd] || [] : vis;
+  out.set = weekly || vis.length > 0; out.weekly = weekly;
+  const busy = allAppts().filter((a) => a.date === iso && a.status !== "取消" && a.time && (a.who || "職護") === by && a.rid !== skipRid).map((a) => [hmMin(a.time), a.p.info.name || a.p.id]);
+  const n = new Date(), past = iso < fmtDay(today()) ? 0 : iso === fmtDay(today()) ? n.getHours() * 60 + n.getMinutes() : 0;
+  const seen = new Set();
+  for (const [a, b] of ranges) for (let t = hmMin(a); t + len <= hmMin(b); t += len) {
+    if (seen.has(t)) continue;
+    seen.add(t);
+    const hit = busy.find(([x]) => x < t + len && x + len > t);
+    out.list.push({ t: minHm(t), who: hit ? hit[1] : "", past: t < past });
+  }
+  out.list.sort((a, b) => (a.t < b.t ? -1 : 1));
+  return out;
 }
 // 新增、修改預約的視窗（key：從個人頁按的，對象固定）
 function apptDialog({ rec = null, key = "", date = "" } = {}) {
@@ -21626,7 +21776,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   const p0 = k0 && state.people.get(k0);
   const who = c["面談者"] || "職護";
   // 時間用 24 小時制：時（00–23）、分（每 5 分鐘）兩個選單（瀏覽器內建的時間欄會顯示上午／下午）
-  const tm = /^(\d{1,2}):(\d{2})/.exec(c["時間"] || (!rec && window.hyMe ? window.hyMe().apptTime || "" : ""));
+  const tm = /^(\d{1,2}):(\d{2})/.exec(c["時間"] || (!rec && window.hyMe && !window.hyMe().slots ? window.hyMe().apptTime || "" : ""));
   const h0 = tm ? tm[1].padStart(2, "0") : "", m0 = tm ? tm[2] : "";
   const mins = Array.from({ length: 12 }, (_, i) => pad2(i * 5));
   if (m0 && !mins.includes(m0)) { mins.push(m0); mins.sort(); }
@@ -21643,6 +21793,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     `<div class="ap-f"><span id="apTimeL">時間（24 小時制）</span><span class="ap-time" role="group" aria-labelledby="apTimeL">` +
     `<select id="apHour" aria-label="時"><option value="">時</option>${Array.from({ length: 24 }, (_, i) => opt(pad2(i), h0)).join("")}</select>` +
     `<b aria-hidden="true">:</b><select id="apMin" aria-label="分"><option value="">分</option>${mins.map((m) => opt(m, m0)).join("")}</select></span></div></div>` +
+    `<div class="ap-slots" id="apSlots"></div>` +
     `<p class="ap-vis" id="apVis" role="status"></p>` +
     `<fieldset class="ap-f ap-topics"><legend>面談主題（可以勾好幾個）</legend><div class="ap-tp">` +
     APPT_TOPICS.map((t) => `<label><input type="checkbox" name="apTopic" value="${esc(t)}"${tp0.includes(t) ? " checked" : ""}> ${esc(t)}</label>`).join("") +
@@ -21667,10 +21818,26 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     $("apWarn").textContent = same.length ? `這個時段已經有預約：${same.map((a) => `${a.p.info.name || a.p.id}（${a.topic || "面談"}）`).join("、")}` : "";
   };
   const timeOf = () => ($("apHour").value && $("apMin").value ? `${$("apHour").value}:${$("apMin").value}` : "");
-  $("apHour").addEventListener("change", () => { if ($("apHour").value && !$("apMin").value) $("apMin").value = "00"; warn(); });
-  $("apDate").addEventListener("change", warn); $("apMin").addEventListener("change", warn);
-  dlg.querySelectorAll("input[name=apBy]").forEach((x) => x.addEventListener("change", warn));
-  warn();
+  let auto = !rec && !tm;                         // 時間是平台帶的（自己選過就不再幫忙換）
+  const setTime = (t) => {
+    const [h, m] = t ? t.split(":") : ["", ""], sel = $("apMin");
+    if (m && ![...sel.options].some((x) => x.value === m)) sel.add(new Option(m, m));
+    $("apHour").value = h; sel.value = m;
+  };
+  const slots = (fresh) => {                      // fresh：換了日期、面談者 → 重新帶最早的空檔
+    const d = $("apDate").value, by = (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護", S = apptSlots(d, by, rec ? rec["編號"] : "");
+    if (fresh && auto) { const x = S.list.find((y) => !y.who && !y.past); setTime(x ? x.t : ""); }
+    const now = timeOf(), free = S.list.filter((x) => !x.who && !x.past).length;
+    $("apSlots").innerHTML = !S.set ? "" : !S.list.length ? `<p class="ap-sl-h">星期${wdOf(d)}沒有設定面談時段，要約的話請自己選時間。</p>`
+      : `<p class="ap-sl-h">星期${wdOf(d)}${S.weekly ? "的面談時段" : `${by}臨場時段`}（每人 ${S.len} 分鐘，${free ? `還有 ${free} 個空檔` : "已經沒有空檔"}）</p><div class="ap-sl" role="group" aria-label="面談時段">` +
+        S.list.map((x) => `<button type="button" data-ap-slot="${x.t}" aria-pressed="${x.t === now}"${x.who || x.past ? " disabled" : ""}${x.who ? ` title="已約：${esc(x.who)}"` : x.past ? ` title="已經過了"` : ""}>${x.t}</button>`).join("") + `</div>`;
+    warn();
+  };
+  $("apSlots").addEventListener("click", (e) => { const b = e.target.closest("[data-ap-slot]"); if (!b) return; auto = false; setTime(b.dataset.apSlot); slots(false); const again = $("apSlots").querySelector(`[data-ap-slot="${b.dataset.apSlot}"]`); if (again) again.focus(); });
+  $("apHour").addEventListener("change", () => { auto = false; if ($("apHour").value && !$("apMin").value) $("apMin").value = "00"; slots(false); });
+  $("apDate").addEventListener("change", () => slots(true)); $("apMin").addEventListener("change", () => { auto = false; slots(false); });
+  dlg.querySelectorAll("input[name=apBy]").forEach((x) => x.addEventListener("change", () => slots(true)));
+  slots(true);
   dlg.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
     const k = pick(), d = $("apDate").value, t = timeOf();
@@ -21813,7 +21980,7 @@ function apptClick(e) {
   if (b.dataset.visF8) visOpenF8(b.dataset.visF8);
 }
 $("apptPage").addEventListener("click", apptClick);
-for (const [id, key] of [["calShowVis", "vis"], ["calShowAppt", "appt"], ["calShowDue", "due"], ["calShowRec", "rec"], ["calShowNb", "nb"]]) {
+for (const [id, key] of [["calShowVisD", "visD"], ["calShowVisN", "visN"], ["calShowAppt", "appt"], ["calShowDue", "due"], ["calShowRec", "rec"], ["calShowNb", "nb"]]) {
   $(id).checked = calShow[key];
   $(id).addEventListener("change", () => { calShow[key] = $(id).checked; try { localStorage.setItem("chc_cal_show", JSON.stringify(calShow)); } catch (e) { /* 不記也沒關係 */ } renderCal(); });
 }
@@ -22447,8 +22614,8 @@ async function docImport() {
 }
 $("docOpen").addEventListener("click", docDlgOpen);
 
-// ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、全域搜尋、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.0924";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+// ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
+const HY_VER = "1151218.1345";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -22456,7 +22623,6 @@ const HY_I = {
   backup: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2.5h5.5A2.5 2.5 0 0 1 20 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><path d="M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/>',
   today: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/>',
   check: '<path d="M12 3l8 3v5.5c0 4.6-3.3 8.4-8 9.5-4.7-1.1-8-4.9-8-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   present: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/><circle cx="12" cy="10.5" r="2.4"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
@@ -22485,7 +22651,7 @@ const BK_KEY = "backup-dir", BK_LAST = "chc_backup_last", BK_DAYS = 7;
 const BK_TEXT = /\.(json|txt|csv|html?|xml)$/i;
 const bkLast = () => { try { const a = localStorage.getItem(BK_LAST) || "", b = localStorage.getItem("chc_last_backup") || ""; return a > b ? a : b; } catch (e) { return ""; } };
 const bkAgo = () => { const l = bkLast(); return l ? Math.floor((Date.now() - Date.parse(l)) / 86400000) : null; };
-const bkDue = () => !!state && canDir && (bkAgo() === null || bkAgo() >= BK_DAYS);
+const bkDue = () => !!state && canDir && !window.HYPAD && (bkAgo() === null || bkAgo() >= BK_DAYS);
 async function bkInside(h, list) {
   for (const d of list) {
     if (!d || d.kind !== "directory") continue;
@@ -22564,6 +22730,7 @@ async function bkBackup(ask) {
   const w = await (await top.getFileHandle(name, { create: true })).createWritable();
   try { await w.write(bytes); await w.close(); } catch (e) { try { await w.abort(); } catch (x) { /* */ } throw e; }
   try { localStorage.setItem(BK_LAST, new Date().toISOString()); } catch (e) { /* */ }
+  try { await bkWrite(); } catch (e) { console.warn(e); }          // 日期也寫進紀錄資料夾：瀏覽器資料被清掉也記得
   hyTodayRender(); hySideBadges(); bkHead();
   return `備份好了：${P.n} 個檔，存成「${top.name}／${name}」（${bkSize(bytes.length)}${enc ? "，有密碼" : "，沒有密碼"}）。舊的備份不會自動刪，空間不夠時自己刪最舊的。` + bkFailTxt(P);
 }
@@ -22619,9 +22786,8 @@ function bkOpen() {
     `<div class="hy-card"><h3>從備份還原</h3><p class="hy-hint">選備份檔（.chcbak 或 .zip），有密碼的要輸入密碼。已經有的同名、同大小檔會跳過，不會蓋掉。</p>` +
     `<label class="hy-chk"><input type="checkbox" id="rsDir" checked${canDir ? "" : " disabled"}> 直接放回資料夾（不勾：只解開成一般的 .zip 下載）</label>` +
     `<div class="hy-acts"><label class="btn" for="rsFile" id="rsPick">選備份檔來還原</label><input type="file" id="rsFile" accept=".chcbak,.zip" hidden></div>` +
-    `<p class="status" id="rsMsg" role="status" aria-live="polite"></p></div>` + (typeof padCardsHtml === "function" ? padCardsHtml() : ""));
+    `<p class="status" id="rsMsg" role="status" aria-live="polite"></p></div>`);
   bkHead();
-  if (typeof padCardsInit === "function") padCardsInit();
   $("bkGo").addEventListener("click", () => run($("bkGo"), $("bkMsg"), () => bkBackup(false)));
   $("bkWhere").addEventListener("click", () => run($("bkWhere"), $("bkMsg"), () => bkBackup(true)));
   $("rsFile").addEventListener("change", () => { const f = $("rsFile").files[0]; $("rsFile").value = ""; if (f) run($("rsPick"), $("rsMsg"), () => bkRestore(f)); });
@@ -22790,51 +22956,6 @@ document.addEventListener("click", (e) => {
   run(b, $("stMsg"), () => hyYearReport(a, c));
 });
 
-// ============ 設計 1. 全域搜尋（Ctrl+K）============
-function hySearchInit() {
-  const head = document.querySelector(".tool-head");
-  if (!head || document.getElementById("hySearch")) return;
-  const wrap = document.createElement("div");
-  wrap.className = "hy-search"; wrap.setAttribute("role", "search");
-  wrap.innerHTML = `${hyIco(HY_I.search, "hy-s-i")}<input type="search" id="hySearch" placeholder="找人：工號或姓名" autocomplete="off" aria-label="找人：工號或姓名" aria-controls="hySearchList" aria-expanded="false" role="combobox">` +
-    `<kbd class="hy-kbd">Ctrl K</kbd><ul class="hy-s-list" id="hySearchList" role="listbox" hidden></ul>`;
-  head.insertBefore(wrap, head.querySelector(".top-sum"));
-  const inp = $("hySearch"), list = $("hySearchList");
-  let hits = [], cur = 0;
-  const close = () => { list.hidden = true; inp.setAttribute("aria-expanded", "false"); };
-  const draw = () => {
-    const q = hyNm(inp.value).toLowerCase();
-    if (!q || !state) { hits = []; close(); return; }
-    const t = fmtDay(today());
-    hits = state.keys.map((k) => [k, state.people.get(k)]).filter(([k, p]) => k.includes(q) || hyNm(p.info.name).toLowerCase().includes(q) || (p.oldIds || []).some((x) => String(x).toLowerCase().includes(q)))
-      .sort((x, y) => (PR.hasLeft(x[1], t) - PR.hasLeft(y[1], t)) || (x[0].startsWith(q) ? -1 : 0) - (y[0].startsWith(q) ? -1 : 0)).slice(0, 12);
-    cur = 0;
-    list.innerHTML = hits.length ? hits.map(([k, p], i) => { const lv = lastLevel(p);
-      return `<li role="option" id="hyS${i}" data-k="${esc(k)}"${i === cur ? ' aria-selected="true"' : ""}><b>${esc(p.info.name || "（未填姓名）")}</b><span class="num">${esc(p.id)}</span>` +
-        `<span class="muted">${esc(deptOf(p) || "")}</span>${PR.hasLeft(p, t) ? `<span class="badge closed-no">已離職</span>` : lv ? `<span class="badge lv${lv}">${["", "第一級", "第二級", "第三級", "第四級"][lv]}</span>` : ""}</li>`; }).join("")
-      : `<li class="hy-s-none">找不到「${esc(inp.value)}」</li>`;
-    list.hidden = false; inp.setAttribute("aria-expanded", "true");
-    if (hits.length) inp.setAttribute("aria-activedescendant", "hyS0");
-  };
-  const pick = (k) => { close(); inp.value = ""; inp.blur(); pop({ tab: "person", k }, () => openPerson(k)); };
-  inp.addEventListener("input", draw);
-  inp.addEventListener("focus", () => { if (inp.value) draw(); });
-  inp.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { inp.value = ""; close(); inp.blur(); return; }
-    if (!hits.length) return;
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
-      list.querySelectorAll("[role=option]").forEach((li, i) => { if (i === cur) { li.setAttribute("aria-selected", "true"); li.scrollIntoView({ block: "nearest" }); } else li.removeAttribute("aria-selected"); });
-      inp.setAttribute("aria-activedescendant", `hyS${cur}`);
-    } else if (e.key === "Enter") { e.preventDefault(); pick(hits[cur][0]); }
-  });
-  list.addEventListener("mousedown", (e) => { const li = e.target.closest("[data-k]"); if (li) { e.preventDefault(); pick(li.dataset.k); } });
-  inp.addEventListener("blur", () => setTimeout(close, 150));
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" && !document.documentElement.classList.contains("solo")) { e.preventDefault(); inp.focus(); inp.select(); }
-  });
-}
-
 // ============ 設計 2. 個人頁：固定的人員卡（加單位）＋給醫師看的視窗 ============
 function hyHeadPlus() {
   const hd = document.querySelector("#view .pr-head");
@@ -22981,7 +23102,6 @@ function optAfterRefresh() {
   });
   const mo = new MutationObserver(() => pageUi());
   for (const id of ["todayPanel", "checkPanel"]) mo.observe(document.getElementById(id), { attributes: true, attributeFilter: ["hidden"] });
-  hySearchInit();
   // 個人頁：人員卡加單位、給醫師看的按鈕
   new MutationObserver(() => { hyHeadPlus(); hyPvFollow(); }).observe($("view"), { childList: true });
   const pv = document.createElement("button");
@@ -23268,10 +23388,14 @@ function cfgCollect() {
 }
 function cfgSaveNow(c, msg) {
   if (!c.units.length) { $("cfMsg").className = "status err"; $("cfMsg").textContent = "請至少設定一個單位簡稱"; return; }
-  hyCfgSave(c);
+  const saved = hyCfgSave(c);
   $("cfMsg").className = "status ok"; $("cfMsg").textContent = msg || "設定已儲存，頁面重新載入中…";
   try { sessionStorage.setItem("chc_page", "pick"); } catch (e) { /* */ }
-  setTimeout(() => location.reload(), 600);
+  const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+  Promise.all([Promise.race([saved, pause(8000)]), pause(600)]).then(async ([x]) => {       // 等設定備份寫好再重新載入
+    if (x && x.err) { $("cfMsg").className = "status err"; $("cfMsg").textContent = `設定已存在這個瀏覽器，但是沒有備份到紀錄資料夾：${x.err.message || x.err}。頁面重新載入中…`; await pause(5000); }
+    location.reload();
+  });
 }
 function cfgInit() {
   const box = $("cfgPanel");
@@ -23395,6 +23519,7 @@ function wsDialog() {
     if (t.id === "wsSaveN") {
       const names = new Map([...d.querySelectorAll("li[data-id]")].map((x) => [x.dataset.id, x.querySelector(".ws-n").value.trim()]));
       HYWS.save(l.map((x) => ({ id: x.id, name: names.get(x.id) || x.name }))); re(); wsRender();
+      bkInfo(); if (recDir) bkWrite().catch((e) => console.warn(e));      // 設定備份的檔名跟著工作區名稱
       msg("名稱變更已儲存"); return;
     }
     if (li && t.classList.contains("ws-go")) { HYWS.go(li.dataset.id); return; }
@@ -23411,41 +23536,152 @@ function wsDialog() {
   cfgInit();
   wsRender();
   // 第一次（這個工作區還沒有設定）：直接到設定頁
-  if (!hyCfgSaved() && !TAB) setTimeout(() => { $("cfgPanel").hidden = false; pageGo("cfgPanel"); }, 300);
+  if (!hyCfgSaved() && !TAB && !window.HYPAD) setTimeout(() => { $("cfgPanel").hidden = false; pageGo("cfgPanel"); }, 300);
 }
 
 
-// ====================== 通用版：人員設定（所有工作區共用）＋ 設定自動備份到紀錄資料夾 ======================
+// ====================== 通用版：管理人員設定（所有工作區共用）＋ 設定自動備份到紀錄資料夾 ======================
 PAGES.push("mePanel");
-PAGE_NAME.mePanel = "人員設定";
+PAGE_NAME.mePanel = "管理人員設定";
 HY_I.me = '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>';
-// ---------- 備份：事業單位設定（含上傳的 Word 範本）、人員設定 → 紀錄資料夾最外層的 HealthYou設定備份.json ----------
+// ---------- 備份：事業單位設定（含上傳的 Word 範本）、管理人員設定 → 紀錄資料夾的 HealthYou設定備份_工作區名稱.json ----------
 // 瀏覽器資料被清掉（例如公司電腦重新登入）時，重新選紀錄資料夾就自動讀回來
-const BK_FILE = "HealthYou設定備份.json", BK_FMT = "Health You 設定備份", BK_PEND = "hy_bk_pending";
+// 檔名帶工作區名稱：看得出是哪一家的，幾個工作區共用一個紀錄資料夾也不會互相蓋掉（舊檔名沒有名稱，照樣讀得到，會自動換成新檔名）
+const BK_RE = /^HealthYou設定備份(_.+)?\.json$/, BK_OLD = "HealthYou設定備份.json", BK_NAME = "hy_bk_name", WS_DEF = "預設工作區", BK_FMT = "Health You 設定備份", BK_PEND = "hy_bk_pending";
+// 這份設定是哪一家的：工作區名稱；還叫「預設工作區」→ 用母公司（或第一個單位）的簡稱
+function bkLabel(name, cfg) {
+  const n = String(name || "").trim();
+  if (n && n !== WS_DEF) return n;
+  const us = cfg && Array.isArray(cfg.units) ? cfg.units : [];
+  return String(((us.find((u) => u && u.t === "母公司") || us[0]) || {}).s || "").trim() || WS_DEF;
+}
+const bkMine = () => bkLabel(HYWS.name(), hyCfgSaved() ? hyCfg() : null);
+const bkName = () => `HealthYou設定備份_${bkMine().replace(/[\\/:*?"<>|\u0000-\u001f]/g, "").replace(/[. ]+$/, "").slice(0, 40) || WS_DEF}.json`;
+// 讀檔案內容 → 新的排前面（一樣新：比較外層的）；壞掉的不算
+async function cfgBkParse(list) {
+  const out = [];
+  for (const x of list) {
+    try { const o = JSON.parse(await (await x.h.getFile()).text()); if (o && o["格式"] === BK_FMT) out.push({ none: !(o["設定"] || o["人員設定"] || o["上次資料備份"]), name: x.h.name, path: x.path || [], o, t: String(o["存檔時間"] || "") }); } catch (e) { /* 壞掉的不算 */ }
+  }
+  return out.sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : a.path.length - b.path.length));
+}
+// 哪一份是這個工作區的；瀏覽器資料被清掉（這裡沒有設定）時，只有一家的就用那一家，有好幾家不亂猜 → null
+function cfgBkPick(all) {
+  const list = all.filter((x) => !x.none);        // 還沒設定過就存的空檔：有別的就不看它
+  const me = bkMine(), was = localStorage.getItem(BK_NAME);
+  const own = list.find((x) => bkLabel(x.o["工作區名稱"], x.o["設定"]) === me) || list.find((x) => x.name === was && x.o["工作區代號"] === HYWS.cur()) ||
+    list.find((x) => x.name === BK_OLD && x.o["工作區名稱"] === HYWS.name());
+  if (own) return own;
+  if (hyCfgSaved()) return all.find((x) => x.name === bkName()) || null;
+  return new Set(list.map((x) => bkLabel(x.o["工作區名稱"], x.o["設定"]))).size === 1 ? list[0] : list.length ? null : all.find((x) => x.name === bkName()) || null;
+}
+async function cfgBkList(d) { const a = []; for await (const h of d.values()) if (h.kind === "file" && BK_RE.test(h.name)) a.push({ h }); return a; }
+// 瀏覽器資料被清掉後工作區叫回「預設工作區」：改回備份裡的名稱
+function cfgBkWs(o) {
+  const nm = String(o["工作區名稱"] || "").trim();
+  if (!nm || nm === WS_DEF || HYWS.name() !== WS_DEF) return;
+  HYWS.save(HYWS.list().map((w) => (w.id === HYWS.cur() ? Object.assign({}, w, { name: nm }) : w)));
+  wsRender();
+}
 function bkPayload() {
-  return { "格式": BK_FMT, "版本": 1, "存檔時間": nowText(new Date()), "工作區名稱": HYWS.name() || "",
+  return { "格式": BK_FMT, "版本": 1, "存檔時間": nowText(new Date()), "工作區名稱": HYWS.name() || "", "工作區代號": HYWS.cur(), "上次資料備份": bkLast(), "存放位置": setPath().join("/"),
     "設定": hyCfgSaved() ? hyCfg() : null, "人員設定": hyMeSaved() ? hyMe() : null };
 }
 async function bkWrite(base) {
   if (window.HYPAD) return false;                  // 平板版：設定跟著外出資料包，不另外備份
   base = base || recDir;
   if (!base) { try { localStorage.setItem(BK_PEND, "1"); } catch (e) { /* */ } return false; }
-  const w = await (await base.getFileHandle(BK_FILE, { create: true })).createWritable();
+  const dir = await setDir(base), name = bkName(), was = localStorage.getItem(BK_NAME);
+  const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
   await w.write(JSON.stringify(bkPayload(), null, 1));
   await w.close();
+  // 這個工作區之前的檔名（舊版沒有名稱的、工作區改名前的）：新的存好了就拿掉，別家的不動
+  for (const x of await cfgBkParse(await cfgBkList(dir))) {
+    if (x.name === name || !(x.name === BK_OLD ? x.o["工作區名稱"] === HYWS.name() || bkLabel(x.o["工作區名稱"], x.o["設定"]) === bkMine() : x.name === was && x.o["工作區代號"] === HYWS.cur())) continue;
+    try { await dir.removeEntry(x.name); } catch (e) { console.warn(e); }
+  }
+  try { localStorage.setItem(BK_NAME, name); } catch (e) { /* */ }
   try { localStorage.removeItem(BK_PEND); localStorage.setItem("hy_bk_last", JSON.stringify({ t: nowText(new Date()), dir: base.name || "" })); } catch (e) { /* */ }
   bkInfo();
   return true;
 }
-async function bkRead(base) {
+// 名稱不要跟上面資料備份的 bkRead、bkRestore 一樣：同名會蓋掉，資料備份會整個讀不到檔
+let cfgBkGot = "";                                 // 上次讀到的是哪個檔名
+async function cfgBkRead(base) {
   if (!base) return null;
   try {
-    const o = JSON.parse(await (await (await base.getFileHandle(BK_FILE)).getFile()).text());
-    return o && o["格式"] === BK_FMT ? o : null;
+    const x = cfgBkPick(await cfgBkParse(await cfgBkList(await setDir(base))));
+    cfgBkGot = x ? x.name : "";
+    return x ? x.o : null;
   } catch (e) { return null; }
 }
+// 瀏覽器還不知道放在哪（手動讀回、還沒選紀錄資料夾時）：往下找三層
+async function cfgBkFind(base) {
+  const out = [];
+  const walk = async (d, path) => {
+    try {
+      for await (const h of d.values()) {
+        if (h.kind === "file" && BK_RE.test(h.name)) out.push({ path, h });
+        else if (h.kind === "directory" && path.length < 3 && !h.name.startsWith(".") && h.name !== OLD_DIR) await walk(h, path.concat(h.name));
+      }
+    } catch (e) { /* 讀不到就跳過 */ }
+  };
+  await walk(base, []);
+  const all = (await cfgBkParse(out)).filter((y) => !y.none), x = cfgBkPick(all);
+  if (!x && all.length) throw new Error(`「${base.name}」裡面有 ${[...new Set(all.map((y) => `「${bkLabel(y.o["工作區名稱"], y.o["設定"])}」`))].join("、")}的設定備份，不確定要讀哪一家的：請先按左邊選單最上面的「管理」，把這個工作區改成那一家的名稱，再讀回`);
+  return x;
+}
+// 換平台設定檔的存放位置：新位置寫好、確認過，才刪掉舊位置的
+async function setMove() {
+  if (!recDir) throw Object.assign(new Error("還沒有選紀錄資料夾：請先到「資料」頁選紀錄資料夾（或按「繼續用上次的」），再換位置"), { notice: true });
+  let to;
+  try { to = await window.showDirectoryPicker({ id: "hy-setdir", mode: "readwrite", startIn: recDir }); }
+  catch (e) { if (e && e.name === "AbortError") return "已取消，位置沒有變"; throw e; }
+  const path = await recDir.resolve(to);
+  if (!path) throw Object.assign(new Error(`要選紀錄資料夾「${recDir.name}」裡面的資料夾，這樣換電腦、瀏覽器資料被清掉時才找得回來`), { notice: true });
+  const from = await setDir(recDir);
+  if (await from.isSameEntry(to)) return `本來就存在${setWhere(recDir)}，不用換`;
+  await sigFlush();
+  const job = async () => {
+    const get = async (d, n) => { try { return await (await d.getFileHandle(n)).getFile(); } catch (e) { if (e && e.name === "NotFoundError") return null; throw e; } };
+    const put = async (n, data) => {
+      const w = await (await to.getFileHandle(n, { create: true })).createWritable();
+      await w.write(data); await w.close();
+      if ((await get(to, n)).size !== data.size) throw new Error(`「${n}」寫到新位置後大小不對，舊的沒有刪`);
+    };
+    const moved = [];
+    const a = await get(from, CFG_FILE);
+    if (a) { await put(CFG_FILE, new Blob([await a.arrayBuffer()])); moved.push(CFG_FILE); }
+    const g = await get(from, SIG_LOG);
+    if (g) {                                       // 簽名使用紀錄：新位置已經有一份 → 合在一起，一行都不少
+      const had = await get(to, SIG_LOG), parts = [await g.arrayBuffer()];
+      if (had) {
+        const mine = await txtOf(g), have = new Set(mine.split(/\r?\n/)), more = (await txtOf(had)).split(/\r?\n/).filter((x) => x && !have.has(x));
+        if (more.length) parts.push((/\n$/.test(mine) ? "" : "\r\n") + more.join("\r\n") + "\r\n");
+      }
+      await put(SIG_LOG, new Blob(parts)); moved.push(SIG_LOG);
+    }
+    const was = setPath();
+    setPathSave(path);
+    try { await bkWrite(); if (!(await cfgBkRead(recDir))) throw new Error("設定備份寫到新位置後讀不回來，位置沒有換"); } catch (e) { setPathSave(was); throw e; }
+    moved.push(bkName());
+    for (const x of await cfgBkList(from)) {       // 共用這個紀錄資料夾的別的工作區：它們的設定備份也一起搬
+      const n = x.h.name;
+      if (moved.includes(n)) continue;
+      const old = (await cfgBkParse([x]))[0];
+      if (old && (n === BK_OLD || n === localStorage.getItem(BK_NAME)) && old.o["工作區名稱"] === HYWS.name()) { moved.push(n); continue; }   // 自己的舊檔名：不用搬，拿掉就好
+      if (!(await get(to, n))) { await put(n, new Blob([await (await x.h.getFile()).arrayBuffer()])); moved.push(n); }
+    }
+    const left = [];
+    for (const n of moved) { try { await from.removeEntry(n); } catch (e) { if (!e || e.name !== "NotFoundError") left.push(n); } }
+    cfgCache = null;
+    bkInfo();
+    return `已搬到${setWhere(recDir)}：${moved.join("、")}。以後都存在這裡。` + (left.length ? `舊位置的 ${left.join("、")} 刪不掉（可能正開著），請自己刪掉。` : "");
+  };
+  return navigator.locks && navigator.locks.request ? navigator.locks.request("chc-sig-log", job) : job();
+}
 // 瀏覽器裡沒有的才補回來（瀏覽器裡有的不蓋掉）→ 補了哪些
-function bkRestore(o) {
+function cfgBkRestore(o) {
   const got = [];
   const c = o["設定"];
   if (c && typeof c === "object" && Array.isArray(c.units) && c.units.length) {
@@ -23455,24 +23691,43 @@ function bkRestore(o) {
       if (add.length) { add.forEach((k) => { t[k] = c.tpl[k]; }); HY_SAVE.cfg(Object.assign({}, now, { tpl: t })); got.push("上傳的 Word 範本"); }
     }
   }
-  if (o["人員設定"] && typeof o["人員設定"] === "object" && !hyMeSaved()) { HY_SAVE.me(o["人員設定"]); got.push("人員設定"); }
+  if (o["人員設定"] && typeof o["人員設定"] === "object" && !hyMeSaved()) { HY_SAVE.me(o["人員設定"]); got.push("管理人員設定"); }
   return got;
 }
 // 存設定時順便備份（還沒選紀錄資料夾：選了之後再備份）
 const HY_SAVE = { cfg: window.hyCfgSave, me: window.hyMeSave };
-window.hyCfgSave = (v) => { HY_SAVE.cfg(v); bkWrite().catch((e) => console.warn(e)); };
-window.hyMeSave = (v) => { HY_SAVE.me(v); bkWrite().catch((e) => console.warn(e)); };
+// 回傳 { ok: 有沒有寫進資料夾, err }；沒寫成功會記著，下次讀紀錄資料夾時再補
+async function bkSafe() {
+  try {
+    if (!(await bkWrite())) return { ok: false };
+    const f = await (await (await setDir(recDir)).getFileHandle(bkName())).getFile();       // 再讀一次，確定檔案真的在
+    if (!f.size) throw new Error("檔案是空的");
+    return { ok: true };
+  } catch (e) {
+    console.warn(e);
+    try { localStorage.setItem(BK_PEND, "1"); } catch (x) { /* */ }
+    return { ok: false, err: e };
+  }
+}
+window.hyCfgSave = (v) => { HY_SAVE.cfg(v); return bkSafe(); };
+window.hyMeSave = (v) => { HY_SAVE.me(v); return bkSafe(); };
 // 讀好紀錄資料夾之後：瀏覽器少了的從備份補回來；沒有備份（或有沒備份到的改動）就備份
 {
   const L0 = loadRecDir;
   loadRecDir = async function (...a) {
     const r = await L0.apply(this, a);
     try {
-      const o = await bkRead(recDir), got = o ? bkRestore(o) : [];
+      const o = await cfgBkRead(recDir), got = o ? cfgBkRestore(o) : [];
+      const at = o && o["上次資料備份"];               // 上次備份的日期：瀏覽器記的不見了，從紀錄資料夾補回來
+      if (typeof at === "string" && !isNaN(Date.parse(at)) && Date.parse(at) <= Date.now() && at > bkLast()) {
+        try { localStorage.setItem(BK_LAST, at); } catch (e) { /* */ }
+        hyTodayRender(); hySideBadges();
+      }
       if (got.length) {
+        cfgBkWs(o);
         const m = $("recDirName"); if (m) m.textContent += `（已從紀錄資料夾的設定備份讀回：${got.join("、")}，頁面重新載入中…）`;
         setTimeout(() => location.reload(), 1200);
-      } else if (!o || localStorage.getItem(BK_PEND)) await bkWrite();
+      } else if (localStorage.getItem(BK_PEND) || ((!o || cfgBkGot !== bkName()) && (hyCfgSaved() || hyMeSaved()))) await bkWrite();
       bkInfo();
     } catch (e) { console.warn(e); }
     return r;
@@ -23485,12 +23740,15 @@ async function bkManual(msgEl) {
     if (!canDir) throw new Error("這個瀏覽器不能直接讀資料夾，請改用「匯入設定檔」");
     try { base = await window.showDirectoryPicker({ id: "pr-records", mode: "readwrite" }); } catch (e) { if (e && e.name === "AbortError") return "已取消"; throw e; }
   }
-  const o = await bkRead(base);
-  if (!o) throw new Error(`「${base.name}」裡面沒有「${BK_FILE}」。設定備份放在紀錄資料夾的最外層（「資料」頁選的那個紀錄資料夾），請選那個資料夾；如果從來沒有選過紀錄資料夾，就還沒有備份。`);
+  let o = await cfgBkRead(base), isSet = false;
+  if (!o) { const x = await cfgBkFind(base); if (x) { o = x.o; setPathSave(x.path); } }
+  if (o && !recDir && !setPath().length && o["存放位置"]) { isSet = true; setPathSave(String(o["存放位置"]).split("/")); }   // 選到的是放設定檔的副資料夾，不是紀錄資料夾
+  if (!o) throw new Error(`「${base.name}」裡面沒有「${bkName()}」。設定備份放在紀錄資料夾（「資料」頁選的那個紀錄資料夾）的最外層或你指定的副資料夾，請選紀錄資料夾；如果從來沒有選過紀錄資料夾，就還沒有備份。`);
   // 先清掉瀏覽器裡的，整份用備份的（按這個鈕就是要回到備份的狀態）
+  cfgBkWs(o);
   if (o["設定"]) HY_SAVE.cfg(o["設定"]);
   if (o["人員設定"]) HY_SAVE.me(o["人員設定"]);
-  if (!recDir) { try { idbHandle(base); } catch (e) { /* */ } }
+  if (!recDir && !isSet) { try { idbHandle(base); } catch (e) { /* */ } }
   if (msgEl) { msgEl.className = "status ok"; }
   setTimeout(() => location.reload(), 900);
   return `已讀回 ${o["存檔時間"] || ""} 的設定備份${o["工作區名稱"] ? `（工作區：${o["工作區名稱"]}）` : ""}，頁面重新載入中…`;
@@ -23502,15 +23760,51 @@ function bkInfo() {
   let last = null;
   try { last = JSON.parse(localStorage.getItem("hy_bk_last") || "null"); } catch (e) { /* */ }
   const pend = (() => { try { return !!localStorage.getItem(BK_PEND); } catch (e) { return false; } })();
-  el.innerHTML = recDir ? `備份位置：紀錄資料夾「${esc(recDir.name)}」最外層的 ${BK_FILE}` + (last ? `　上次備份：${esc(last.t)}` : "　（還沒備份過）")
+  el.innerHTML = recDir ? `備份位置：紀錄資料夾${esc(setWhere(recDir))}的 ${esc(bkName())}` + (last ? `　上次備份：${esc(last.t)}` : "　（還沒備份過）")
     : `<b>目前沒有選紀錄資料夾，設定還沒備份。</b>請到「資料」頁選紀錄資料夾（或按「繼續用上次的」），選好就會自動備份。` + (pend ? "（有改過的設定等著備份）" : "");
 }
-// ---------- 人員設定頁 ----------
+// ---------- 管理人員設定頁 ----------
+// 每週面談時段：hyMe().slots＝{ min: 每人幾分鐘, w: { 星期幾（0＝日）: [[開始, 結束], …] } }
+const ME_WD = [[1, "一"], [2, "二"], [3, "三"], [4, "四"], [5, "五"], [6, "六"], [0, "日"]];
+const ME_DEF = ["09:00", "12:00", "13:30", "16:30"];
+function meWeekHtml(S) {
+  const w = (S && S.w) || {}, times = Array.from({ length: 61 }, (_, i) => `${pad2(7 + Math.floor(i / 4))}:${pad2((i % 4) * 15)}`);      // 07:00～22:00
+  const sel = (d, i, v, on) => `<select data-wk="${d}|${i}" aria-label="星期${ME_WD.find((x) => x[0] === d)[1]}${i < 2 ? "上午" : "下午"}${i % 2 ? "結束" : "開始"}"${on ? "" : " disabled"}><option value="">--</option>` +
+    (v && !times.includes(v) ? [...times, v].sort() : times).map((t) => `<option${t === v ? " selected" : ""}>${t}</option>`).join("") + `</select>`;
+  return `<table class="me-wk" id="meWk"><thead><tr><th>星期</th><th>上午</th><th>下午</th></tr></thead><tbody>` + ME_WD.map(([d, n]) => {
+    const g = w[d] || [], on = g.length > 0, am = g.find((x) => x[0] < "12:00") || ["", ""], pm = g.find((x) => x[0] >= "12:00") || ["", ""];
+    return `<tr><td><label><input type="checkbox" data-wkon="${d}"${on ? " checked" : ""}> 星期${n}</label></td><td>${sel(d, 0, am[0], on)} ～ ${sel(d, 1, am[1], on)}</td><td>${sel(d, 2, pm[0], on)} ～ ${sel(d, 3, pm[1], on)}</td></tr>`;
+  }).join("") + `</tbody></table>`;
+}
+const meWkGet = (d) => [0, 1, 2, 3].map((i) => $("meWk").querySelector(`[data-wk="${d}|${i}"]`).value);
+function meWkSet(d, v) {
+  $("meWk").querySelector(`[data-wkon="${d}"]`).checked = true;
+  v.forEach((t, i) => { const x = $("meWk").querySelector(`[data-wk="${d}|${i}"]`); x.disabled = false; if (t && ![...x.options].some((o) => o.value === t)) x.add(new Option(t, t)); x.value = t; });
+}
+// 畫面上的時段 → 要存的；填錯丟出說明
+function meWeekRead() {
+  const w = {};
+  for (const [d, n] of ME_WD) {
+    if (!$("meWk").querySelector(`[data-wkon="${d}"]`).checked) continue;
+    const [a, b, c, e] = meWkGet(d), g = [];
+    for (const [x, y, part] of [[a, b, "上午"], [c, e, "下午"]]) {
+      if (!x && !y) continue;
+      if (!x || !y) throw new Error(`星期${n}${part}：開始和結束都要選（不面談就兩個都選「--」）`);
+      if (x >= y) throw new Error(`星期${n}${part}：結束要比開始晚`);
+      g.push([x, y]);
+    }
+    if (!g.length) throw new Error(`星期${n}有打勾，但是沒有選時間`);
+    if (a && a >= "12:00") throw new Error(`星期${n}上午：開始要在 12:00 之前`);
+    if (c && c < "12:00") throw new Error(`星期${n}下午：開始要在 12:00 以後`);
+    if (g.length === 2 && g[1][0] < g[0][1]) throw new Error(`星期${n}：上午和下午的時間重疊了`);
+    w[d] = g;
+  }
+  return Object.keys(w).length ? { min: +$("meSlotMin").value || 30, w } : undefined;
+}
 function meRender() {
   const box = $("mePanel");
   if (!box) return;
-  const m = hyMe(), t = /^(\d{2}):(\d{2})$/.exec(m.apptTime || "");
-  const o = (v, sel) => `<option value="${v}"${v === sel ? " selected" : ""}>${v}</option>`;
+  const m = hyMe(), S = m.slots || {};
   const locs = window.hyLocsFor ? hyLocsFor("") : [];
   const ws = HYWS.list().map((w) => {
     const c = w.id === HYWS.cur() ? hyCfg() : HYWS.cfgOf(w.id) || {};
@@ -23519,21 +23813,22 @@ function meRender() {
       `<td>${w.id === HYWS.cur() ? `<span class="badge fx-done">目前工作區</span>` : `<button type="button" class="btn small" data-me-go="${esc(w.id)}">切換</button>`}</td></tr>`;
   }).join("");
   const f = (id, label, val, ph, hint) => `<label class="me-f"><b>${label}</b>${hint ? `<span class="muted">${hint}</span>` : ""}<input type="text" class="f-in" id="${id}" value="${esc(val || "")}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
-  box.innerHTML = `<div class="hy-today-h"><h2>人員設定</h2><span class="muted">所有工作區共用</span></div>` +
+  box.innerHTML = `<div class="hy-today-h"><h2>管理人員設定</h2><span class="muted">所有工作區共用</span></div>` +
     `<div class="hy-card"><h3>1. 基本資料</h3><p class="hy-hint">填寫後會帶入表單的護理人員欄位（例：員工健康檢查異常追蹤單的「職護：」、健康諮詢的紀錄者、臨場安排）。</p><div class="me-grid">` +
     f("meName", "姓名", m.name, "例：王小美") + f("meTitle", "職稱", m.title, "例：職業衛生護理師") +
     f("meLic", "護理師證書字號", m.lic, "例：護字第○○○○○○號") + f("meOhn", "勞工健康服務護理人員證明字號", m.ohn, "訓練證明或資格證明字號") + `</div></div>` +
     `<div class="hy-card"><h3>2. 服務的公司</h3><p class="hy-hint">每個工作區對應一個服務的事業單位（特約時一家客戶一個工作區）。單位在各工作區的「事業單位設定」設定。</p>` +
     `<table class="cf-tb me-ws"><thead><tr><th>工作區</th><th>單位</th><th></th></tr></thead><tbody>${ws}</tbody></table>` +
     `<div class="hy-acts"><button type="button" class="btn small" id="meWs">新增或管理工作區</button></div></div>` +
-    `<div class="hy-card"><h3>3. 個人預設值</h3><div class="me-grid">` +
-    `<div class="me-f"><b id="meTL">預設面談時間</b><span class="muted">新增預約時先帶這個時間</span><span class="ap-time" role="group" aria-labelledby="meTL">` +
-    `<select id="meTH" aria-label="時"><option value="">時</option>${Array.from({ length: 24 }, (_, i) => o(pad2(i), t ? t[1] : "")).join("")}</select><b aria-hidden="true">:</b>` +
-    `<select id="meTM" aria-label="分"><option value="">分</option>${Array.from({ length: 12 }, (_, i) => o(pad2(i * 5), t ? t[2] : "")).join("")}</select></span></div>` +
+    `<div class="hy-card"><h3>3. 個人預設值</h3><p style="margin:0 0 4px"><b>每週面談時段</b></p>` +
+    `<p class="hy-hint">勾有排面談的日子，再選時間。新增預約時，會依日期列出那天還空著的時段讓你點，先帶最早的空檔；臨時要約別的時間還是可以自己選。職醫的時段看「臨場安排」，不用在這裡設。</p>` +
+    meWeekHtml(S) +
+    `<div class="me-wkbar"><label>每人 <select id="meSlotMin">${[10, 15, 20, 30, 40, 45, 60].map((x) => `<option value="${x}"${x === (+S.min || 30) ? " selected" : ""}>${x}</option>`).join("")}</select> 分鐘</label>` +
+    `<button type="button" class="btn small" id="meWkCopy">星期一的時間套用到一～五</button></div><div class="me-grid">` +
     `<label class="me-f"><b>預設健康諮詢地點</b><span class="muted">新的健康諮詢先選這個地點（目前工作區有這個地點才會帶入）</span>` +
     `<input type="text" class="f-in" id="meLoc" list="meLocs" value="${esc(m.loc || "")}" placeholder="例：總部" autocomplete="off"><datalist id="meLocs">${locs.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></label>` +
     `</div></div>` +
-    `<div class="cf-foot"><button type="button" class="btn primary" id="meSave">儲存人員設定</button><span class="status" id="meMsg" role="status" aria-live="polite"></span></div>`;
+    `<div class="cf-foot"><button type="button" class="btn primary" id="meSave">儲存管理人員設定</button><span class="status" id="meMsg" role="status" aria-live="polite"></span></div>`;
 }
 function meInit() {
   const box = $("mePanel");
@@ -23543,13 +23838,35 @@ function meInit() {
     const t = e.target;
     if (t.dataset.meGo) { HYWS.go(t.dataset.meGo); return; }
     if (t.id === "meWs") { wsDialog(); return; }
+    if (t.id === "meWkCopy") {
+      const v = meWkGet(1), m = $("meMsg");
+      if (!v.some(Boolean)) { m.className = "status err"; m.textContent = "請先設定星期一的時間"; return; }
+      [1, 2, 3, 4, 5].forEach((d) => meWkSet(d, v));
+      m.className = "status"; m.textContent = "已套用到星期一～五，記得按儲存";
+      return;
+    }
     if (t.id === "meSave") {
       const v = (id) => $(id).value.trim();
-      const tm = $("meTH").value ? `${$("meTH").value}:${$("meTM").value || "00"}` : "";
-      hyMeSave(Object.assign({}, hyMe(), { name: v("meName"), title: v("meTitle"), lic: v("meLic"), ohn: v("meOhn"), apptTime: tm, loc: v("meLoc") }));
-      $("meMsg").className = "status ok";
-      $("meMsg").textContent = recDir ? `人員設定已儲存，並備份到紀錄資料夾「${recDir.name}」` : "人員設定已儲存。目前沒有選紀錄資料夾，所以還沒備份：到「資料」頁選紀錄資料夾後會自動備份";
+      let slots;
+      try { slots = meWeekRead(); } catch (err) { $("meMsg").className = "status err"; $("meMsg").textContent = `還沒儲存。${err.message}`; return; }
+      const saved = hyMeSave(Object.assign({}, hyMe(), { name: v("meName"), title: v("meTitle"), lic: v("meLic"), ohn: v("meOhn"), apptTime: "", slots, loc: v("meLoc") }));
+      const m = $("meMsg");
+      m.className = "status"; m.textContent = "儲存中…";
+      saved.then((x) => {
+        m.className = x.err ? "status err" : "status ok";
+        m.textContent = x.ok ? `管理人員設定已儲存，並備份到${setWhere(recDir)}的 ${bkName()}（跟事業單位設定放在同一個檔）`
+          : x.err ? `管理人員設定已存在這個瀏覽器，但是沒有備份到紀錄資料夾：${x.err.message || x.err}`
+            : window.HYPAD ? "管理人員設定已儲存" : "管理人員設定已儲存。目前沒有選紀錄資料夾，所以還沒備份：到「資料」頁選紀錄資料夾後會自動備份";
+      });
     }
+  });
+  // 勾一天：先帶前面已經設好的那天的時間（都還沒設 → 09:00–12:00、13:30–16:30），再自己改；取消勾：清掉
+  box.addEventListener("change", (e) => {
+    const d = e.target.dataset && e.target.dataset.wkon;
+    if (d === undefined) return;
+    if (!e.target.checked) { [0, 1, 2, 3].forEach((i) => { const x = $("meWk").querySelector(`[data-wk="${d}|${i}"]`); x.value = ""; x.disabled = true; }); return; }
+    const was = ME_WD.map((x) => x[0]).filter((x) => String(x) !== d).map(meWkGet).find((v) => v.some(Boolean));
+    meWkSet(+d, was || ME_DEF);
   });
   meRender();
   document.querySelectorAll('#sideNav [data-page="mePanel"]').forEach((b) => b.addEventListener("click", meRender));
@@ -23561,14 +23878,15 @@ meInit();
     const box = $("cfgPanel"), ex = box && box.querySelector("#cfExport");
     if (!ex || box.querySelector("#cfBkGet")) return;
     ex.closest(".hy-card").insertAdjacentHTML("beforeend",
-      `<p class="hy-hint" style="margin-top:12px"><b>自動備份</b>：儲存設定、上傳範本、儲存人員設定時，會自動存一份「${BK_FILE}」到紀錄資料夾最外層。瀏覽器資料被清掉時，重新選紀錄資料夾就會自動讀回；也可以按下面的按鈕手動讀回。</p>` +
+      `<p class="hy-hint" style="margin-top:12px"><b>自動備份</b>：儲存設定、上傳範本、儲存管理人員設定時，會自動存一份「HealthYou設定備份_工作區名稱.json」到紀錄資料夾，內容是這個工作區的設定和管理人員設定（不含員工資料、不含其他工作區）。不想放在最外層，可以按「換存放位置」，選紀錄資料夾裡的副資料夾，平台設定檔會一起搬過去。瀏覽器資料被清掉時，重新選紀錄資料夾就會自動讀回；也可以按下面的按鈕手動讀回。</p>` +
       `<p class="hy-hint" id="cfBkInfo"></p>` +
-      `<div class="hy-acts"><button type="button" class="btn" id="cfBkNow">立即備份</button><button type="button" class="btn" id="cfBkGet">從紀錄資料夾讀回設定</button></div><p class="status" id="cfBkMsg" role="status" aria-live="polite"></p>`);
+      `<div class="hy-acts"><button type="button" class="btn" id="cfBkNow">立即備份</button><button type="button" class="btn" id="cfBkMove">換存放位置</button><button type="button" class="btn" id="cfBkGet">從紀錄資料夾讀回設定</button></div><p class="status" id="cfBkMsg" role="status" aria-live="polite"></p>`);
     box.querySelector("#cfBkGet").addEventListener("click", (e) => run(e.currentTarget, $("cfBkMsg"), () => bkManual($("cfBkMsg"))));
+    box.querySelector("#cfBkMove").addEventListener("click", (e) => run(e.currentTarget, $("cfBkMsg"), setMove));
     box.querySelector("#cfBkNow").addEventListener("click", (e) => run(e.currentTarget, $("cfBkMsg"), async () => {
       if (!recDir) throw new Error("還沒有選紀錄資料夾：請先到「資料」頁選紀錄資料夾（或按「繼續用上次的」），再備份");
       await bkWrite();
-      return `已備份到「${recDir.name}」最外層的 ${BK_FILE}`;
+      return `已備份到${setWhere(recDir)}的 ${bkName()}`;
     }));
     bkInfo();
   };
@@ -23737,11 +24055,31 @@ function visAll() {
     return { rid: rec["編號"], rec, date: String(rec["日期"] || ""), by: c["人員"] === "職醫" ? "職醫" : "職護", name: String(c["姓名"] || ""),
       units: Array.isArray(c["單位"]) ? c["單位"].map(String) : c["單位"] ? [String(c["單位"])] : [], start: String(c["開始"] || ""), end: String(c["結束"] || ""), note: String(c["備註"] || "") };
   }).filter((v) => /^\d{4}-\d{2}-\d{2}$/.test(v.date));
+  visFromF8(out);
   out.sort((a, b) => (`${a.date} ${a.start} ${a.by}` < `${b.date} ${b.start} ${b.by}` ? -1 : 1));
   state._vis = out;
   return out;
 }
-const visTime = (v) => (v.start ? `${v.start}${v.end ? `–${v.end}` : ""}` : "（時間未定）");
+// 寫過附表八的日子也是臨場：照執行日期、勾的執行人員、時間帶進來（同一天、同一個人員、同一個單位已經有臨場安排的不重複；
+// 同一天幾個單位、時間一樣的合成一筆）。f8＝附表八的編號 [[單位, 編號], …]
+const visHm = (h, m) => { const a = String(h || "").trim(), b = String(m || "").trim() || "0"; return /^\d{1,2}$/.test(a) && /^\d{1,2}$/.test(b) && +a < 24 && +b < 60 ? `${pad2(+a)}:${pad2(+b)}` : ""; };
+function visFromF8(out) {
+  const planned = out.slice(), got = new Map();
+  for (const { rec } of f8Recs()) {
+    const c = rec["內容"] || {}, date = String(rec["日期"] || "").slice(0, 10), unit = String(c.company || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const bys = [c.s_doc === true && "職醫", c.s_nurse === true && "職護"].filter(Boolean);
+    for (const by of bys.length ? bys : ["其他人員"]) {
+      if (planned.some((v) => v.date === date && (v.by === by || by === "其他人員") && (!unit || !v.units.length || v.units.includes(unit)))) continue;
+      const start = visHm(c.t1h, c.t1m), end = visHm(c.t2h, c.t2m), key = [date, by, start, end].join("|");
+      let v = got.get(key);
+      if (!v) { v = { rid: "", rec: null, date, by, name: "", units: [], start, end, note: "", f8: [] }; got.set(key, v); out.push(v); }
+      if (unit && !v.units.includes(unit)) v.units.push(unit);
+      v.f8.push([unit, rec["編號"]]);
+    }
+  }
+}
+const visTime = (v) => (v.start ? `${v.start}${v.end ? `–${v.end}` : ""}` : v.f8 ? "（沒填時間）" : "（時間未定）");
 const visWho = (v) => `${v.by}${v.name ? ` ${v.name}` : ""}`;
 // 預約面談時：這天有沒有臨場
 function visHint(iso, by) {
@@ -23750,44 +24088,107 @@ function visHint(iso, by) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return "";
   const day = visAll().filter((v) => v.date === iso), mine = day.filter((v) => v.by === by);
   if (mine.length) return `這天${by}臨場：${mine.map((v) => `${visTime(v)}${v.units.length ? `（${v.units.join("、")}）` : ""}`).join("；")}`;
-  const uses = visAll().some((v) => v.by === by);
+  const uses = visAll().some((v) => v.by === by && !v.f8);
   if (by === "職醫" || uses) { if (el) el.classList.add("none"); return `這天沒有安排${by}臨場${day.length ? `（有${[...new Set(day.map((v) => v.by))].join("、")}臨場）` : ""}`; }
   return "";
 }
-// 右邊這一天的臨場安排
+// 這一天的臨場 → 一份附表八一列（執行人員寫在同一列）；先填的「臨場安排」併進那份附表八，不另外列
+// 還沒寫附表八的安排：同一時間、同一單位的職醫、職護也合成一列
+// 月曆上要不要顯示：職醫、職護分開開關（附表八沒勾醫護的「其他人員」：有開一個就顯示）
+const visOn = (by) => (by === "職醫" ? calShow.visD : by === "職護" ? calShow.visN : calShow.visD || calShow.visN);
+const VIS_BY = ["職醫", "職護", "其他人員"];
+function visRows(iso) {
+  const unitOf = (c) => { const n = String(c || "").trim(), u = (window.hyUnits ? window.hyUnits() : []).find((x) => String(x.s).trim() === n || String(x.f || "").trim() === n); return u ? String(u.s).trim() : n; };
+  const rows = [], byId = new Map();
+  for (const { rec } of f8Recs()) {
+    if (String(rec["日期"] || "").slice(0, 10) !== iso) continue;
+    const c = rec["內容"] || {}, bys = [c.s_doc === true && "職醫", c.s_nurse === true && "職護"].filter(Boolean);
+    const row = { f8: rec["編號"], units: [unitOf(c.company)].filter(Boolean), start: visHm(c.t1h, c.t1m), end: visHm(c.t2h, c.t2m), bys: bys.length ? bys : ["其他人員"], plans: [], miss: [] };
+    rows.push(row); byId.set(row.f8, row);
+  }
+  const f8rows = rows.slice();
+  for (const v of visAll()) {
+    if (v.date !== iso || v.f8) continue;
+    const us = v.units.map(unitOf), hit = f8rows.filter((x) => !us.length || !x.units.length || x.units.some((u) => us.includes(u)));
+    // 同一單位一天有好幾份（上午、下午）：併到時間重疊的那份
+    const take = hit.filter((x) => !v.start || !v.end || !x.start || !x.end || (v.start < x.end && x.start < v.end));
+    for (const x of take.length ? take : hit.slice(0, 1)) { x.plans.push(v); if (!x.bys.includes(v.by) && !x.miss.includes(v.by)) x.miss.push(v.by); }
+    const left = us.filter((u) => !hit.some((x) => !x.units.length || x.units.includes(u)));
+    if (hit.length && !left.length) continue;
+    const units = hit.length ? left : us, key = `${v.start}|${v.end}|${units.join("、")}`;
+    let row = byId.get(key);
+    if (!row) { row = { f8: "", units, start: v.start, end: v.end, bys: [], plans: [], miss: [] }; byId.set(key, row); rows.push(row); }
+    if (!row.bys.includes(v.by)) row.bys.push(v.by);
+    row.plans.push(v);
+  }
+  for (const x of rows) x.bys.sort((a, b) => VIS_BY.indexOf(a) - VIS_BY.indexOf(b));
+  return rows.sort((a, b) => (`${a.start || "99"} ${a.units.join()}` < `${b.start || "99"} ${b.units.join()}` ? -1 : 1));
+}
+// 同一位醫師同一天跑好幾個單位 → 合成一筆，單位各自一行；醫師姓名不同才分開（姓名看「臨場安排」填的，附表八沒有姓名：沒填的當作同一位）
+// 只有職護的也一樣合在一起，跟有職醫的分開
+function visGroups(rows) {
+  const nm = (x, by) => [...new Set(x.plans.filter((v) => v.by === by && v.name.trim()).map((v) => v.name.replace(/\s+/g, "")))].sort().join("、");
+  const lead = (x) => (x.bys.includes("職醫") || (!x.f8 && x.miss.includes("職醫")) ? "職醫" : x.bys.includes("職護") ? "職護" : "其他人員");
+  const named = {}, m = new Map();
+  for (const x of rows) { const by = lead(x), n = nm(x, by); if (n) (named[by] = named[by] || new Set()).add(n); }
+  for (const x of rows) {
+    const by = lead(x), one = named[by] && named[by].size === 1 ? [...named[by]][0] : "", key = `${by}|${nm(x, by) || one}`;
+    if (!m.has(key)) m.set(key, []);
+    m.get(key).push(x);
+  }
+  return [...m.values()];
+}
+// 右邊這一天的臨場
 function visDayHtml(iso) {
-  const day = visAll().filter((v) => v.date === iso);
-  const f8s = (typeof f8Recs === "function" ? f8Recs() : []).filter((x) => x.rec["日期"] === iso);
-  const li = (v) => {
-    const us = v.units.length ? v.units : [""];
-    const f8b = us.map((u) => {
-      const hit = f8s.find((x) => !u || String((x.rec["內容"] || {}).company || "") === u);
-      return hit ? `<button type="button" class="btn small" data-vis-f8="${esc(v.rid)}|${esc(u)}|${esc(hit.rec["編號"])}">看附表八${u ? `（${esc(u)}）` : ""}</button>`
-        : `<button type="button" class="btn small" data-vis-f8="${esc(v.rid)}|${esc(u)}|">寫附表八${u ? `（${esc(u)}）` : ""}</button>`;
-    }).join("");
-    return `<li class="appt-it g-it vis-it"><div class="appt-main"><div class="appt-who"><b>${esc(visTime(v))}</b> ${esc(visWho(v))}` +
-      `${v.units.length ? ` <span class="muted">${esc(v.units.join("、"))}</span>` : ""}</div>` +
-      (v.note ? `<div class="appt-note muted">${esc(v.note)}</div>` : "") +
-      `<div class="appt-btns"><button type="button" class="btn small" data-vis-edit="${esc(v.rid)}">修改</button>${f8b}</div></div></li>`;
+  const groups = visGroups(visRows(iso).filter((x) => x.bys.concat(x.miss).some(visOn)));
+  const whoOf = (xs) => VIS_BY.filter((by) => xs.some((x) => x.bys.includes(by))).map((by) => {
+    const n = [...new Set(xs.flatMap((x) => x.plans).filter((v) => v.by === by && v.name.trim()).map((v) => v.name.trim()))].join("、");
+    return `${by}${n ? ` ${n}` : ""}`;
+  }).join("、");
+  const btns = (x) => (x.f8 ? `<button type="button" class="btn small" data-vis-f8="|${esc(x.units.join())}|${esc(x.f8)}">看附表八</button>`
+    : (x.units.length ? x.units : [""]).map((u) => `<button type="button" class="btn small" data-vis-f8="${esc(x.plans[0].rid)}|${esc(u)}|">寫附表八${x.units.length > 1 ? `（${esc(u)}）` : ""}</button>`).join("")) +
+    x.plans.filter((v, i, a) => !a.slice(0, i).some((y) => y.by !== v.by && visSame(y, v))).map((v, i, a) => `<button type="button" class="btn small" data-vis-edit="${esc(v.rid)}">修改安排${a.length > 1 ? `（${esc(v.by)}）` : ""}</button>`).join("");
+  const more = (x) => (x.miss.length ? `<div class="appt-note muted">有安排${esc(x.miss.join("、"))}，附表八沒有勾</div>` : "") +
+    [...new Set(x.plans.map((v) => v.note).filter(Boolean))].map((n) => `<div class="appt-note muted">${esc(n)}</div>`).join("");
+  const unit = (x) => esc(x.units.join("、") || "（沒選單位）");
+  const li = (xs) => {
+    const x0 = xs[0], who = whoOf(xs);
+    if (xs.length === 1) return `<li class="appt-it g-it vis-it"><div class="appt-main"><div class="appt-who"><b>${esc(visTime(x0))}</b> ${unit(x0)}</div>` +
+      `<div class="appt-what">${esc(who)}</div>${more(x0)}<div class="appt-btns">${btns(x0)}</div></div></li>`;
+    const ss = xs.map((x) => x.start).filter(Boolean).sort(), es = xs.map((x) => x.end).filter(Boolean).sort(), all = { start: ss[0] || "", end: es[es.length - 1] || "", f8: x0.f8 };
+    return `<li class="appt-it g-it vis-it"><div class="appt-main"><div class="appt-who"><b>${esc(visTime(all))}</b> ${esc(who)}</div>` +
+      xs.map((x) => `<div class="vis-u"><div class="vis-un"><b>${unit(x)}</b> <span class="num">${esc(visTime(x))}</span>${whoOf([x]) !== who && x.bys.length < VIS_BY.filter((by) => xs.some((y) => y.bys.includes(by))).length ? ` <span class="muted">只有${esc(x.bys.join("、"))}</span>` : ""}</div>` +
+        `${more(x)}<div class="appt-btns">${btns(x)}</div></div>`).join("") + `</div></li>`;
   };
-  return `<h3 class="day-h day-h-vis">臨場安排 <span class="muted">${day.length ? `${day.length} 筆` : "沒有"}</span></h3>` +
-    (day.length ? `<ul class="appt-list vis-list">${day.map(li).join("")}</ul>` : "");
+  return `<h3 class="day-h day-h-vis">臨場服務 <span class="muted">${groups.length ? `${groups.length} 筆` : "沒有"}</span></h3>` +
+    (groups.length ? `<ul class="appt-list vis-list">${groups.map(li).join("")}</ul>` : "");
 }
 // 寫／看這天的附表八：日期、單位、執行人員（這天有臨場的醫師、護理人員都勾）先帶好
 function visOpenF8(arg) {
   const [rid, unit, f8id] = String(arg).split("|");
   const v = visAll().find((x) => x.rid === rid);
-  if (!v) return;
+  if (!v && !f8id) return;
   if (f8id) { const hit = f8Recs().find((x) => x.rec["編號"] === f8id); pop({ tab: "f8", rid: f8id }, () => openEditor("f8", null, hit ? hit.rec : null)); return; }
   const day = visAll().filter((x) => x.date === v.date && (!unit || !x.units.length || x.units.includes(unit)));
-  const staff = [...new Set(day.map((x) => (x.by === "職醫" ? "s_doc" : "s_nurse")))];
+  const staff = [...new Set(day.filter((x) => x.by !== "其他人員").map((x) => (x.by === "職醫" ? "s_doc" : "s_nurse")))];
   pop({ tab: "f8", vdate: v.date, vco: unit, vstaff: staff.join(",") }, () => openEditor("f8", null, null, { date: v.date, co: unit, staff }));
 }
 const VIS_LAST = "chc_vis_name_";
+const visSame = (a, b) => a.date === b.date && a.start === b.start && a.end === b.end && a.units.slice().sort().join() === b.units.slice().sort().join() && (a.note === b.note || !a.note || !b.note);
+function visSet(v) {
+  const o = {};
+  if (!v) return o;
+  o[v.by] = v;
+  const other = visAll().find((x) => !x.f8 && x.by !== v.by && visSame(x, v));
+  if (other) o[other.by] = other;
+  return o;
+}
 function visDialog({ rid = "", date = "" } = {}) {
   if (!state) return;
   const v0 = rid ? visAll().find((x) => x.rid === rid) : null;
   const rec = v0 ? v0.rec : null;
+  // 職醫、職護一起安排的（日期、時間、單位都一樣）：一起改；還是各存一筆，姓名分開
+  const had = visSet(v0);
   let dlg = $("visDlg");
   if (!dlg) {
     dlg = document.createElement("dialog");
@@ -23796,7 +24197,7 @@ function visDialog({ rid = "", date = "" } = {}) {
     document.body.appendChild(dlg);
     dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-vs-close]")) dlg.close(); });
   }
-  const by0 = v0 ? v0.by : "職醫";
+  const WHO = ["職醫", "職護"], on0 = v0 ? Object.keys(had) : ["職醫"];
   const lastName = (by) => { try { return localStorage.getItem(VIS_LAST + by) || ""; } catch (e) { return ""; } };
   const defName = (by) => (by === "職護" && window.hyMe && window.hyMe().name) || lastName(by);
   const names = (by) => [...new Set(visAll().filter((x) => x.by === by && x.name).map((x) => x.name))];
@@ -23812,23 +24213,22 @@ function visDialog({ rid = "", date = "" } = {}) {
   dlg.innerHTML = `<form class="appt-form" novalidate>` +
     `<div class="dlg-bar"><b>${rec ? "修改臨場安排" : "新增臨場安排"}</b><span class="sp"></span><button type="button" class="btn small" data-vs-close>不存，關閉</button></div>` +
     `<div class="dlg-body">` +
-    `<fieldset class="ap-f ap-by"><legend>臨場人員</legend>` + ["職醫", "職護"].map((w) => `<label><input type="radio" name="vsBy" value="${w}"${w === by0 ? " checked" : ""}> ${w}</label>`).join("") + `</fieldset>` +
-    `<label class="ap-f">姓名<input id="vsName" list="vsNames" autocomplete="off" placeholder="可不填" value="${esc(v0 ? v0.name : defName(by0))}"></label><datalist id="vsNames"></datalist>` +
+    `<fieldset class="ap-f vs-who"><legend>臨場人員（可以兩個都勾）</legend>` + WHO.map((w, i) => `<div class="vs-w"><label><input type="checkbox" name="vsBy" value="${w}"${on0.includes(w) ? " checked" : ""}> ${w}</label>` +
+      `<input id="vsName${i}" list="vsNames${i}" autocomplete="off" aria-label="${w}姓名" placeholder="${w}姓名，可不填" value="${esc(had[w] ? had[w].name : defName(w))}"${on0.includes(w) ? "" : " hidden"}><datalist id="vsNames${i}">${names(w).map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>`).join("") + `</fieldset>` +
     `<div class="ap-row"><label class="ap-f">日期<input type="date" id="vsDate" value="${esc(v0 ? v0.date : date || fmtDay(today()))}"></label>` +
     tsel("vsS", v0 ? v0.start : "", "開始時間") + tsel("vsE", v0 ? v0.end : "", "結束時間") + `</div>` +
     (units.length ? `<fieldset class="ap-f"><legend>臨場單位（可複選）</legend><div class="vis-units">` +
       units.map((u) => `<label><input type="checkbox" name="vsUnit" value="${esc(u)}"${u0.includes(u) ? " checked" : ""}> ${esc(u)}</label>`).join("") + `</div></fieldset>` : "") +
-    `<label class="ap-f">備註<textarea id="vsNote" rows="2" placeholder="例如：上午健檢異常面談、下午現場訪視">${esc(v0 ? v0.note : "")}</textarea></label>` +
+    `<label class="ap-f">備註<textarea id="vsNote" rows="2" placeholder="例如：上午健檢異常面談、下午現場訪視">${esc(Object.values(had).map((v) => v.note).find(Boolean) || "")}</textarea></label>` +
     `<p class="status" id="vsMsg" role="status" aria-live="polite"></p>` +
     `</div><div class="dlg-foot">${rec ? `<button type="button" class="btn danger" id="vsDel">刪除這筆</button><span style="flex:1"></span>` : ""}` +
     `<button type="submit" class="btn primary" id="vsSave">儲存</button></div></form>`;
-  const byNow = () => (dlg.querySelector("input[name=vsBy]:checked") || {}).value || "職醫";
-  const fillNames = () => { $("vsNames").innerHTML = names(byNow()).map((n) => `<option value="${esc(n)}">`).join(""); };
-  fillNames();
-  dlg.querySelectorAll("input[name=vsBy]").forEach((x) => x.addEventListener("change", () => {
-    fillNames();
-    if (!rec) $("vsName").value = defName(byNow());
-  }));
+  const byNow = () => [...dlg.querySelectorAll("input[name=vsBy]:checked")].map((x) => x.value);
+  dlg.querySelectorAll("input[name=vsBy]").forEach((x, i) => x.addEventListener("change", () => { $("vsName" + i).hidden = !x.checked; }));
+  const ids = {}, gone0 = async (v) => {          // 刪掉一筆安排
+    const { stuck } = await deleteRecord(v.rec["編號"]);
+    if (stuck.length) { const er = new Error(`${v.by}這筆不在紀錄資料夾裡，網頁沒辦法刪，請到這裡把檔案刪掉：${stuck.join("、")}`); er.notice = true; throw er; }
+  };
   for (const id of ["vsS", "vsE"]) $(id + "H").addEventListener("change", () => { if ($(id + "H").value && !$(id + "M").value) $(id + "M").value = "00"; });
   const tOf = (id) => ($(id + "H").value && $(id + "M").value ? `${$(id + "H").value}:${$(id + "M").value}` : "");
   const after = (line) => {
@@ -23839,27 +24239,34 @@ function visDialog({ rid = "", date = "" } = {}) {
   };
   if (rec) $("vsDel").addEventListener("click", () => {
     const b = $("vsDel");
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "確定刪除？再按一次"; return; }
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = on0.length > 1 ? "職醫、職護都刪除？再按一次" : "確定刪除？再按一次"; return; }
     run(b, $("vsMsg"), async () => {
-      const { gone, stuck } = await deleteRecord(rec["編號"]);
-      if (stuck.length) { const er = new Error(`這筆不在紀錄資料夾裡，網頁沒辦法刪，請到這裡把檔案刪掉：${stuck.join("、")}`); er.notice = true; throw er; }
-      return after(gone.length ? `已刪除 ${rocOf(v0.date)} ${v0.by}臨場安排` : "這筆臨場安排已經不在了");
+      for (const v of Object.values(had)) await gone0(v);
+      return after(`已刪除 ${rocOf(v0.date)} ${on0.join("、")}臨場安排`);
     });
   });
   dlg.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const d = $("vsDate").value, s0 = tOf("vsS"), e0 = tOf("vsE"), by = byNow();
+    const d = $("vsDate").value, s0 = tOf("vsS"), e0 = tOf("vsE"), bys = byNow();
+    if (!bys.length) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "請勾臨場人員"; return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "請填日期"; return; }
     if (s0 && e0 && e0 <= s0) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "結束時間要比開始時間晚"; return; }
-    const now = new Date(), name = $("vsName").value.trim();
-    const out = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": rec ? rec["編號"] : newId(now), "種類": "臨場安排", "日期": d, "存檔時間": nowText(now),
-      "內容": { "人員": by, "姓名": name, "單位": [...dlg.querySelectorAll("input[name=vsUnit]:checked")].map((x) => x.value),
-        "開始": s0, "結束": e0, "備註": $("vsNote").value.trim() } };
-    try { if (name && !(by === "職護" && window.hyMe && window.hyMe().name === name)) localStorage.setItem(VIS_LAST + by, name); } catch (er) { /* 不記也沒關係 */ }
+    const now = new Date(), units1 = [...dlg.querySelectorAll("input[name=vsUnit]:checked")].map((x) => x.value), note = $("vsNote").value.trim();
+    // 只有一筆、換成另一種人員：改同一筆；多勾一個：另外新增一筆；取消勾的：刪掉那一筆
+    const spare = on0.filter((w) => had[w] && !bys.includes(w));
+    const outs = bys.map((by) => {
+      const w = had[by] ? by : ids[by] ? "" : spare.shift() || "", name = $("vsName" + WHO.indexOf(by)).value.trim();
+      if (!ids[by]) ids[by] = w ? had[w].rec["編號"] : newId(new Date(now.getTime() + WHO.indexOf(by) * 1000));      // 編號到秒：兩筆錯開
+      try { if (name && !(by === "職護" && window.hyMe && window.hyMe().name === name)) localStorage.setItem(VIS_LAST + by, name); } catch (er) { /* 不記也沒關係 */ }
+      return { "格式": "個人健康檔案紀錄", "版本": 1, "編號": ids[by], "種類": "臨場安排", "日期": d, "存檔時間": nowText(now),
+        "內容": { "人員": by, "姓名": name, "單位": units1, "開始": s0, "結束": e0, "備註": note } };
+    });
     run($("vsSave"), $("vsMsg"), async () => {
-      const msg = await saveRecord(out);
+      let msg = "";
+      for (const out of outs) msg = await saveRecord(out);
+      for (const w of on0) if (had[w] && !outs.some((o) => o["編號"] === had[w].rec["編號"])) await gone0(had[w]);
       await refresh();
-      return after(`${rec ? "已修改" : "已新增"}臨場安排：${rocOf(d)} ${by}${s0 ? ` ${s0}` : ""}（${msg}）`);
+      return after(`${rec ? "已修改" : "已新增"}臨場安排：${rocOf(d)} ${bys.join("、")}${s0 ? ` ${s0}` : ""}（${msg}）`);
     });
   });
   dlg.showModal();
@@ -23875,7 +24282,7 @@ $("visAdd").addEventListener("click", () => visDialog({ date: calSel || fmtDay(t
 const PAD_OUT_FMT = "Health You 外出資料包", PAD_BACK_FMT = "Health You 平板帶回紀錄";
 const PAD_SKIP = /\.(pdf|jpe?g|png|gif|bmp|tiff?|heic|webp|docx?|pptx?|mp4|mov|exe|msi)$/i;
 const PAD_ROUTE_KIND = () => Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [v, k]));
-const padBytes = async (f) => new Uint8Array(await f.arrayBuffer());
+const padBytes = async (f) => padUnwrap(new Uint8Array(await f.arrayBuffer()));
 // 沒有事業單位設定的版本（公司版）：平板版用的單位、地點
 function padCfg() {
   if (window.hyCfg && window.hyCfgSaved && window.hyCfgSaved()) return window.hyCfg();
@@ -23883,27 +24290,93 @@ function padCfg() {
     locs: ["總部"], grp: "prefix", grading: "auto", tpl: {} };
 }
 // ---------- 電腦：匯出外出資料包 ----------
+// 讀一個檔的內容：讀進來之後被改過、存過的檔，瀏覽器手上那份會失效 → 從資料夾重新拿；正開著的多試幾次；還是不行 → null
+async function padFresh(e) {
+  const t0 = e.file.lastModified || 0;
+  try { return { data: await e.file.arrayBuffer(), t: t0 }; } catch (x) { /* 重新拿 */ }
+  const path = String(e.rel || "").split("/"), roots = (e.fromRecDir ? [recDir] : srcs).filter((h) => h && h.name === path[0]);
+  for (let n = 0; n < 3; n++) {
+    for (const h of roots) {
+      try {
+        const f = await (h.kind === "file" ? h : await (await subDir(h, path.slice(1, -1))).getFileHandle(path[path.length - 1])).getFile();
+        return { data: await f.arrayBuffer(), t: f.lastModified || t0 };
+      } catch (x) { /* 再試 */ }
+    }
+    if (!roots.length) break;
+    await new Promise((res) => setTimeout(res, 400));
+  }
+  return null;
+}
+const PAD_KINDS = ["record", "exam", "roster", "result", "nmqx", "placemap"];
+// 大的 Excel：裡面貼的圖片平台用不到，清空（內容不變）；處理不了就照原檔
+async function padSlim(name, data) {
+  if (!/\.(xlsx|xlsm)$/i.test(name) || data.byteLength < 1048576) return data;
+  try {
+    const z = await window.JSZip.loadAsync(data), pics = Object.keys(z.files).filter((n) => /^xl\/media\/./i.test(n) && !z.files[n].dir);
+    if (!pics.length) return data;
+    pics.forEach((n) => z.file(n, new Uint8Array(0)));
+    const u = await z.generateAsync({ type: "uint8array", compression: "DEFLATE" });
+    return u.length < data.byteLength ? u : data;
+  } catch (e) { return data; }
+}
+// 傳檔時被包成 .zip（例如 LINE）：裡面的 .hyout／.hyback 拿出來，不用先解壓縮
+async function padUnwrap(u8) {
+  if (!(u8[0] === 0x50 && u8[1] === 0x4b)) return u8;
+  try {
+    const z = await window.JSZip.loadAsync(u8), n = Object.keys(z.files).find((x) => /\.(hyout|hyback)$/i.test(x) && !/(^|\/)(\._|__MACOSX)/.test(x));
+    return n ? await z.file(n).async("uint8array") : u8;
+  } catch (e) { return u8; }
+}
+// 這份資料是哪一家的：設定裡的單位簡稱；沒有就用工作區名稱
+const padCo = (cfg, ws) => [...new Set(((cfg && cfg.units) || []).map((u) => String((u && u.s) || "").trim()).filter(Boolean))].join("、") || String(ws || "").trim();
 async function padExport(msg) {
   if (!state) throw new Error("請先讀取資料（健檢報告、紀錄資料夾），再匯出外出資料包");
   const pw = await askPw({ title: "外出資料包的密碼", twice: true, minLen: 6, okText: "匯出",
     note: "平板讀入資料包時要輸入這個密碼；帶回電腦的檔案也用同一個密碼。<br><b>密碼不要跟檔案一起傳。</b>" });
   if (pw === null) return "已取消";
+  msg.textContent = "讀取最新的檔案…";
+  if (recDir) { try { await loadRecDir(true); } catch (e) { console.warn(e); } }       // 讀進來之後改過、搬過的紀錄：用最新的
   msg.textContent = "打包中…";
-  const zip = new window.JSZip(), list = [];
-  let skip = 0;
-  pool.forEach((e, i) => {
-    if (!e.file || e.scanKind || PAD_SKIP.test(e.file.name)) { skip++; return; }
-    const p = `d/${i}`;
-    zip.file(p, e.file, { compression: "DEFLATE", date: new Date(e.file.lastModified || Date.now()) });
-    list.push({ p, rel: e.rel || e.file.name, name: e.file.name, t: e.file.lastModified || 0, owner: e.owner || "", rec: !!e.fromRecDir });
-  });
-  zip.file("manifest.json", JSON.stringify({ "格式": PAD_OUT_FMT, "版本": 1, "匯出時間": nowText(new Date()), "工作區": window.HYWS ? HYWS.name() : "",
+  const zip = new window.JSZip(), list = [], miss = [], big = [], newest = new Map(), seen = new Set();
+  let skip = 0, skipB = 0;
+  const all = [...pool].filter((e) => e.file), out1 = (e) => { skip++; skipB += e.file.size || 0; };
+  // 只放平台讀得懂、用得到的：健檢、名冊、問卷、紀錄。備份檔、之前匯出的外出包、平台網頁檔、掃描檔、PDF、Word 都不放；同一筆紀錄只放最新的
+  for (const e of all) {
+    const r = cache.get(e.file);
+    if (!r || r.kind !== "record") continue;
+    const id = String(r.rec["編號"] || ""), t = String(r.rec["存檔時間"] || ""), old = newest.get(id);
+    if (!old || t > old.t) newest.set(id, { e, t });
+  }
+  for (const [i, e] of all.entries()) {
+    const r = cache.get(e.file), p = `d/${i}`;
+    if (e.scanKind || PAD_SKIP.test(e.file.name) || (r ? !PAD_KINDS.includes(r.kind) : !/\.(json|xlsx?|xlsm|csv)$/i.test(e.file.name))) { out1(e); continue; }
+    if (r && r.kind === "record") {                // 紀錄只放內容：壓縮檔裡的諮詢表、附件不放
+      if (r.rec["編號"] && newest.get(String(r.rec["編號"])).e !== e) { out1(e); continue; }
+      const txt = JSON.stringify(r.rec), nm = (x) => x.replace(/\.zip$/i, ".json");
+      zip.file(p, txt, { compression: "DEFLATE", date: new Date(e.file.lastModified || Date.now()) });
+      list.push({ p, rel: nm(e.rel || e.file.name), name: nm(e.file.name), t: e.file.lastModified || 0, owner: e.owner || "", rec: !!e.fromRecDir });
+      continue;
+    }
+    const got = await padFresh(e);
+    if (!got) { miss.push(e.rel || e.file.name); continue; }
+    const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", got.data))].join();
+    if (seen.has(sum)) { out1(e); continue; }        // 一模一樣的檔放在兩個地方：只放一份
+    seen.add(sum);
+    const data = await padSlim(e.file.name, got.data);
+    big.push([e.file.name, data.byteLength || data.length]);
+    zip.file(p, data, { compression: "DEFLATE", date: new Date(got.t || Date.now()) });
+    list.push({ p, rel: e.rel || e.file.name, name: e.file.name, t: got.t || 0, owner: e.owner || "", rec: !!e.fromRecDir });
+  }
+  if (!list.length) throw new Error("檔案都讀不到，沒有匯出。請到「加入資料、資料夾」按「重新讀取資料夾」，再匯出一次");
+  zip.file("manifest.json", JSON.stringify({ "格式": PAD_OUT_FMT, "版本": 1, "匯出時間": nowText(new Date()), "工作區": window.HYWS ? HYWS.name() : "", "公司": padCo(padCfg(), window.HYWS ? HYWS.name() : ""), "標記": bkMine(), "人數": state.keys.length,
     "設定": padCfg(), "人員設定": window.hyMe ? window.hyMe() : {}, "檔案": list }));
   const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }, (m) => { msg.textContent = `打包中 ${Math.round(m.percent)}%`; });
   msg.textContent = "加密中…";
-  const out = await pwEncrypt(bytes, pw), name = `HealthYou外出資料包_${stampLocal()}.hyout`;
+  const out = await pwEncrypt(bytes, pw), name = `HealthYou外出資料包_${safe(bkMine()).slice(0, 30)}_${stampLocal()}.hyout`;
   save(out, name, "application/octet-stream");
-  return `已匯出 ${name}（${list.length} 個檔，${(out.length / 1048576).toFixed(1)} MB${skip ? `；掃描檔、PDF、Word 等 ${skip} 個檔沒有放進去` : ""}）。用 LINE 或 Email 傳到平板，密碼另外記著。`;
+  return `已匯出 ${name}（${list.length} 個檔，${(out.length / 1048576).toFixed(1)} MB${skip ? `；平板用不到的 ${skip} 個檔、共 ${bkSize(skipB)} 沒有放進去` : ""}）。用 LINE 或 Email 傳到平板，密碼另外記著。` +
+    (out.length > 50 * 1048576 ? `\n檔案還是偏大，最大的是：${big.sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, b]) => `${n}（${bkSize(b)}）`).join("、")}。` : "") +
+    (miss.length ? `\n⚠ 有 ${miss.length} 個檔讀不到，沒有放進去（通常是正用 Excel 開著，或已經搬走、刪掉）：${miss.slice(0, 5).join("、")}${miss.length > 5 ? " …" : ""}。請關掉那些檔，到「加入資料、資料夾」按「重新讀取資料夾」，再匯出一次。` : "");
 }
 // ---------- 電腦：匯入平板帶回的紀錄 ----------
 let padPending = null;
@@ -23931,8 +24404,9 @@ async function padImportRead(f, box) {
   }
   if (!recs.length) throw new Error("這個檔案裡沒有紀錄");
   padPending = { files, recs, when: man["匯出時間"] || "" };
+  const other = man["標記"] && man["標記"] !== bkMine();              // 別家公司的：先提醒
   const ln = (r) => `<li>${esc(rocOf(r["日期"]) || "")}　${esc(r["種類"])}${r["姓名"] || r["職工編號"] ? `　${esc(r["姓名"] || "")}${r["職工編號"] ? `（${esc(r["職工編號"])}）` : ""}` : ""}</li>`;
-  box.innerHTML = `<p><b>平板在 ${esc(padPending.when)} 匯出，共 ${recs.length} 筆紀錄：</b></p><ul class="pad-list">${recs.map(ln).join("")}</ul>` +
+  box.innerHTML = (other ? `<p class="pad-warn">⚠ 這份是「${esc(man["公司"] || man["標記"])}」的紀錄，你現在打開的是「${esc(bkMine())}」。請確認工作區對不對，不要放錯公司。</p>` : "") + `<p>${man["公司"] ? `公司：<b>${esc(man["公司"])}</b>　` : ""}<b>平板在 ${esc(padPending.when)} 匯出，共 ${recs.length} 筆紀錄：</b></p><ul class="pad-list">${recs.map(ln).join("")}</ul>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="padInGo">確認，放進紀錄資料夾</button><button type="button" class="btn" id="padInNo">先不要</button></div>`;
   box.querySelector("#padInNo").addEventListener("click", () => { padPending = null; box.innerHTML = ""; });
   box.querySelector("#padInGo").addEventListener("click", (e) => run(e.currentTarget, $("padInMsg"), padImportWrite));
@@ -23969,22 +24443,28 @@ async function padImportWrite() {
   await loadRecDir(true);
   return `已放進紀錄資料夾：${put} 筆紀錄${old ? `（${old} 筆電腦上的版本比較新，沒有蓋掉）` : ""}。確認無誤後，平板上可以按「清除平板資料」。`;
 }
-// 備份與還原視窗裡的「平板外出」
+// 左邊選單「紀錄」→「平板外出」
 function padCardsHtml() {
-  return `<div class="hy-card"><h3>平板外出：匯出外出資料包</h3><p class="hy-hint">把目前讀進來的資料（健檢、名冊、紀錄）加密成一個檔，用 LINE 或 Email 傳到平板，在平板版打開。掃描檔、PDF、Word 不放進去。</p>` +
+  return `<div class="hy-card"><h3>匯出外出資料包</h3><p class="hy-hint">把目前讀進來的資料（健檢、名冊、紀錄）加密成一個檔，用 LINE 或 Email 傳到平板，在平板版打開。掃描檔、PDF、Word、備份檔和附件不放進去。</p>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="padOut">匯出外出資料包</button></div><p class="status" id="padOutMsg" role="status" aria-live="polite"></p></div>` +
-    `<div class="hy-card"><h3>平板外出：匯入平板帶回的紀錄</h3><p class="hy-hint">選平板「帶回電腦」匯出的檔案（.hyback），輸入密碼，確認後放進紀錄資料夾。</p>` +
-    `<div class="hy-acts"><label class="btn" for="padInFile" id="padInPick">選帶回的檔案</label><input type="file" id="padInFile" accept=".hyback" hidden></div>` +
+    `<div class="hy-card"><h3>匯入平板帶回的紀錄</h3><p class="hy-hint">選平板「帶回電腦」匯出的檔案（.hyback），輸入密碼，確認後放進紀錄資料夾。</p>` +
+    `<div class="hy-acts"><label class="btn" for="padInFile" id="padInPick">選帶回的檔案</label><input type="file" id="padInFile" accept=".hyback,.zip" hidden></div>` +
     `<p class="status" id="padInMsg" role="status" aria-live="polite"></p><div id="padInList"></div></div>`;
 }
 function padCardsInit() {
   $("padOut").addEventListener("click", () => run($("padOut"), $("padOutMsg"), () => padExport($("padOutMsg"))));
   $("padInFile").addEventListener("change", () => { const f = $("padInFile").files[0]; $("padInFile").value = ""; if (f) run($("padInPick"), $("padInMsg"), () => padImportRead(f, $("padInList"))); });
 }
+function padDlgOpen() {
+  const d = hyDlg("padDlg", "平板外出", "外出前把資料匯出給平板，回來再把平板上寫的紀錄匯入。", '<rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M10.5 18h3"/><path d="M9.5 7.5L8 9l1.5 1.5M8 9h8M14.5 11.5L16 13l-1.5 1.5M16 13H8"/>', padCardsHtml());
+  padCardsInit();
+  d.showModal();
+}
+$("padTrip").addEventListener("click", padDlgOpen);
 // ---------- 平板 ----------
 if (window.HYPAD) (() => {
   const P = window.HYPAD;
-  let pw = null, packName = "";
+  let pw = null, packName = "", packCo = "", packTag = "";
   const recPaths = () => P.list().filter((x) => /\.(json|zip)$/i.test(x.path) && PAD_ROUTE_KIND()[x.path.split("/")[0]]);
   const gate = document.createElement("dialog");
   gate.className = "hy-dlg pad-gate";
@@ -23996,11 +24476,12 @@ if (window.HYPAD) (() => {
     const zip = await window.JSZip.loadAsync(await pwDecrypt(bytes, pass));
     const man = zip.file("manifest.json") ? JSON.parse(await zip.file("manifest.json").async("string")) : null;
     if (!man || man["格式"] !== PAD_OUT_FMT) throw new Error("這不是電腦匯出的外出資料包");
-    // 設定（單位、地點、範本）、人員設定：第一次讀入時放進來，重新載入頁面讓畫面照設定
+    // 設定（單位、地點、範本）、管理人員設定：第一次讀入時放進來，重新載入頁面讓畫面照設定
     const cfg = JSON.stringify(man["設定"] || {}), me = JSON.stringify(man["人員設定"] || {});
     if (first) {
       localStorage.setItem("hy_cfg", cfg);
-      if (!localStorage.getItem("hy_me")) localStorage.setItem("hy_me", me);
+      if (me.length > 2) localStorage.setItem("hy_me", me);                 // 姓名、面談時段照電腦上的
+      await P.meta("co", padCo(man["設定"], man["工作區"]));
       return man;
     }
     if (localStorage.getItem("hy_cfg") !== cfg) { localStorage.setItem("hy_cfg", cfg); sessionStorage.setItem("hy_pad_pw", pass); location.reload(); return null; }
@@ -24017,7 +24498,8 @@ if (window.HYPAD) (() => {
     addEntries(list);
     recDir = P.root;
     pw = pass;
-    packName = `${man["工作區"] || ""} ${man["匯出時間"] || ""}`.trim();
+    packCo = padCo(man["設定"], man["工作區"]); packTag = String(man["標記"] || "");
+    packName = [man["工作區"] && man["工作區"] !== WS_DEF && man["工作區"] !== packCo ? `工作區：${man["工作區"]}` : "", `${String(man["匯出時間"] || "").slice(0, 16)} 從電腦匯出`].filter(Boolean).join("・");
     await loadRecDir(true);
     return man;
   }
@@ -24030,9 +24512,9 @@ if (window.HYPAD) (() => {
     pageGo("listPanel");
   }
   function gateUi() {
-    P.meta("pack").then((m) => {
+    Promise.all([P.meta("pack"), P.meta("co")]).then(([m, co]) => {
       if (m) {
-        page(`<div class="hy-card"><h3>打開外出資料</h3><p class="hy-hint">資料包：${esc(m.name || "")}（${esc(m.when || "")} 讀入）</p>` +
+        page((co ? `<p class="pad-now">這台平板上的資料<b>${esc(co)}</b></p>` : "") + `<div class="hy-card"><h3>打開外出資料</h3><p class="hy-hint">資料包：${esc(m.name || "")}（${esc(m.when || "")} 讀入）</p>` +
           `<label class="me-f"><b>密碼</b><input type="password" class="f-in" id="padPw" autocomplete="current-password"></label>` +
           `<div class="hy-acts"><button type="button" class="btn primary" id="padOpen">打開</button></div><p class="status" id="padMsg" role="status"></p></div>` +
           `<div class="hy-card"><h3>改讀新的資料包</h3><p class="hy-hint">會清掉這台平板上的資料，<b>包括還沒帶回電腦的紀錄</b>。</p>` +
@@ -24041,7 +24523,7 @@ if (window.HYPAD) (() => {
         gate.querySelector("#padOpen").addEventListener("click", go);
         gate.querySelector("#padPw").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
       } else {
-        page(`<div class="hy-card"><h3>讀入外出資料包</h3><p class="hy-hint">在電腦平台的「備份與還原」按「匯出外出資料包」，用 LINE 或 Email 傳到這台平板，再從這裡選那個檔（.hyout）。</p>` +
+        page(`<div class="hy-card"><h3>讀入外出資料包</h3><p class="hy-hint">在電腦平台左邊選單的「平板外出」按「匯出外出資料包」，用 LINE 或 Email 傳到這台平板，再從這裡選那個檔（.hyout）。</p>` +
           `<div class="hy-acts"><label class="btn primary" for="padFile">選外出資料包</label><input type="file" id="padFile" hidden></div><p class="status" id="padMsg" role="status"></p></div>`);
       }
       gate.querySelector("#padFile").addEventListener("change", async (e) => {
@@ -24065,6 +24547,10 @@ if (window.HYPAD) (() => {
       // 剛讀入（重新載入）：不用再打一次密碼
       const once = sessionStorage.getItem("hy_pad_pw");
       if (m && once) { sessionStorage.removeItem("hy_pad_pw"); msg("打開中…"); unlock(once).catch((e) => msg(e.message || String(e), true)); }
+    }).catch((e) => {                              // 開不起來：說原因，不要只剩空的選單
+      console.error(e);
+      page(`<div class="hy-card"><h3>平板資料打不開</h3><p class="hy-hint">請關掉 Safari 的「私密瀏覽」再開一次；還是不行，請把這個畫面截圖。</p><p class="status err">${esc(e && (e.message || e.name) || String(e))}</p></div>`);
+      if (!gate.open) gate.showModal();
     });
   }
   // 左邊選單最上面：平板狀態、帶回電腦
@@ -24079,14 +24565,14 @@ if (window.HYPAD) (() => {
     // 開著健康總覽、表單時左邊選單被蓋住：左下角另外放一顆（一直看得到）
     let f = document.getElementById("padFab");
     if (!f) { f = document.createElement("button"); f.type = "button"; f.id = "padFab"; f.className = "btn pad-fab"; f.addEventListener("click", backDlg); document.body.append(f); }
-    f.textContent = `帶回電腦（${n} 筆）`;
-    b.innerHTML = `<b>平板版</b><span class="muted">${esc(packName)}</span><span>平板上的紀錄：<b>${n}</b> 筆</span><button type="button" class="btn small primary" id="padBack">帶回電腦</button>`;
+    f.textContent = `${packCo ? `${packCo}｜` : ""}帶回電腦（${n} 筆）`;
+    b.innerHTML = `<span class="pad-co">${esc(packCo || "（沒有公司名稱）")}</span><span class="muted">${esc(packName)}</span><span>平板上的紀錄：<b>${n}</b> 筆</span><button type="button" class="btn small primary" id="padBack">帶回電腦</button>`;
   }
   async function backFile() {
     const zip = new window.JSZip(), list = recPaths().length ? P.list().filter((x) => PAD_ROUTE_KIND()[x.path.split("/")[0]]) : [];
     if (!list.some((x) => /\.(json|zip)$/i.test(x.path))) throw new Error("平板上還沒有新寫的紀錄");
     list.forEach((x, i) => zip.file(`f/${i}`, x.d, { date: new Date(x.t) }));
-    zip.file("manifest.json", JSON.stringify({ "格式": PAD_BACK_FMT, "版本": 1, "匯出時間": nowText(new Date()), "檔案": list.map((x, i) => ({ z: `f/${i}`, path: x.path, t: x.t })) }));
+    zip.file("manifest.json", JSON.stringify({ "格式": PAD_BACK_FMT, "版本": 1, "匯出時間": nowText(new Date()), "公司": packCo, "標記": packTag, "檔案": list.map((x, i) => ({ z: `f/${i}`, path: x.path, t: x.t })) }));
     const bytes = await pwEncrypt(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }), pw);
     return new File([bytes], `HealthYou平板帶回_${stampLocal()}.hyback`, { type: "application/octet-stream" });
   }
@@ -24094,7 +24580,7 @@ if (window.HYPAD) (() => {
     const d = hyDlg("padBackDlg", "帶回電腦", "把平板上寫的紀錄打包成一個加密檔，傳回電腦匯入（密碼跟外出資料包一樣）。", HY_I.backup || "",
       `<div class="hy-card"><h3>1. 匯出帶回的檔案</h3><p class="hy-hint">平板上的紀錄：${recPaths().length} 筆。按「傳送」可以直接選 LINE 或郵件；不行的話按「下載」，再從「檔案」App 傳。</p>` +
       `<div class="hy-acts"><button type="button" class="btn primary" id="padShare">傳送</button><button type="button" class="btn" id="padSave">下載</button></div><p class="status" id="padBackMsg" role="status"></p></div>` +
-      `<div class="hy-card"><h3>2. 電腦匯入成功後：清除平板資料</h3><p class="hy-hint">在電腦平台「備份與還原」→「匯入平板帶回的紀錄」確認放進紀錄資料夾之後，再清除平板上的資料（包括外出資料包）。</p>` +
+      `<div class="hy-card"><h3>2. 電腦匯入成功後：清除平板資料</h3><p class="hy-hint">在電腦平台左邊選單「平板外出」→「匯入平板帶回的紀錄」確認放進紀錄資料夾之後，再清除平板上的資料（包括外出資料包）。</p>` +
       `<div class="hy-acts"><button type="button" class="btn danger" id="padWipe">清除平板資料</button></div></div>`);
     // 先在背景做好檔案（iPad 的「傳送」要在按下去的當下呼叫，不能等加密）
     let ready = null;
@@ -24297,6 +24783,7 @@ function sideDlg() {
 }
 sideApply();
 
+window.__hyReady = true;
 if (TAB) recAgainInit();
 else srcBoot().catch((e) => { console.error(e); recAgainInit(); });
 })();
