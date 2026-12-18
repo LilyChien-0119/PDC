@@ -22702,7 +22702,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1620";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1625";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23053,7 +23053,7 @@ function hyHeadPlus() {
   if (meta && dept && !meta.textContent.includes(dept)) { const s = document.createElement("span"); s.textContent = dept; meta.append(s); }
   valsTop();
 }
-// 給醫師看（視訊）：另開一個小視窗，只放這個人的健康總覽；視訊軟體選「分享視窗」只分享它
+// 小視窗：另開一個小視窗，只放這個人的健康總覽；視訊軟體選「分享視窗」只分享它
 // 小視窗自己帶著畫畫面需要的程式和樣式，平台這邊切到別人（另一個人的分頁）時自動換人
 const PV_ALIVE = "hy_pv_alive", PV_REQ = "hy_pv_req";
 function hyPvSrc() {
@@ -23076,16 +23076,16 @@ function hyPvOpen() {
   if (!w.__hyPv) {
     const S = hyPvSrc(), sc = (t) => t.replace(/<\/script/gi, "<\\/script");
     w.document.open();
-    w.document.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>健康資料（給醫師看）</title>${(document.querySelector('link[rel="icon"]') || {}).outerHTML || ""}<style>${S.css}</style><style>${PV_CSS}</style></head>` +
+    w.document.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>健康資料（小視窗）</title>${(document.querySelector('link[rel="icon"]') || {}).outerHTML || ""}<style>${S.css}</style><style>${PV_CSS}</style></head>` +
       `<body class="hy-pv"><div class="pv-top"><b id="pvName"></b><span class="pv-sub" id="pvSub"></span><span class="pv-sp"></span><span class="pv-z">字的大小 <button type="button" id="pvZm" aria-label="字小一點">A−</button><button type="button" id="pvZp" aria-label="字大一點">A＋</button></span></div>` +
-      `<p class="pv-tip">這個視窗只顯示一個人的健康資料。視訊軟體請選「分享視窗」→ 選這個視窗；平台切到別人時，這裡會跟著換。</p><div id="pv"></div>` +
+      `<p class="pv-tip">這個視窗只顯示一個人的健康資料，平台切到別人時會跟著換。可以放在旁邊對照，或拉到另一個螢幕；視訊時選「分享視窗」→ 選這個視窗。</p><div id="pv"></div>` +
       `<script>${sc(S.forms)}<\/script><script>${sc(S.view)}<\/script><script>${sc(PV_JS)}<\/script></body></html>`);
     w.document.close();
   }
   const send = () => { if (w.__hyPv) w.__hyPv(JSON.stringify(data)); else setTimeout(send, 60); };
   send();
   try { w.focus(); } catch (e) { /* */ }
-  $("oneStatus").className = "status"; $("oneStatus").textContent = `已打開「給醫師看」的視窗：${data.title}。視訊軟體選「分享視窗」只分享那個視窗。`;
+  $("oneStatus").className = "status"; $("oneStatus").textContent = `已打開小視窗：${data.title}。視訊時在視訊軟體選「分享視窗」，只分享那個視窗就好。`;
 }
 const PV_CSS = `body.hy-pv{margin:0;background:var(--bg)}body.hy-pv .pv-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
 body.hy-pv .pv-top b{font-size:19px}body.hy-pv .pv-sub{color:var(--muted)}body.hy-pv .pv-sp{flex:1}
@@ -23097,7 +23097,7 @@ body.hy-pv .pr-side{top:64px}`;
 const PV_JS = `(function(){var Z="hy_pv_zoom",z=1;try{z=+localStorage.getItem(Z)||1.15}catch(e){}
 function zoom(v){z=Math.min(1.8,Math.max(.9,v));document.body.style.zoom=z;try{localStorage.setItem(Z,z)}catch(e){}}zoom(z);
 document.getElementById("pvZm").onclick=function(){zoom(z-.1)};document.getElementById("pvZp").onclick=function(){zoom(z+.1)};
-window.__hyPv=function(s){var o=JSON.parse(s);document.getElementById("pvName").textContent=o.title;document.getElementById("pvSub").textContent=o.dept||"";document.title=o.title+" 健康資料（給醫師看）";
+window.__hyPv=function(s){var o=JSON.parse(s);document.getElementById("pvName").textContent=o.title;document.getElementById("pvSub").textContent=o.dept||"";document.title=o.title+" 健康資料（小視窗）";
 var el=document.getElementById("pv");el.innerHTML="";window.PRView.renderPerson(o.d,el,{owBtns:false});window.scrollTo(0,0)};
 function alive(){try{localStorage.setItem("${PV_ALIVE}",String(Date.now()))}catch(e){}}alive();setInterval(alive,1500);
 addEventListener("storage",function(e){if(e.key==="${PV_REQ}"&&e.newValue){try{window.__hyPv(e.newValue)}catch(x){}try{localStorage.removeItem("${PV_REQ}")}catch(x){}}});
@@ -23193,8 +23193,8 @@ function optAfterRefresh() {
   // 個人頁：人員卡加單位、給醫師看的按鈕
   new MutationObserver(() => { hyHeadPlus(); hyPvFollow(); }).observe($("view"), { childList: true });
   const pv = document.createElement("button");
-  pv.type = "button"; pv.className = "btn"; pv.id = "pvOpen"; pv.innerHTML = `${hyIco(HY_I.present, "hy-bi")}給醫師看（視訊）`;
-  pv.title = "另開一個小視窗，只顯示這個人的健康資料；視訊時分享那個視窗就好";
+  pv.type = "button"; pv.className = "btn"; pv.id = "pvOpen"; pv.innerHTML = `${hyIco(HY_I.present, "hy-bi")}小視窗`;
+  pv.title = "另開一個小視窗，只顯示這個人的健康資料：可以放旁邊對照、拉到另一個螢幕，或視訊時分享";
   const lb = $("leaveBtn");
   lb.parentNode.insertBefore(pv, lb);
   pv.addEventListener("click", hyPvOpen);
