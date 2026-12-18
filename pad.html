@@ -2034,7 +2034,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 .badge.note-blk { background: #cdead5; color: #1d4a31; }
 .nt-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; } .nt-quick button { font: inherit; font-size: 13.5px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer; }
 .nt-quick button:hover { border-color: var(--brand); } .nt-chk { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; } #ntTime[hidden] { display: none; }
-.appt-day-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.appt-day-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .appt-day-btns .btn { padding-left: 4px; padding-right: 4px; white-space: nowrap; text-align: center; justify-content: center; }
 .vis-it .appt-who b { margin-right: 4px; }
 .vs-who { border: 0; padding: 0; display: grid; gap: 8px; }
 .vs-who legend { padding: 0; margin-bottom: 4px; }
@@ -21834,9 +21834,9 @@ function renderApptDay() {
   const recs = calShow.rec ? recAll().filter((x) => x.date === iso) : [];
   const nbs = calShow.nb ? nbAll().filter((x) => x.date === iso) : [];
   $("apptDay").innerHTML = `<div class="appt-day-head"><b>${esc(rocOf(iso))}（${wdOf(iso)}）</b>` +
-    `<span class="appt-day-btns"><button type="button" class="btn small primary" data-appt-new="${esc(iso)}">新增這天的預約</button>` +
-    `<button type="button" class="btn small" data-vis-new="${esc(iso)}">新增臨場安排</button>` +
-    `<button type="button" class="btn small" data-note-new="${esc(iso)}">新增工作註記</button></span></div>` +
+    `<span class="appt-day-btns"><button type="button" class="btn small primary" data-appt-new="${esc(iso)}">新增預約</button>` +
+    `<button type="button" class="btn small" data-vis-new="${esc(iso)}">新增臨場</button>` +
+    `<button type="button" class="btn small" data-note-new="${esc(iso)}">新增註記</button></span></div>` +
     (calShow.note ? noteDayHtml(iso) : "") +
     ((calShow.visD || calShow.visN) && typeof visDayHtml === "function" ? visDayHtml(iso) : "") +
     (calShow.appt ? `<h3 class="day-h">預約 <span class="muted">${act.length ? `${act.length} 位` : "沒有預約"}</span></h3>` +
@@ -21928,7 +21928,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     const same = d && t ? allAppts().filter((a) => a.status === "預約" && a.date === d && a.time === t && (!rec || a.rid !== rec["編號"])) : [];
     $("apVis").textContent = typeof visHint === "function" ? visHint(d, (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護") : "";
     const blk = noteOn(d).filter((x) => x.block), hitB = blk.filter((x) => !x.start || (t && noteBlock(d, hmMin(t), +((window.hyMe && window.hyMe().slots) || {}).min || 30) === x));
-    $("apWarn").textContent = [hitB.length ? `⚠ 這${hitB.some((x) => !x.start) ? "天" : "個時段"}註記了不排面談：${hitB.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : blk.length ? `這天有些時間不排面談：${blk.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : "", same.length ? `這個時段已經有預約：${same.map((a) => `${a.p.info.name || a.p.id}（${a.topic || "面談"}）`).join("、")}` : ""].filter(Boolean).join("\n");
+    $("apWarn").textContent = [hitB.length ? `⚠ 這${hitB.some((x) => !x.start) ? "天" : "個時段"}已註記不安排面談：${hitB.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : blk.length ? `當日不安排面談時段：${blk.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : "", same.length ? `這個時段已經有預約：${same.map((a) => `${a.p.info.name || a.p.id}（${a.topic || "面談"}）`).join("、")}` : ""].filter(Boolean).join("\n");
   };
   const timeOf = () => ($("apHour").value && $("apMin").value ? `${$("apHour").value}:${$("apMin").value}` : "");
   let auto = !rec && !tm;                         // 時間是平台帶的（自己選過就不再幫忙換）
@@ -21943,7 +21943,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     const now = timeOf(), free = S.list.filter((x) => !x.who && !x.past && !x.blk).length;
     $("apSlots").innerHTML = !S.set ? "" : !S.list.length ? `<p class="ap-sl-h">星期${wdOf(d)}沒有設定面談時段，要約的話請自己選時間。</p>`
       : `<p class="ap-sl-h">星期${wdOf(d)}${S.weekly ? "的面談時段" : `${by}臨場時段`}（每人 ${S.len} 分鐘，${free ? `還有 ${free} 個空檔` : "已經沒有空檔"}）</p><div class="ap-sl" role="group" aria-label="面談時段">` +
-        S.list.map((x) => `<button type="button" data-ap-slot="${x.t}" aria-pressed="${x.t === now}"${x.who || x.past || x.blk ? " disabled" : ""}${x.blk ? ` title="不排面談：${esc(x.blk)}"` : x.who ? ` title="已約：${esc(x.who)}"` : x.past ? ` title="已經過了"` : ""}>${x.t}</button>`).join("") + `</div>`;
+        S.list.map((x) => `<button type="button" data-ap-slot="${x.t}" aria-pressed="${x.t === now}"${x.who || x.past || x.blk ? " disabled" : ""}${x.blk ? ` title="不安排面談：${esc(x.blk)}"` : x.who ? ` title="已約：${esc(x.who)}"` : x.past ? ` title="已經過了"` : ""}>${x.t}</button>`).join("") + `</div>`;
     warn();
   };
   $("apSlots").addEventListener("click", (e) => { const b = e.target.closest("[data-ap-slot]"); if (!b) return; auto = false; setTime(b.dataset.apSlot); slots(false); const again = $("apSlots").querySelector(`[data-ap-slot="${b.dataset.apSlot}"]`); if (again) again.focus(); });
@@ -22730,7 +22730,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1755";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1800";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -22947,7 +22947,7 @@ function hyTodayRender() {
     (bkDue() ? `<div class="hy-alert">${hyIco(HY_I.backup)}<span>${ago === null ? "還沒有備份過資料。" : `已經 ${ago} 天沒備份了。`}資料只存在這台電腦，建議至少每週備份一次。</span><button type="button" class="btn small primary" data-hy-backup>現在備份</button></div>` : "") +
     `<div class="hy-kpis">${card("hyAppt", HY_I.cal, nToday, "今天預約", "info")}${card("hyLate", HY_I.late, D.late.length, "逾期未追蹤", D.late.length ? "bad" : "ok")}` +
     `${card("hySoon", HY_I.soon, soon.length, "7 天內到期", soon.length ? "warn" : "ok")}${card("hyNb", HY_I.note, nb.length, "追蹤單未繳回", nb.length ? "warn" : "ok")}</div>` +
-    (() => { const ns = noteAll().filter((x) => x.to >= t && x.date <= wk); return ns.length ? sec("hyNote", "工作註記", "今天起 7 天內", ns.map((x) => `<li class="appt-it"><span class="appt-when num">${x.date <= t && x.to >= t ? "今天" : x.date === tmr ? "明天" : `${+x.date.slice(5, 7)}/${+x.date.slice(8)}（${wdOf(x.date)}）`}</span><div class="appt-main"><div class="appt-who"><b>${esc(x.title)}</b> <span class="muted">${esc(noteTime(x))}${x.to > x.date ? `，到 ${esc(rocOf(x.to))}` : ""}</span>${x.block ? ` <span class="badge note-blk">不排面談</span>` : ""}</div>${x.note ? `<div class="appt-what">${esc(x.note)}</div>` : ""}</div></li>`), "", true) : ""; })() +
+    (() => { const ns = noteAll().filter((x) => x.to >= t && x.date <= wk); return ns.length ? sec("hyNote", "工作註記", "今天起 7 天內", ns.map((x) => `<li class="appt-it"><span class="appt-when num">${x.date <= t && x.to >= t ? "今天" : x.date === tmr ? "明天" : `${+x.date.slice(5, 7)}/${+x.date.slice(8)}（${wdOf(x.date)}）`}</span><div class="appt-main"><div class="appt-who"><b>${esc(x.title)}</b> <span class="muted">${esc(noteTime(x))}${x.to > x.date ? `，到 ${esc(rocOf(x.to))}` : ""}</span>${x.block ? ` <span class="badge note-blk">不安排面談</span>` : ""}</div>${x.note ? `<div class="appt-what">${esc(x.note)}</div>` : ""}</div></li>`), "", true) : ""; })() +
     sec("hyAppt", "今天、明天的預約", "", appts.map(apLi), "今天、明天沒有預約。", true) +
     sec("hyLate", "逾期未追蹤", "期限已過、還沒有追蹤紀錄", D.late.map((x) => dueLi(x, true)), "目前沒有逾期的。", D.late.length > 0) +
     sec("hySoon", "7 天內到期", "這週內要追蹤的", soon.map((x) => dueLi(x, true)), "這週沒有到期的。", soon.length > 0) +
@@ -24368,7 +24368,7 @@ function visDialog({ rid = "", date = "" } = {}) {
     const d = $("vsDate").value, s0 = tOf("vsS"), e0 = tOf("vsE"), bys = byNow();
     if (!bys.length) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "請勾臨場人員"; return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "請填日期"; return; }
-    if (s0 && e0 && e0 <= s0) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "結束時間要比開始時間晚"; return; }
+    if (s0 && e0 && e0 <= s0) { $("vsMsg").className = "status err"; $("vsMsg").textContent = "結束時間須晚於開始時間"; return; }
     const now = new Date(), units1 = [...dlg.querySelectorAll("input[name=vsUnit]:checked")].map((x) => x.value), note = $("vsNote").value.trim();
     // 只有一筆、換成另一種人員：改同一筆；多勾一個：另外新增一筆；取消勾的：刪掉那一筆
     const spare = on0.filter((w) => had[w] && !bys.includes(w));
@@ -24405,8 +24405,8 @@ function noteAll() {
   return state._notes;
 }
 function noteOn(iso) { return noteAll().filter((x) => x.date <= iso && iso <= x.to).sort((a, b) => b.block - a.block || (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)); }
-const noteTime = (x) => (x.start ? `${x.start}${x.end ? `–${x.end}` : ""}` : "整天");
-const noteTip = (x) => `${x.title}（${noteTime(x)}${x.block ? "，不排面談" : ""}）`;
+const noteTime = (x) => (x.start ? `${x.start}${x.end ? `–${x.end}` : ""}` : "全天");
+const noteTip = (x) => `${x.title}（${noteTime(x)}${x.block ? "，不安排面談" : ""}）`;
 // 這個時段（分鐘）有沒有「不排面談」的註記
 function noteBlock(iso, t, len) {
   return noteOn(iso).find((x) => x.block && (!x.start || (hmMin(x.start) < t + len && (x.end ? hmMin(x.end) : 1440) > t))) || null;
@@ -24414,7 +24414,7 @@ function noteBlock(iso, t, len) {
 function noteDayHtml(iso) {
   const list = noteOn(iso);
   return `<h3 class="day-h day-h-note">工作註記 <span class="muted">${list.length ? `${list.length} 筆` : "沒有"}</span></h3>` + (list.length ? `<ul class="appt-list">` + list.map((x) =>
-    `<li class="appt-it g-it"><div class="appt-main"><div class="appt-who"><b>${esc(noteTime(x))}</b> ${esc(x.title)}${x.block ? ` <span class="badge note-blk">不排面談</span>` : ""}</div>` +
+    `<li class="appt-it g-it"><div class="appt-main"><div class="appt-who"><b>${esc(noteTime(x))}</b> ${esc(x.title)}${x.block ? ` <span class="badge note-blk">不安排面談</span>` : ""}</div>` +
     (x.to > x.date ? `<div class="appt-what">${esc(rocOf(x.date))}～${esc(rocOf(x.to))}</div>` : "") + (x.note ? `<div class="appt-note muted">${esc(x.note)}</div>` : "") +
     `<div class="appt-btns"><button type="button" class="btn small" data-note-edit="${esc(x.rid)}">修改</button></div></div></li>`).join("") + `</ul>` : "");
 }
@@ -24434,13 +24434,13 @@ function noteDialog({ rid = "", date = "" } = {}) {
       `<b aria-hidden="true">:</b><select id="${id}M" aria-label="${label}：分"><option value="">分</option>${mins.map((v) => o(v, mi)).join("")}</select></span></div>`;
   };
   dlg.innerHTML = `<form class="appt-form" novalidate><div class="dlg-bar"><b>${rec ? "修改工作註記" : "新增工作註記"}</b><span class="sp"></span><button type="button" class="btn small" data-nt-close>不存，關閉</button></div><div class="dlg-body">` +
-    `<label class="ap-f">要註記什麼<input id="ntTitle" maxlength="40" autocomplete="off" placeholder="例：ISO 45001 外稽" value="${esc(x0 && x0.title !== "（沒有標題）" ? x0.title : "")}"></label>` +
+    `<label class="ap-f">註記事項<input id="ntTitle" maxlength="40" autocomplete="off" placeholder="例：ISO 45001 外部稽核" value="${esc(x0 && x0.title !== "（沒有標題）" ? x0.title : "")}"></label>` +
     `<div class="nt-quick" role="group" aria-label="常用">${NOTE_QUICK.map((t) => `<button type="button" data-nt-q="${t}">${t}</button>`).join("")}</div>` +
-    `<div class="ap-row"><label class="ap-f">日期<input type="date" id="ntDate" value="${esc(d0)}"></label><label class="ap-f">到哪一天（只有一天不用改）<input type="date" id="ntTo" value="${esc(x0 ? x0.to : d0)}"></label></div>` +
-    `<label class="nt-chk"><input type="checkbox" id="ntAll"${!x0 || !x0.start ? " checked" : ""}> 整天</label>` +
+    `<div class="ap-row"><label class="ap-f">開始日期<input type="date" id="ntDate" value="${esc(d0)}"></label><label class="ap-f">結束日期<input type="date" id="ntTo" value="${esc(x0 ? x0.to : d0)}"></label></div>` +
+    `<label class="nt-chk"><input type="checkbox" id="ntAll"${!x0 || !x0.start ? " checked" : ""}> 全天</label>` +
     `<div class="ap-row" id="ntTime">${tsel("ntS", x0 ? x0.start : "", "開始時間")}${tsel("ntE", x0 ? x0.end : "", "結束時間")}</div>` +
-    `<label class="nt-chk"><input type="checkbox" id="ntBlk"${x0 && x0.block ? " checked" : ""}> <b>這段時間不排面談</b><span class="muted">（新增預約時不給選，硬要約會提醒）</span></label><p class="ap-warn" id="ntWarn" role="status"></p>` +
-    `<label class="ap-f">備註<textarea id="ntNote" rows="2" placeholder="例如：稽核員名單、要準備的資料">${esc(x0 ? x0.note : "")}</textarea></label><p class="status" id="ntMsg" role="status" aria-live="polite"></p>` +
+    `<label class="nt-chk"><input type="checkbox" id="ntBlk"${x0 && x0.block ? " checked" : ""}> <b>此時段不安排面談</b></label><p class="ap-warn" id="ntWarn" role="status"></p>` +
+    `<label class="ap-f">備註<textarea id="ntNote" rows="2" placeholder="例：稽核範圍、應備文件、與會人員">${esc(x0 ? x0.note : "")}</textarea></label><p class="status" id="ntMsg" role="status" aria-live="polite"></p>` +
     `</div><div class="dlg-foot">${rec ? `<button type="button" class="btn danger" id="ntDel">刪除這筆</button><span style="flex:1"></span>` : ""}<button type="submit" class="btn primary" id="ntSave">儲存</button></div></form>`;
   const tOf = (id) => ($(id + "H").value && $(id + "M").value ? `${$(id + "H").value}:${$(id + "M").value}` : "");
   // 不排面談的那段時間已經約了人：列出來，記得改期
@@ -24448,7 +24448,7 @@ function noteDialog({ rid = "", date = "" } = {}) {
     $("ntTime").hidden = $("ntAll").checked;
     const a = $("ntDate").value, b = $("ntTo").value || a, s0 = $("ntAll").checked ? "" : tOf("ntS"), e0 = $("ntAll").checked ? "" : tOf("ntE"), len = +((window.hyMe && window.hyMe().slots) || {}).min || 30;
     const hit = $("ntBlk").checked && a ? allAppts().filter((x) => x.status === "預約" && x.date >= a && x.date <= b && (!s0 || !x.time || (hmMin(x.time) < (e0 ? hmMin(e0) : 1440) && hmMin(x.time) + len > hmMin(s0)))) : [];
-    $("ntWarn").textContent = hit.length ? `這段時間已經約了 ${hit.length} 位，記得改期：${hit.slice(0, 8).map((x) => `${a === b ? "" : `${rocOf(x.date)} `}${x.time} ${x.p.info.name || x.p.id}`).join("、")}${hit.length > 8 ? " …" : ""}` : "";
+    $("ntWarn").textContent = hit.length ? `此時段已有 ${hit.length} 筆面談預約，請調整時間：${hit.slice(0, 8).map((x) => `${a === b ? "" : `${rocOf(x.date)} `}${x.time} ${x.p.info.name || x.p.id}`).join("、")}${hit.length > 8 ? " …" : ""}` : "";
   };
   dlg.querySelector("form").addEventListener("change", (e) => {
     if (e.target.id === "ntDate" && ($("ntTo").value < $("ntDate").value || $("ntTo").value === e.target.dataset.was)) $("ntTo").value = $("ntDate").value;
@@ -24478,11 +24478,11 @@ function noteDialog({ rid = "", date = "" } = {}) {
     e.preventDefault();
     const bad = (t) => { $("ntMsg").className = "status err"; $("ntMsg").textContent = t; };
     const title = $("ntTitle").value.trim(), a = $("ntDate").value, b = $("ntTo").value || a, all = $("ntAll").checked, s0 = all ? "" : tOf("ntS"), e0 = all ? "" : tOf("ntE");
-    if (!title) return bad("請填要註記什麼");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(a)) return bad("請填日期");
-    if (b < a) return bad("結束的日期要在開始之後");
-    if (!all && !s0) return bad("請選開始時間，或勾「整天」");
-    if (s0 && e0 && e0 <= s0) return bad("結束時間要比開始時間晚");
+    if (!title) return bad("請填寫註記事項");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(a)) return bad("請填寫開始日期");
+    if (b < a) return bad("結束日期不可早於開始日期");
+    if (!all && !s0) return bad("請選擇開始時間，或勾選「全天」");
+    if (s0 && e0 && e0 <= s0) return bad("結束時間須晚於開始時間");
     const now = new Date();
     const out = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": rec ? rec["編號"] : newId(now), "種類": "工作註記", "日期": a, "存檔時間": nowText(now),
       "內容": { "標題": title, "結束日期": b > a ? b : "", "開始": s0, "結束": e0, "不排面談": $("ntBlk").checked, "備註": $("ntNote").value.trim() } };
@@ -24577,7 +24577,7 @@ function csBuild(o) {
       (its.length ? `<h4>辦理事項</h4><p>${its.map(esc).join("\n")}</p>` : "") + part("作業場所與勞動條件概況", c.overview) + part("發現問題", c.problems) + part("建議採行措施", c.measures) + part("前次建議改善事項之追蹤辦理情形", c.follow) + `</div></details>`;
   };
   const dayHtml = (d, x) => `<section class="day" id="d${d}"><h3>${esc(rocOf(d))}（${"日一二三四五六"[new Date(`${d}T00:00:00Z`).getUTCDay()]}）</h3><ul>` +
-    x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="k ${n.block ? "x" : "t"}">${n.block ? "不排面談" : "工作註記"}</span><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.to > n.date ? ` <span class="m">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</span>` : ""}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
+    x.note.map((n) => { const c0 = cut.n, t = free(n.note); if (n.date !== d && n.date >= o.from) cut.n = c0; return `<li><span class="k ${n.block ? "x" : "t"}">${n.block ? "不安排面談" : "工作註記"}</span><span class="num">${esc(noteTime(n))}</span> <b>${esc(n.title)}</b>${n.to > n.date ? ` <span class="m">${esc(rocOf(n.date))}～${esc(rocOf(n.to))}</span>` : ""}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
     x.vis.map((v) => { const t = [...new Set(v.plans.map((y) => free(y.note)).filter(Boolean))].join("；"); return `<li><span class="k ${visCls(v.bys)}">臨場服務</span><span class="num">${esc(visTime(v))}</span> <b>${esc(v.units.join("、") || "（沒選單位）")}</b> ${esc(visNames(v))}${t ? `<div class="m">${esc(t)}</div>` : ""}</li>`; }).join("") +
     x.appt.map((a) => `<li><span class="k a">面談</span><span class="num">${esc(a.time || "時間未定")}</span> <b>${esc(apTxt(a))}</b>${deptOf(a.p) ? ` <span class="m">${esc(deptOf(a.p))}</span>` : ""} ${esc(a.who || "")}${o.topic && a.topic ? `：${esc(a.topic)}` : ""}${a.status === "完成" ? ` <span class="m">（已完成）</span>` : ""}</li>`).join("") +
     `</ul>${x.f8.map(f8Html).join("")}</section>`;
@@ -24604,7 +24604,7 @@ function csBuild(o) {
   }
   const co = padCo(hyCfg(), window.HYWS ? HYWS.name() : ""), title = csTitle();
   const html = `<main><h1>${esc(title)}</h1><p class="sub">${co ? `${esc(co)}，` : ""}${esc(rocOf(o.from))}～${esc(rocOf(o.to))}。資料到 ${esc(nowText(new Date()).slice(0, 16))}，之後的異動要看新的檔案。</p>` +
-    `<div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不排面談</span><span class="t">工作註記</span><span class="a">面談</span></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
+    `<div class="lg"><span class="d">職醫臨場</span><span class="n">職護臨場</span><span class="x">不安排面談</span><span class="t">工作註記</span><span class="a">面談</span></div>${body}<footer>只能看的版本，不含個人健康總覽、健康諮詢紀錄。內容有同仁姓名，請不要再轉傳。</footer></main>`;
   let na = 0, nv = 0, nn = new Set(), nf = 0;
   for (const x of days.values()) { na += x.appt.length; nv += x.vis.length ? 1 : 0; x.note.forEach((v) => nn.add(v.rid)); nf += x.f8.length; }
   return { html, title, cut: cut.n, sum: `面談 ${na} 筆、臨場 ${nv} 天、工作註記 ${nn.size} 筆、附表八 ${nf} 份` };
