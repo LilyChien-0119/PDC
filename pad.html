@@ -22827,7 +22827,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2235";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2240";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24826,7 +24826,7 @@ function csMonth(list, o, t0, mask) {
   const card = (cl, n, u, l, sub) => `<div class="kp"><div class="kl"><i class="sw ${cl}"></i>${l}</div><div class="kn">${n}<small>${u}</small></div>${sub ? `<div class="ks">${sub}</div>` : ""}</div>`;
   const h1 = (m) => Math.round(m / 6) / 10, its = Object.entries(S.items).sort((a, b) => b[1] - a[1]);
   const cards = card("cb", S.vd, "天", "臨場服務", [S.vNext ? `另已安排 ${S.vNext} 天` : "", ...Object.entries(S.by).map(([w, y]) => `${w} ${y.d} 天`)].filter(Boolean).join("<br>")) +
-    card("cb", h1(S.vAll), "小時", "臨場總時數", [...(() => { const a = S.by["職醫"] ? h1(S.by["職醫"].m) : 0, b = Math.round((h1(S.vAll) - a) * 10) / 10; return [a ? `職醫 ${a} 小時` : "", b > 0 ? `${a ? "職護單獨" : "職護"} ${b} 小時` : ""]; })(), S.vNo ? `${S.vNo} 天沒填時間，未計入` : ""].filter(Boolean).join("<br>")) +
+    card("cb", h1(S.vAll), "小時", "臨場總時數", [...(() => { const a = S.by["職醫"] ? h1(S.by["職醫"].m) : 0, b = Math.round((h1(S.vAll) - a) * 10) / 10; return [a ? `職醫 ${a} 小時` : "", b > 0 ? `職護 ${b} 小時` : ""]; })(), S.vNo ? `${S.vNo} 天沒填時間，未計入` : ""].filter(Boolean).join("<br>")) +
     card("ca", S.done, "人次", "面談、評估", [S.done ? `共 ${S.ids.size} 人` : "", two(S.dby), S.wait ? `已約未完成 ${S.wait}` : ""].filter(Boolean).join("<br>")) +
     card("ca", S.cs, "筆", "健康諮詢紀錄", two(S.csBy)) + card("ca", S.ev, "份", "評估問卷", "") + card("cg", S.sent, "人次", "追蹤/衛教單", "") +
     card("cf", S.f8, "份", "附表八", [...Object.entries(S.co).map(([c, n]) => `${esc(c)} ${n} 份`)].join("<br>")) +
