@@ -22615,7 +22615,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.1430";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.1450";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24364,12 +24364,19 @@ async function padSlim(name, data) {
     return u.length < data.byteLength ? u : data;
   } catch (e) { return data; }
 }
-// 傳檔時被包成 .zip（例如 LINE）：裡面的 .hyout／.hyback 拿出來，不用先解壓縮
-async function padUnwrap(u8) {
-  if (!(u8[0] === 0x50 && u8[1] === 0x4b)) return u8;
+// 外出包、帶回的檔都包成一般的 .zip 再傳：LINE（尤其 iPad）不收不認得的檔案類型
+async function padZip(u8, inner) {
+  const z = new window.JSZip();
+  z.file(inner, u8, { compression: "STORE" });           // 已經加密、壓縮過，不用再壓
+  return z.generateAsync({ type: "uint8array", compression: "STORE" });
+}
+// .zip 裡面的 .hyout／.hyback 拿出來（被多包一層也可以），不用先解壓縮
+async function padUnwrap(u8, depth = 0) {
+  if (!(u8[0] === 0x50 && u8[1] === 0x4b) || depth > 3) return u8;
   try {
-    const z = await window.JSZip.loadAsync(u8), n = Object.keys(z.files).find((x) => /\.(hyout|hyback)$/i.test(x) && !/(^|\/)(\._|__MACOSX)/.test(x));
-    return n ? await z.file(n).async("uint8array") : u8;
+    const z = await window.JSZip.loadAsync(u8), all = Object.keys(z.files).filter((x) => !z.files[x].dir && !/(^|\/)(\._|__MACOSX)/.test(x));
+    const n = all.find((x) => /\.(hyout|hyback)$/i.test(x)) || (all.length === 1 && /\.zip$/i.test(all[0]) ? all[0] : "");
+    return n ? padUnwrap(await z.file(n).async("uint8array"), depth + 1) : u8;
   } catch (e) { return u8; }
 }
 // 這份資料是哪一家的：設定裡的單位簡稱；沒有就用工作區名稱
@@ -24427,8 +24434,8 @@ async function padExport(msg) {
     "設定": padCfg(), "人員設定": window.hyMe ? window.hyMe() : {}, "檔案": list }));
   const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }, (m) => { msg.textContent = `打包中 ${Math.round(m.percent)}%`; });
   msg.textContent = "加密中…";
-  const out = await pwEncrypt(bytes, pw), name = `HealthYou外出資料包_${safe(bkMine()).slice(0, 30)}_${stampLocal()}.hyout`;
-  save(out, name, "application/octet-stream");
+  const stem = `HealthYou外出資料包_${safe(bkMine()).slice(0, 30)}_${stampLocal()}`, name = `${stem}.zip`, out = await padZip(await pwEncrypt(bytes, pw), `${stem}.hyout`);
+  save(out, name, "application/zip");
   return `已匯出 ${name}（${list.length} 個檔，${(out.length / 1048576).toFixed(1)} MB${skip ? `；平板用不到的 ${skip} 個檔、共 ${bkSize(skipB)} 沒有放進去` : ""}）。用 LINE 或 Email 傳到平板，密碼另外記著。` +
     (out.length > 50 * 1048576 ? `\n檔案還是偏大，最大的是：${big.sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, b]) => `${n}（${bkSize(b)}）`).join("、")}。` : "") +
     (miss.length ? `\n⚠ 有 ${miss.length} 個檔讀不到，沒有放進去（通常是正用 Excel 開著，或已經搬走、刪掉）：${miss.slice(0, 5).join("、")}${miss.length > 5 ? " …" : ""}。請關掉那些檔，到「加入資料、資料夾」按「重新讀取資料夾」，再匯出一次。` : "");
@@ -24502,7 +24509,7 @@ async function padImportWrite() {
 function padCardsHtml() {
   return `<div class="hy-card"><h3>匯出外出資料包</h3><p class="hy-hint">把目前讀進來的資料（健檢、名冊、紀錄）加密成一個檔，用 LINE 或 Email 傳到平板，在平板版打開。掃描檔、Word、備份檔和附件不放進去；過勞量表、健康檢查問卷的 PDF 會放讀好的內容。</p>` +
     `<div class="hy-acts"><button type="button" class="btn primary" id="padOut">匯出外出資料包</button></div><p class="status" id="padOutMsg" role="status" aria-live="polite"></p></div>` +
-    `<div class="hy-card"><h3>匯入平板帶回的紀錄</h3><p class="hy-hint">選平板「帶回電腦」匯出的檔案（.hyback），輸入密碼，確認後放進紀錄資料夾。</p>` +
+    `<div class="hy-card"><h3>匯入平板帶回的紀錄</h3><p class="hy-hint">選平板「帶回電腦」傳回來的檔案（.zip，不用先解壓縮），輸入密碼，確認後放進紀錄資料夾。</p>` +
     `<div class="hy-acts"><label class="btn" for="padInFile" id="padInPick">選帶回的檔案</label><input type="file" id="padInFile" accept=".hyback,.zip" hidden></div>` +
     `<p class="status" id="padInMsg" role="status" aria-live="polite"></p><div id="padInList"></div></div>`;
 }
@@ -24591,7 +24598,7 @@ if (window.HYPAD) (() => {
         gate.querySelector("#padOpen").addEventListener("click", go);
         gate.querySelector("#padPw").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
       } else {
-        page(`<div class="hy-card"><h3>讀入外出資料包</h3><p class="hy-hint">在電腦平台左邊選單的「平板外出」按「匯出外出資料包」，用 LINE 或 Email 傳到這台平板，再從這裡選那個檔（.hyout）。</p>` +
+        page(`<div class="hy-card"><h3>讀入外出資料包</h3><p class="hy-hint">在電腦平台左邊選單的「平板外出」按「匯出外出資料包」，用 LINE 或 Email 傳到這台平板，再從這裡選那個檔（.zip，不用先解壓縮）。</p>` +
           `<div class="hy-acts"><label class="btn primary" for="padFile">選外出資料包</label><input type="file" id="padFile" hidden></div><p class="status" id="padMsg" role="status"></p></div>`);
       }
       gate.querySelector("#padFile").addEventListener("change", async (e) => {
@@ -24643,7 +24650,8 @@ if (window.HYPAD) (() => {
     list.forEach((x, i) => zip.file(`f/${i}`, x.d, { date: new Date(x.t) }));
     zip.file("manifest.json", JSON.stringify({ "格式": PAD_BACK_FMT, "版本": 1, "匯出時間": nowText(new Date()), "公司": packCo, "標記": packTag, "檔案": list.map((x, i) => ({ z: `f/${i}`, path: x.path, t: x.t })) }));
     const bytes = await pwEncrypt(await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" }), pw);
-    return new File([bytes], `HealthYou平板帶回_${stampLocal()}.hyback`, { type: "application/octet-stream" });
+    const stem = `HealthYou平板帶回_${packTag ? `${safe(packTag).slice(0, 30)}_` : ""}${stampLocal()}`;
+    return new File([await padZip(bytes, `${stem}.hyback`)], `${stem}.zip`, { type: "application/zip" });
   }
   function backDlg() {
     const d = hyDlg("padBackDlg", "帶回電腦", "把平板上寫的紀錄打包成一個加密檔，傳回電腦匯入（密碼跟外出資料包一樣）。", HY_I.backup || "",
@@ -24659,15 +24667,15 @@ if (window.HYPAD) (() => {
       if (!ready) { await prep; return "檔案準備好了，請再按一次「傳送」"; }
       const f = ready;
       if (navigator.canShare && navigator.canShare({ files: [f] })) {
-        try { await navigator.share({ files: [f], title: f.name }); return `已傳送 ${f.name}`; } catch (er) { if (er && er.name === "AbortError") return "已取消"; }
+        try { await navigator.share({ files: [f] }); return `已交給你選的 App：${f.name}。請到 LINE 或郵件確認有送出`; } catch (er) { if (er && er.name === "AbortError") return "已取消"; console.warn(er); }
       }
-      save(new Uint8Array(await f.arrayBuffer()), f.name, "application/octet-stream");
-      return `這台平板不能直接傳送，已下載 ${f.name}`;
+      save(new Uint8Array(await f.arrayBuffer()), f.name, "application/zip");
+      return `這台平板不能直接傳送，改成下載 ${f.name}：到「檔案」App 的「下載項目」長按它 →「分享」→ 選 LINE`;
     }));
     d.querySelector("#padSave").addEventListener("click", (e) => run(e.currentTarget, d.querySelector("#padBackMsg"), async () => {
       const f = ready || await prep;
-      save(new Uint8Array(await f.arrayBuffer()), f.name, "application/octet-stream");
-      return `已下載 ${f.name}`;
+      save(new Uint8Array(await f.arrayBuffer()), f.name, "application/zip");
+      return `已下載 ${f.name}：到「檔案」App 的「下載項目」長按它 →「分享」→ 選 LINE`;
     }));
     d.querySelector("#padWipe").addEventListener("click", async (e) => {
       const b = e.currentTarget;
