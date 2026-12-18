@@ -22778,7 +22778,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151218.2050";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151218.2055";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24718,7 +24718,7 @@ function csBuild(o) {
     const list = [...days].filter(([d]) => d.startsWith(ym)).sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const mt = `${y - 1911} 年 ${m} 月`;
     const a0 = `${ym}-01`, b0 = `${ym}-${pad2(n)}`, part = o.from > a0 || o.to < b0 ? `（${md(o.from > a0 ? o.from : a0)}～${md(o.to < b0 ? o.to : b0)}）` : "", M = o.sum ? csMonth(list, o, t0, mask) : null; if (M) { sums.push(M); if (!sumCss.includes(".kt")) sumCss += M.css; }
-    const sumHtml = M ? `<details class="sum"><summary><b>${m} 月總結${part}</b><span class="m">${M.line}</span></summary>${M.html}</details>` : "";
+    const sumHtml = M ? `<details class="sum" open><summary><b>${m} 月總結${part}</b><span class="m">${M.line}</span></summary>${M.html}</details>` : "";
     body += `<section class="mo" data-t="${mt}"><h2>${mt}</h2>${sumHtml}<div class="sp"><table><thead><tr>${[..."日一二三四五六"].map((w) => `<th scope="col">${w}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>` +
       `<div class="ds">${list.length ? `<p class="tip">點有安排的日期看內容</p>${list.map(([d, x]) => dayHtml(d, x)).join("")}` : `<p class="none">這個月沒有安排。</p>`}</div></div></section>`;
     if (++m > 12) { m = 1; y++; }
