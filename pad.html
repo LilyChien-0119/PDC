@@ -1205,7 +1205,8 @@ table.files-tbl tbody tr:hover td { background: transparent; }
 .rm:hover { color: var(--l4); background: var(--l4-bg); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ow-date { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted, inherit); }
-.ow-date input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.ow-date { flex: none; white-space: nowrap; }
+.ow-date input { flex: none; white-space: nowrap; min-width: 11.5em; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
 .add-scan { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .leave-mark { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
 .leave-box { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -22865,7 +22866,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151222.1830";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151222.1840";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
