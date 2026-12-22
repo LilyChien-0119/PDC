@@ -22865,7 +22865,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151222.1800";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151222.1820";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23593,6 +23593,7 @@ function nhList() {
   out.wait.sort((a, b) => (a.due < b.due ? -1 : 1)); out.late.sort((a, b) => (a.hire < b.hire ? -1 : 1)); out.done.sort((a, b) => (a.h.recv < b.h.recv ? 1 : -1));
   return out;
 }
+const nhOpen = { late: true, wait: true };
 function nhRender() {
   const box = document.getElementById("nhPanel");
   if (!box) return;
@@ -23600,18 +23601,19 @@ function nhRender() {
   const L = nhList(), n = L.wait.length + L.late.length;
   const tb = document.querySelector('#sideNav [data-page="nhPanel"] .hy-n');
   if (tb) { tb.textContent = L.late.length || ""; tb.hidden = !L.late.length; }
-  const row = (x, kind) => `<tr><td class="num">${esc(x.p.id)}</td><td><b>${esc(x.p.info.name || "")}</b></td><td>${esc((x.p.roster || {}).deptName || x.p.info.deptName || "")}</td><td class="num">${esc(rocOf(x.hire))}</td>` +
+  const row = (x, kind) => `<tr><td class="num">${esc(x.p.id)}</td><td><a href="#" class="nh-see" data-nh-see="${esc(x.k)}" title="看健康總覽"><b>${esc(x.p.info.name || "")}</b></a></td><td>${esc((x.p.roster || {}).deptName || x.p.info.deptName || "")}</td><td class="num">${esc(rocOf(x.hire))}</td>` +
     (kind === "done" ? `<td class="num">${esc(rocOf(x.h.recv))}</td>` : `<td class="num">${esc(rocOf(x.due))}</td><td>${kind === "late" ? `<span class="badge late">逾期 ${x.days - NH_DAYS} 天</span>` : `<span class="badge fx-pend">第 ${x.days} 天，還剩 ${NH_DAYS - x.days} 天</span>`}</td>`) +
     `<td>${x.h && x.h.types && x.h.types.length ? esc(nhTypeText(x.h)) : `<span class="muted">未標記</span>`}</td><td><button type="button" class="btn small" data-nh-edit="${esc(x.k)}">${kind === "done" ? "修改" : "登錄"}</button></td></tr>`;
   const tbl = (list, kind) => list.length ? `<div class="tbl-wrap"><table class="nh-tb"><thead><tr><th>職工編號</th><th>姓名</th><th>單位</th><th>到職日</th>${kind === "done" ? "<th>收到報告日</th>" : "<th>繳交期限</th><th>狀態</th>"}<th>檢查類型</th><th></th></tr></thead><tbody>${list.map((x) => row(x, kind)).join("")}</tbody></table></div>` : `<p class="muted">沒有</p>`;
   const cnt = (list) => { const m = new Map(); for (const x of list) { const ty = (x.h && x.h.types) || []; for (const l of ty.length ? ty.map((v) => (v === "一般" ? "一般體格檢查" : "特殊健檢")) : ["未標記"]) m.set(l, (m.get(l) || 0) + 1); } return [...m].map(([a, b]) => `${a} ${b} 人`).join("、") || "無"; };
-  box.innerHTML = `<style>.nh-tb{width:100%;border-collapse:collapse;table-layout:auto}.nh-tb th,.nh-tb td{padding:6px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}.nh-tb th{width:1%;font-weight:600;color:var(--muted)}.nh-tb th:nth-last-child(2),.nh-tb td:nth-last-child(2){white-space:normal;width:auto}.nh-tb th:last-child,.nh-tb td:last-child{width:1%}</style><div class="hy-today-h"><h2>新進人員體檢</h2><span class="muted">到職日起 ${NH_DAYS} 天內要繳健檢報告</span></div>` +
+  box.innerHTML = `<style>.nh-tb{width:100%;border-collapse:collapse;table-layout:auto}.nh-tb th,.nh-tb td{padding:6px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}.nh-tb th{width:1%;font-weight:600;color:var(--muted)}.nh-tb th:nth-last-child(2),.nh-tb td:nth-last-child(2){white-space:normal;width:auto}.nh-see{color:var(--brand,#1b6b3a);text-decoration:underline}.nh-tb th:last-child,.nh-tb td:last-child{width:1%}</style><div class="hy-today-h"><h2>新進人員體檢</h2><span class="muted">到職日起 ${NH_DAYS} 天內要繳健檢報告</span></div>` +
     `<div class="hy-card"><p class="hy-hint">只列人事名冊裡到職日在最近 <select id="nhLook" aria-label="往前看幾天">${[90, 180, 365].map((v) => `<option value="${v}"${v === nhLook() ? " selected" : ""}>${v}</option>`).join("")}</select> 天內的在職人員。收到報告後按「登錄」填收到報告日，就會從待繳、逾期移到「已繳」。檢查類型（一般或特殊健檢）也在登錄時標記。` +
     `${(state.summary.roster_files || []).length ? "" : `<br><b>還沒有加入人事名冊，沒有到職日可以算。</b>`}</p>` +
     `<p>待繳 <b>${L.wait.length}</b> 人・逾期未繳 <b>${L.late.length}</b> 人・已繳 <b>${L.done.length}</b> 人　<button type="button" class="btn small" id="nhCsv">匯出名單（CSV）</button></p></div>` +
-    `<div class="hy-card"><h3>逾期未繳（${L.late.length}）</h3><p class="muted">${esc(cnt(L.late))}</p>${tbl(L.late, "late")}</div>` +
-    `<div class="hy-card"><h3>${NH_DAYS} 天內待繳（${L.wait.length}）</h3><p class="muted">${esc(cnt(L.wait))}</p>${tbl(L.wait, "wait")}</div>` +
+    `<details class="hy-card" data-nh-sec="late"${nhOpen.late ? " open" : ""}><summary><b>逾期未繳（${L.late.length}）</b>　<span class="muted">${esc(cnt(L.late))}</span></summary>${tbl(L.late, "late")}</details>` +
+    `<details class="hy-card" data-nh-sec="wait"${nhOpen.wait ? " open" : ""}><summary><b>${NH_DAYS} 天內待繳（${L.wait.length}）</b>　<span class="muted">${esc(cnt(L.wait))}</span></summary>${tbl(L.wait, "wait")}</details>` +
     `<details class="hy-card"><summary><b>已繳（${L.done.length}）</b>　<span class="muted">${esc(cnt(L.done))}</span></summary>${tbl(L.done, "done")}</details><p class="status" id="nhMsg" role="status" aria-live="polite"></p>`;
+  box.querySelectorAll("details[data-nh-sec]").forEach((d) => d.addEventListener("toggle", () => { nhOpen[d.dataset.nhSec] = d.open; }));
 }
 function nhDialog(k) {
   const p = state && state.people.get(k);
@@ -23646,6 +23648,8 @@ function nhDialog(k) {
 {
   const bx = document.getElementById("nhPanel");
   bx.addEventListener("click", (e) => {
+    const sn = e.target.closest("[data-nh-see]");
+    if (sn) { e.preventDefault(); const k = sn.dataset.nhSee; pop({ tab: "person", k }, () => showPersonPeek(k)); return; }
     const b = e.target.closest("[data-nh-edit]");
     if (b) { nhDialog(b.dataset.nhEdit); return; }
     if (e.target.id === "nhCsv") {
