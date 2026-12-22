@@ -2534,6 +2534,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   root.hyTpl = (k) => { const t = (cfg().tpl || {})[k]; return t && typeof t === "string" ? t : ""; };
   // 母性保護 ① 公司版單張：有上傳才用（沒有就只出附表一＋附錄一）
   root.hyMhCo = () => !!root.hyTpl("mhwork");
+  root.hyMhMeta = () => (root.hyTpl("mhwork") && (cfg().tplMeta || {}).mhwork) || null;
   // Word：範本上還沒換掉的單位名稱 → 第一個單位
   const JZ = root.JSZip;
   if (JZ && JZ.prototype && !JZ.prototype.__hyCo) {
@@ -7979,6 +7980,11 @@ const MH_AP = [
     ["a1_o3", "工作需頻繁變換不同姿勢，如由低位變換至高位之姿勢"], ["a1_o4", "其他", "t"]]],
 ];
 const MH_AP_ITEMS = MH_AP.flatMap(([g, , items]) => items.map((x) => [x[0], x[1], x[2], g]));
+// 有上傳公司版單張時，題目、欄位名稱用單張上的
+const mhMeta = () => (root.hyMhMeta && mhCoOn() ? root.hyMhMeta() : null);
+const mhApCur = () => { const m = mhMeta(); return m && m.ap && m.ap.length ? m.ap : MH_AP; };
+const mhItemsCur = () => (mhApCur() === MH_AP ? MH_AP_ITEMS : mhApCur().flatMap(([g, , items]) => items.map((x) => [x[0], x[1], x[2], g])));
+const mhLvCur = () => { const m = mhMeta(); return m && m.lv && m.lv.length === 3 ? { vals: m.lv, heads: m.heads } : { vals: MH_LV3, heads: MH_LV3_H }; };
 // 附表一 二、作業場所危害類型
 const MH_HZ = [["a1_hp", "物理性危害", "p"], ["a1_hc", "化學性危害", "c"], ["a1_hb", "生物性危害", "b"], ["a1_he", "人因性危害", "e"], ["a1_hs", "工作壓力/職場暴力", "s"], ["a1_ho", "其他", "o"]];
 const MH_LEVELS = ["無", "第一級管理", "第二級管理", "第三級管理"];
@@ -8045,11 +8051,11 @@ const MH_AUTO = new Set(["a1_dept", "a1_date", "sa_date", "sa_age", "sa_title", 
 const mhAnyOf = (re) => (c) => !!c && Object.keys(c).some((k) => re.test(k) && !MH_AUTO.has(k) && c[k] !== "" && c[k] !== false);
 const MH_ANY = { mhwork: mhAnyOf(/^a1_/), mhself: mhAnyOf(/^sa_/), mhiv: mhAnyOf(/^iv_/), mhfit: mhAnyOf(/^fa_/) };
 // 附錄一的單選（第一級／第二級／第三級）：只有圓圈，欄名在表頭
-const mhRd3 = (k, label) => { const n = `f${++uid}_${k}`; return MH_LV3.map((v) => `<td><label class="f-ck f-c"><input type="radio" name="${n}" data-k="${k}" value="${v}" aria-label="${esc(label)}：${v}"></label></td>`).join(""); };
+const mhRd3 = (k, label) => { const n = `f${++uid}_${k}`; return mhLvCur().vals.map((v) => `<td><label class="f-ck f-c"><input type="radio" name="${n}" data-k="${k}" value="${v}" aria-label="${esc(label)}：${v}"></label></td>`).join(""); };
 // 附錄一每一類的最高等級（第二級以上算有危害）
 function mhApMax(c, g) {
   let m = 0;
-  for (const [k, , , gg] of MH_AP_ITEMS) if (gg === g) m = Math.max(m, MH_LV3.indexOf(c[k]) + 1);
+  for (const [k, , , gg] of mhItemsCur()) if (gg === g) m = Math.max(m, MH_LV3.indexOf(c[k]) + 1);
   return m;
 }
 function mhWorkForm() {
@@ -8060,9 +8066,9 @@ function mhWorkForm() {
     : `<fieldset class="f-sec"><legend>一、作業場所基本資料</legend><div class="f-line">部門名稱 ${tx("a1_dept", "f-l")}</div>` +
     `<div class="f-line" data-g="a1_shift">作業型態 ${rd("a1_shift", ["常日班", "輪班", "其他"])} ${tx("a1_shift_t", "f-m", "其他：說明")}</div></fieldset>`;
   h += `<fieldset class="f-sec"><legend>附錄一、作業場所危害評估概況（評估結果：風險等級）</legend>` +
-    `<div class="rp-yn-h"><span>每一項選第一級（無危害）、第二級（可能有危害）或第三級（有危害）</span><button type="button" class="btn small" data-mh-allno>沒選的都選「第一級」</button></div>` +
-    `<div class="tbl-wrap"><table class="mh-wa"><thead><tr><th scope="col">危害類型</th>${MH_LV3_H.map((v) => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>`;
-  for (const [, name, items] of MH_AP) {
+    `<div class="rp-yn-h"><span>${mhMeta() ? "每一項照公司單張的欄位選" : "每一項選第一級（無危害）、第二級（可能有危害）或第三級（有危害）"}</span><button type="button" class="btn small" data-mh-allno>沒選的都選「第一級」</button></div>` +
+    `<div class="tbl-wrap"><table class="mh-wa"><thead><tr><th scope="col">危害類型</th>${mhLvCur().heads.map((v) => `<th scope="col">${v}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [, name, items] of mhApCur()) {
     h += `<tr class="mh-cat"><th scope="rowgroup" colspan="4">${esc(name)}</th></tr>`;
     items.forEach(([k, label, t], i) => {
       const note = t === "t" ? `：${tx(`${k}_t`, "f-l")}` : t === "m" ? `：（請敘明物質）${tx(`${k}_t`, "f-l")}` : "";
@@ -8224,7 +8230,7 @@ function mhRefHtml() {
 }
 function mhWorkMissing(el) {
   const c = collect(el), out = [];
-  for (const [k, l, t] of MH_AP_ITEMS) if (!c[k] && (t !== "t" || c[`${k}_t`])) out.push([k, l]);
+  for (const [k, l, t] of mhItemsCur()) if (!c[k] && (t !== "t" || c[`${k}_t`])) out.push([k, l]);
   return out;
 }
 function mhSelfMissing(el) {
@@ -8262,14 +8268,14 @@ function mhBind(el) {
   const pick = (k, v) => { const y = el.querySelector(`[data-k="${k}"][value="${v}"]`); if (y && !y.checked) { y.checked = true; return true; } return false; };
   el.addEventListener("click", (e) => {
     if (e.target.closest("[data-mh-allno]")) {
-      for (const [k, , t] of MH_AP_ITEMS) if (t !== "t" && !el.querySelector(`[data-k="${k}"]:checked`)) pick(k, "第一級");
+      for (const [k, , t] of mhItemsCur()) if (t !== "t" && !el.querySelector(`[data-k="${k}"]:checked`)) pick(k, "第一級");
       el.dispatchEvent(new Event("change", { bubbles: true }));
     }
     if (e.target.closest("[data-mh-fromap]")) {       // 附錄一第二級以上的 → 勾危害類型、寫進說明；風險等級＝最高的
       const c = collect(el);
       let top = 0;
       for (const [k, , g] of MH_HZ) {
-        const hits = MH_AP_ITEMS.filter(([kk, , , gg]) => gg === g && MH_LV3.indexOf(c[kk]) >= 1).map(([kk, l, t]) => (t && c[`${kk}_t`] ? `${t === "t" ? "" : `${l.replace(/\(.*$/, "")}：`}${c[`${kk}_t`]}` : l.replace(/\(.*$/, "")));
+        const hits = mhItemsCur().filter(([kk, , , gg]) => gg === g && MH_LV3.indexOf(c[kk]) >= 1).map(([kk, l, t]) => (t && c[`${kk}_t`] ? `${t === "t" ? "" : `${l.replace(/\(.*$/, "")}：`}${c[`${kk}_t`]}` : l.replace(/\(.*$/, "")));
         top = Math.max(top, mhApMax(c, g));
         const box = q(k), t = q(`${k}_t`);
         if (box) box.checked = hits.length > 0;
@@ -8327,7 +8333,7 @@ function mhUp(c0) {
     if (c.wa_date) c.a1_date = c.wa_date;
     if (/^第[一二三]級$/.test(c.wa_level || "")) c.a1_lv = `${c.wa_level}管理`;
     for (const [k, , g] of MH_HZ) {
-      const hits = MH_AP_ITEMS.filter(([kk, , , gg]) => gg === g && MH_LV3.indexOf(c[kk]) >= 1).map(([kk, l]) => l.replace(/\(.*$/, ""));
+      const hits = mhItemsCur().filter(([kk, , , gg]) => gg === g && MH_LV3.indexOf(c[kk]) >= 1).map(([kk, l]) => l.replace(/\(.*$/, ""));
       if (hits.length) { c[k] = true; c[`${k}_t`] = hits.join("、"); }
     }
     for (const [n, o] of [["a1_n", "wa_n"], ["a1_preg", "wa_preg"], ["a1_preg_n", "wa_preg_n"], ["a1_post", "wa_post"], ["a1_post_n", "wa_post_n"], ["a1_sum", "wa_sum"]]) if (c[o] !== undefined && c[o] !== "") c[n] = c[o];
@@ -8398,7 +8404,7 @@ function mhBrief(c0) {
   const pick = (list) => list.filter(([k]) => c[k] === true);
   const work = MH_ANY.mhwork(c) ? {
     level: c.a1_lv || "",
-    hits: MH_AP_ITEMS.filter(([k]) => MH_LV3.indexOf(c[k]) >= 1).map(([k, l]) => `${l.replace(/\(.*$/, "")}${c[`${k}_t`] ? `（${c[`${k}_t`]}）` : ""}（${c[k]}）`),
+    hits: mhItemsCur().filter(([k]) => MH_LV3.indexOf(c[k]) >= 1).map(([k, l]) => `${l.replace(/\(.*$/, "")}${c[`${k}_t`] ? `（${c[`${k}_t`]}）` : ""}（${c[k]}）`),
     hz: MH_HZ.filter(([k]) => c[k]).map(([k, l]) => (c[`${k}_t`] ? `${l}：${c[`${k}_t`]}` : l)),
     act: pick(MH_EC.concat(MH_AD)).map(([k, l, t]) => (t && c[`${k}_t`] ? `${l.replace(/，請敘明$/, "")}：${c[`${k}_t`]}` : l.replace(/，請敘明$/, "")))
       .concat(c.a1_ppe_t ? [`防護具：${c.a1_ppe_t}`] : [], c.a1_oth_t ? [`其他：${c.a1_oth_t}`] : []),
@@ -8436,7 +8442,7 @@ function mhTag(step, c0) {
   return MH_ANY[step](c) ? "（已填）" : "（未填）";
 }
 const mhApi = (kind) => ({ any: (c) => MH_ANY[kind](mhUp(c)), render: (el, c, o) => { rtwRender(kind, el, c, o); mhBind(el); }, missing: RTW_FORM[kind][1], showMissing: rtwShowMissing });
-const mh = { AP: MH_AP, AP_ITEMS: MH_AP_ITEMS, HZ: MH_HZ, LEVELS: MH_LEVELS, LV3: MH_LV3, EC: MH_EC, AD: MH_AD, EXEC: MH_EXEC, HX: MH_HX, IM: MH_IM, OB: MH_OB, RISK: MH_RISK,
+const mh = { get AP() { return mhApCur(); }, get AP_ITEMS() { return mhItemsCur(); }, HZ: MH_HZ, LEVELS: MH_LEVELS, LV3: MH_LV3, EC: MH_EC, AD: MH_AD, EXEC: MH_EXEC, HX: MH_HX, IM: MH_IM, OB: MH_OB, RISK: MH_RISK,
   PSY: MH_PSY, SLP: MH_SLP, SY: MH_SY, IVT: MH_IVT, IVM: MH_IVM, IVM1: MH_IVM1, WILL: MH_WILL, HP: MH_HP, MG: MH_MG, FR: MH_FR, FR2: MH_FR2, FR2C: MH_FR2C, AUTO: MH_AUTO,
   brief: mhBrief, shown: mhShown, up: mhUp, REF: MH_REF, REF_CHEM: MH_REF_CHEM, REF_WT: MH_REF_WT, REF_NOTE: MH_REF_NOTE, coOn: mhCoOn, end: mhEnd, age: mhAge, tag: mhTag, refHtml: mhRefHtml, apMax: mhApMax,
   any: (c) => { const u = mhUp(c); return Object.values(MH_ANY).some((f) => f(u)); }, mhwork: mhApi("mhwork"), mhself: mhApi("mhself"), mhiv: mhApi("mhiv"), mhfit: mhApi("mhfit") };
@@ -22687,7 +22693,7 @@ async function docExport() {
   if (pw !== $("docPw2").value) { say("兩次輸入的密碼不一樣", "err"); return; }
   const day = $("docDate").value || fmtDay(today());
   const people = [...keys].map((k) => docPerson(state.people.get(k)));
-  const pack = { "格式": "職醫填寫包", "版本": 1, kind: "pack", "平台版本": HY_VER, "設定": (() => { const c = hyCfg(); return { units: c.units, f8Dept: c.f8Dept, locs: c.locs, depts: c.depts, tpl: c.tpl || {} }; })(), "建立時間": nowText(new Date()), "面談日期": day, "地點": $("docLoc").value, "手機問卷網址": await owqrUrl(true).catch(() => ""), consultOpts: (({ CONSULT_LOCATION, CONSULT_STATUS, CONSULT_DETAIL, CONSULT_EDU, CONSULT_METHOD, CONSULT_DEPT, CONSULT_CLOSE }) => ({ CONSULT_LOCATION, CONSULT_STATUS, CONSULT_DETAIL, CONSULT_EDU, CONSULT_METHOD, CONSULT_DEPT, CONSULT_CLOSE }))(O), f8: (state.f8 || []).slice(-6).map((x) => ({ "編號": x.rec["編號"], "日期": x.rec["日期"], "內容": Object.fromEntries(Object.entries(x.rec["內容"] || {}).filter(([k, v]) => !/^sig_/.test(k) && (typeof v === "string" || v === true))) })), f8Def: PR.F8_DEFAULTS, f8Rows: PR.F8_SPECIAL_ROWS, roster: state.keys.map((k) => state.people.get(k)).filter((p) => !PR.hasLeft(p, day)).map((p) => ({ id: p.id, name: p.info.name || "", dept: deptOf(p), sex: p.info.sex || "" })), people };
+  const pack = { "格式": "職醫填寫包", "版本": 1, kind: "pack", "平台版本": HY_VER, "設定": (() => { const c = hyCfg(); return { units: c.units, f8Dept: c.f8Dept, locs: c.locs, depts: c.depts, tpl: c.tpl || {}, tplMeta: c.tplMeta || {} }; })(), "建立時間": nowText(new Date()), "面談日期": day, "地點": $("docLoc").value, "手機問卷網址": await owqrUrl(true).catch(() => ""), consultOpts: (({ CONSULT_LOCATION, CONSULT_STATUS, CONSULT_DETAIL, CONSULT_EDU, CONSULT_METHOD, CONSULT_DEPT, CONSULT_CLOSE }) => ({ CONSULT_LOCATION, CONSULT_STATUS, CONSULT_DETAIL, CONSULT_EDU, CONSULT_METHOD, CONSULT_DEPT, CONSULT_CLOSE }))(O), f8: (state.f8 || []).slice(-6).map((x) => ({ "編號": x.rec["編號"], "日期": x.rec["日期"], "內容": Object.fromEntries(Object.entries(x.rec["內容"] || {}).filter(([k, v]) => !/^sig_/.test(k) && (typeof v === "string" || v === true))) })), f8Def: PR.F8_DEFAULTS, f8Rows: PR.F8_SPECIAL_ROWS, roster: state.keys.map((k) => state.people.get(k)).filter((p) => !PR.hasLeft(p, day)).map((p) => ({ id: p.id, name: p.info.name || "", dept: deptOf(p), sex: p.info.sex || "" })), people };
   if ($("docAll").checked) {
     say("整理全部人員的資料中⋯（人多的話要等一下）", "");
     await new Promise((r) => setTimeout(r, 30));
@@ -22859,7 +22865,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151222.1700";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151222.1730";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23747,32 +23753,41 @@ function mhAutoTag(xml) {
     for (const [re, key, name] of SIG) u = u.replace(new RegExp(`(${re}[:：])${blank}`), (m, a) => { found.push(`${name}簽名`); return `${a}{{S:${key}}}　　　`; });
     return u === t ? p : rewrite(p, u.replace(/&(?!amp;|lt;|gt;|quot;|#)/g, "&amp;"));
   });
-  // 附錄一：危害類型的標題列後面，每一題那一列（4 格）後三格放 ✓ 代碼
-  const CATS = Object.fromEntries(M.AP.map(([g, name]) => [name.replace(/\s/g, ""), g]));
-  let cur = null, i = 0, rows = 0;
+  // 附錄一：公司單張自己的類別、題目、欄位名稱都照單張（題目存在設定裡，網頁填寫畫面也用同一份）
+  const GOF = (n) => (/物理/.test(n) ? "p" : /化學/.test(n) ? "c" : /生物/.test(n) ? "b" : /人因/.test(n) ? "e" : /壓力|暴力/.test(n) ? "s" : "o");
+  const LVOF = (t, j) => (/可能/.test(t) || /二級/.test(t) ? "第二級" : /三級/.test(t) || /^有/.test(t) ? "第三級" : /一級/.test(t) || /^無/.test(t) ? "第一級" : ["第一級", "第二級", "第三級"][j]);
+  const ap = [], cnt = {};
+  let cur = null, heads = null, rows = 0;
   xml = xml.replace(/<w:tr[ >][\s\S]*?<\/w:tr>/g, (r) => {
     const tcs = r.match(/<w:tc>[\s\S]*?<\/w:tc>/g) || [];
-    const first = tcs.length ? ptext(tcs[0]).replace(/\s/g, "") : "";
-    if (CATS[first] && tcs.length <= 2) { cur = CATS[first]; i = 0; return r; }
-    if (!cur || tcs.length !== 4 || !/^\d+\./.test(first)) return r;
-    i += 1;
-    const items = (M.AP.find((x) => x[0] === cur) || [, , []])[2];
-    if (!items[i - 1]) return r;
-    const key = items[i - 1][0];
+    const txt = tcs.map((c) => ptext(c).replace(/\s/g, ""));
+    const first = txt[0] || "";
+    if (!heads && tcs.length === 4 && txt.slice(1).every((x) => /^(第?[一二三]級|有|無|可能)/.test(x))) { heads = txt.slice(1); return r; }
+    if (tcs.length <= 2 && first && first.length <= 12 && !/[{：:()（）]/.test(first) && !/^\d+[.．、]/.test(first) && !/^(危害類型|評估結果|備註|註)/.test(first) && !txt.slice(1).some(Boolean)) {
+      cur = ap.find((x) => x[1] === first) || (ap.push([GOF(first), first, []]), ap[ap.length - 1]);
+      return r;
+    }
+    if (!cur || tcs.length !== 4 || !/^\d+[.．、]/.test(first)) return r;
+    const g = cur[0];
+    cnt[g] = (cnt[g] || 0) + 1;
+    const key = `a1_${g}${cnt[g]}`, label = ptext(tcs[0]).replace(/^\s*\d+\s*[.．、]\s*/, "").replace(/\s+$/, "");
+    const kind = /請敘明物質/.test(label) ? "m" : /^其他[:：]?$/.test(label.replace(/\s/g, "")) || /其他[:：]$/.test(label.replace(/\s/g, "")) ? "t" : "";
+    cur[2].push(kind ? [key, label.replace(/[（(]請敘明物質[）)]\s*$/, "").replace(/[:：]\s*$/, ""), kind] : [key, label]);
     rows += 1;
     let out = r;
     tcs.forEach((tc, j) => {
       let nt = tc;
-      if (j === 0 && (/其他[:：]$/.test(first) || /請敘明物質/.test(first))) nt = nt.replace(/<\/w:p>(?![\s\S]*<\/w:p>)/, `<w:r><w:t xml:space="preserve">{{T:${key}_t}}</w:t></w:r></w:p>`);
-      if (j > 0) nt = nt.replace(/<\/w:p>/, `<w:r><w:t>{{M:${key}=${M.LV3[j - 1]}}}</w:t></w:r></w:p>`);
+      if (j === 0 && kind) nt = nt.replace(/<\/w:p>(?![\s\S]*<\/w:p>)/, `<w:r><w:t xml:space="preserve">{{T:${key}_t}}</w:t></w:r></w:p>`);
+      if (j > 0) nt = nt.replace(/<\/w:p>/, `<w:r><w:t>{{M:${key}=${LVOF((heads || [])[j - 1] || "", j - 1)}}}</w:t></w:r></w:p>`);
       out = out.replace(tc, nt);
     });
     return out;
   });
+  const meta = rows ? { ap, heads: heads || ["第一級", "第二級", "第三級"], lv: (heads || ["", "", ""]).map((h, j) => LVOF(h, j)) } : null;
   if (rows) found.push(`附錄一 ${rows} 題`);
   for (const [name, test] of [["公司名稱", "公司名稱"], ["評估單位", "評估單位"], ["評估結果（風險等級）", "評估結果（風險等級）"], ["評估日期", "評估日期"]]) if (!found.includes(test)) miss.push(name);
   if (!rows) miss.push("附錄一勾選表");
-  return { xml, found, miss };
+  return { xml, found, miss, meta };
 }
 // 母性健康保護 ② 公司版員工自評：公司原本的 Word（沒有資料代碼）→ 依文字找方框和空格放代碼
 function mhSelfAutoTag(xml, numbering) {
@@ -23952,7 +23967,7 @@ function cfgInit() {
       return;
     }
     const d = t.closest("[data-tpl-del]");
-    if (d) { const c = hyCfg(); c.tpl = Object.assign({}, c.tpl); delete c.tpl[d.dataset.tplDel]; hyCfgSave(c); cfgRender(); $("cfTplMsg").textContent = "已還原為內建範本"; }
+    if (d) { const c = hyCfg(); c.tpl = Object.assign({}, c.tpl); delete c.tpl[d.dataset.tplDel]; if (c.tplMeta) { c.tplMeta = Object.assign({}, c.tplMeta); delete c.tplMeta[d.dataset.tplDel]; } hyCfgSave(c); cfgRender(); $("cfTplMsg").textContent = "已還原為內建範本"; }
   });
   box.addEventListener("change", async (e) => {
     const t = e.target;
@@ -23981,6 +23996,7 @@ function cfgInit() {
         if (bytes.length > 1500000) throw new Error("範本檔案超過 1.5 MB，請壓縮圖片後再上傳");
         let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
         const c = hyCfg(); c.tpl = Object.assign({}, c.tpl, { [t.dataset.tplPut]: btoa(s) });
+        if (t.dataset.tplPut === "mhwork") { c.tplMeta = Object.assign({}, c.tplMeta); if (auto && auto.meta) c.tplMeta.mhwork = auto.meta; else delete c.tplMeta.mhwork; }
         hyCfgSave(c); cfgRender(); $("cfTplMsg").className = "status ok"; $("cfTplMsg").textContent = `已上傳「${f.name}」，後續產生之${t.dataset.tplPut === "mhwork" ? "母性健康保護 ① 單張" : t.dataset.tplPut === "mhself" ? "母性健康保護 ② 員工自評" : "健康諮詢表"}將套用此範本` +
           (auto && t.dataset.tplPut === "mhself" ? `。已自動辨識 ${auto.found} 個欄位${auto.miss.length ? `；未辨識：${auto.miss.join("、")}（這些欄位不會自動填入）` : ""}` : auto ? `。已自動辨識：${auto.found.join("、")}${auto.miss.length ? `；未辨識：${auto.miss.join("、")}（這些欄位不會自動填入）` : ""}` : "");
       } catch (err) { msg.className = "status err"; msg.textContent = err.message || String(err); }
@@ -23993,7 +24009,7 @@ function cfgInit() {
         const o = JSON.parse(await f.text());
         if (!o || (o["格式"] !== "Health You 事業單位設定" && o["格式"] !== BK_FMT) || !o["設定"]) throw new Error("檔案格式不符，非 Health You 設定檔");
         // 範本：設定檔有帶就用設定檔的，沒帶（舊版設定檔）就保留目前上傳的
-        const c = Object.assign({}, o["設定"], { tpl: Object.assign({}, hyCfg().tpl || {}, o["設定"].tpl || {}) });
+        const c = Object.assign({}, o["設定"], { tpl: Object.assign({}, hyCfg().tpl || {}, o["設定"].tpl || {}), tplMeta: Object.assign({}, hyCfg().tplMeta || {}, o["設定"].tplMeta || {}) });
         // 工作區名稱：目前還是「預設工作區」→ 改成設定檔的工作區名稱（沒有就用母公司簡稱）
         const us = Array.isArray(c.units) ? c.units : [];
         const nm = String(o["工作區名稱"] || "").trim() && o["工作區名稱"] !== "預設工作區" ? String(o["工作區名稱"]).trim()
@@ -24223,7 +24239,7 @@ function cfgBkRestore(o) {
     if (!hyCfgSaved()) { HY_SAVE.cfg(c); got.push("事業單位設定"); }
     else if (c.tpl && typeof c.tpl === "object") {
       const now = hyCfg(), t = Object.assign({}, now.tpl || {}), add = Object.keys(c.tpl).filter((k) => !t[k] && typeof c.tpl[k] === "string");
-      if (add.length) { add.forEach((k) => { t[k] = c.tpl[k]; }); HY_SAVE.cfg(Object.assign({}, now, { tpl: t })); got.push("上傳的 Word 範本"); }
+      if (add.length) { add.forEach((k) => { t[k] = c.tpl[k]; }); HY_SAVE.cfg(Object.assign({}, now, { tpl: t, tplMeta: Object.assign({}, c.tplMeta || {}, now.tplMeta || {}) })); got.push("上傳的 Word 範本"); }
     }
   }
   if (o["人員設定"] && typeof o["人員設定"] === "object" && !hyMeSaved()) { HY_SAVE.me(o["人員設定"]); got.push("管理人員設定"); }
