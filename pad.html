@@ -14271,7 +14271,7 @@ function renderPerson(data, el, opts) {
       const f = e.f || [];
       const by = new Map();
       for (const [lv, t] of f) { const k = findKey(t); by.set(k, (by.get(k) || []).concat([[lv, t]])); }
-      const sp = (e.sp || []).filter(([, lv]) => lv >= 2);
+      const sp = (e.sp || []).filter(([, lv]) => lv >= 1);
       const li = (hit) => `<li class="l${Math.max(...hit.map((x) => x[0]))}">${hit.map(([lv, t]) => `${esc(t)}<span class="muted">（${lv}級）</span>`).join("；")}</li>`;
       const rest = [...by.keys()].filter((k) => !common.includes(k));
       let body;
@@ -22866,7 +22866,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151223.0910";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151223.1330";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23961,7 +23961,7 @@ function cfgInit() {
     if (t.id === "cfSave") { cfgSaveNow(cfgCollect()); return; }
     if (t.id === "cfExport") {
       const c = cfgCollect(); c.tpl = hyCfg().tpl || {};      // 上傳的 Word 範本一起帶走
-      save(new TextEncoder().encode(JSON.stringify({ "格式": "Health You 事業單位設定", "版本": 2, "工作區名稱": HYWS.name() || "", "設定": c }, null, 1)), `HealthYou設定_${HYWS.name() || "事業單位"}.json`, "application/json");
+      save(new TextEncoder().encode(JSON.stringify({ "格式": "Health You 事業單位設定", "版本": 2, "工作區名稱": HYWS.name() || "", "設定": c, "左側選單": sideLoad() }, null, 1)), `HealthYou設定_${HYWS.name() || "事業單位"}.json`, "application/json");
       return;
     }
     const g = t.closest("[data-tpl-get]");
@@ -24023,12 +24023,13 @@ function cfgInit() {
         const us = Array.isArray(c.units) ? c.units : [];
         const nm = String(o["工作區名稱"] || "").trim() && o["工作區名稱"] !== "預設工作區" ? String(o["工作區名稱"]).trim()
           : String(((us.find((u) => u && u.t === "母公司") || us[0]) || {}).s || "").trim();
+        if (o["左側選單"] && Array.isArray(o["左側選單"].groups)) sideSave(o["左側選單"]);       // 左邊選單的排列、名稱、隱藏（設定檔有帶才換）
         let note = "";
         if (nm && HYWS.name() === "預設工作區") {
           HYWS.save(HYWS.list().map((w) => (w.id === HYWS.cur() ? Object.assign({}, w, { name: nm }) : w)));
           note = `，工作區名稱已改為「${nm}」`;
         }
-        cfgSaveNow(c, `設定已匯入目前工作區${note}${o["設定"].tpl && Object.keys(o["設定"].tpl).length ? "（含 Word 範本）" : ""}，頁面重新載入中…`);
+        cfgSaveNow(c, `設定已匯入目前工作區${note}${o["設定"].tpl && Object.keys(o["設定"].tpl).length ? "（含 Word 範本）" : ""}${o["左側選單"] && o["左側選單"].groups ? "（含左邊選單排列）" : ""}，頁面重新載入中…`);
       } catch (err) { $("cfMsg").className = "status err"; $("cfMsg").textContent = err.message || String(err); }
     }
   });
