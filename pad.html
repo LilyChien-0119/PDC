@@ -22866,7 +22866,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151222.1840";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151223.0910";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23213,9 +23213,9 @@ function hyYearRows(a, b, people) {
     ["第三、四級需追蹤", `${exNeed} 人`, `已追蹤 ${exDone} 人（${pct(exDone, exNeed)}）`],
     [],
     ["三、四大計畫執行"],
-    ["異常工作負荷：評估人數", `${ow.assessed} 人`, `風險等級 ${ow.risk.map((n, i) => `${i}：${n}`).join("、")}` + (ow.excel["中"] + ow.excel["高"] + ow.excel["低"] ? `；Excel 問卷 高 ${ow.excel["高"]}、中 ${ow.excel["中"]}、低 ${ow.excel["低"]}` : "") + (ow.incomplete ? `；沒填完 ${ow.incomplete}` : "")],
+    ["異常工作負荷：評估人數", `${ow.assessed} 人`, `過負荷風險等級（0～4 級，數字越大風險越高）：${ow.risk.map((n, i) => `${i} 級 ${n} 人`).join("、")}` + (ow.excel["中"] + ow.excel["高"] + ow.excel["低"] ? `；Excel 問卷 高 ${ow.excel["高"]}、中 ${ow.excel["中"]}、低 ${ow.excel["低"]}` : "") + (ow.incomplete ? `；沒填完 ${ow.incomplete}` : "")],
     ["異常工作負荷：需醫師面談", `${ow.iv} 人`, `已面談 ${ow.ivDone} 人（${pct(ow.ivDone, ow.iv)}）`],
-    ["異常工作負荷：需追蹤", `${owNeed} 人`, `已追蹤 ${owDone} 人（${pct(owDone, owNeed)}）`],
+    ["異常工作負荷：需追蹤（風險等級 1 級以上）", `${owNeed} 人`, `已追蹤 ${owDone} 人（${pct(owDone, owNeed)}）`],
     ["人因性危害：肌肉骨骼症狀調查", `${er.filled} 人`, `疑似有危害 ${er.q["疑似有危害"] || 0} 人`],
     ["人因性危害：ROSA／BAuA／KIM", `${er.rosa}／${er.baua}／${er.kimN} 份`, `ROSA 高風險 ${er.rosaHigh} 份`],
     ["人因性危害：需追蹤", `${erNeed} 人`, `已追蹤 ${erDone} 人（${pct(erDone, erNeed)}）`],
