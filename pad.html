@@ -210,8 +210,8 @@ if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: f
 :root {
   --bg: #f4f6f8; --panel: #ffffff; --ink: #1d2733; --muted: #5d6b7a; --line: #dfe5eb; --grid: #edf1f4;
   --brand: #1f4e78; --brand-ink: #ffffff; --focus: #2f7dd1;
-  --l1: #2e7d4f; --l1-bg: #e3f3e9; --l2: #8a6d00; --l2-bg: #fff4c7; --nb: #6a4c9c; --nb-bg: #efe9f8;
-  --l3: #b45309; --l3-bg: #fde3cf; --l4: #b42318; --l4-bg: #fde0de;
+  --l1: #2e7d4f; --l1-bg: #e3f3e9; --l2: #826600; --l2-bg: #fff4c7; --nb: #6a4c9c; --nb-bg: #efe9f8;
+  --l3: #a04706; --l3-bg: #fde3cf; --l4: #b42318; --l4-bg: #fde0de;
   --dot1: #3f9e64; --dot2: #d4a400; --dot3: #e07b1a; --dot4: #d03a2c; --dot0: #8a97a5;
   --now-bg: #e9f1f9; --rc: #0e7490; --rc-bg: #dcf1f6;
   --radius: 10px;
@@ -1719,7 +1719,7 @@ dialog.hy-dlg .status { margin: 10px 0 0; }
 .hy-alert { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 0 0 14px; border-radius: 12px; background: var(--l3-bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--l3) 35%, transparent); }
 .hy-alert svg { width: 22px; height: 22px; color: var(--l3); flex: none; }
 .hy-alert span { flex: 1; font-size: 14.5px; }
-.hy-kpis, .hy-ck-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+.hy-kpis, .hy-ck-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
 .hy-ck-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
 .hy-kpi { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--ink); position: relative; transition: border-color .15s, transform .15s; }
 .hy-kpi:hover { border-color: var(--brand); transform: translateY(-1px); }
@@ -2094,6 +2094,59 @@ dialog.hy-dlg .status { white-space: pre-line; }
 #csPrev { width: min(1180px, calc(100vw - 24px)); height: calc(100vh - 32px); max-height: none; padding: 0; border: 0; border-radius: 14px; overflow: hidden; }
 #csPrev[open] { display: flex; flex-direction: column; } #csPrev .dlg-bar { display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); } #csPrev .dlg-bar .sp { flex: 1; } #csPrev iframe { flex: 1; border: 0; width: 100%; background: #fff; }
 .pad-tag { margin: 0 auto 0 12px; padding: 3px 11px; border-radius: 999px; background: var(--now-bg); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .pad-tag:empty { display: none; }
+/* ---- 清單：固定姓名、收起次要欄位 ---- */
+table.list thead th { z-index: 2; }
+#listTbl th[data-sort="name"], #listTbl td.name { position: sticky; left: 0; box-shadow: 1px 0 0 var(--line); }
+#listTbl th[data-sort="name"] { z-index: 3; }
+#listTbl td.name { z-index: 1; background: var(--panel); }
+#listTbl tbody tr:hover td.name { background: var(--grid); }
+#listTbl.few th[data-sort="city"], #listTbl.few td.city, #listTbl.few th.c, #listTbl.few td.c { display: none; }
+.hint-i { width: 16px; height: 16px; color: var(--l3); vertical-align: -3px; flex: none; }
+.hint-w { margin-left: 4px; }
+#hyUndated .due-it { grid-template-columns: minmax(0, 1fr); }
+#hyUndated .due-it .appt-when { display: none; }
+.hy-sec-b { margin: 0 0 6px; }
+/* ---- 預約面談：同一天一組、一人一行 ---- */
+.ap-day { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-size: 16px; }
+.ap-lns { list-style: none; margin: 0; padding: 0 44px 0 0; }
+.ap-ln { display: flex; align-items: center; gap: 4px 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+.ap-ln .ap-t { min-width: 3em; font-weight: 700; }
+.ap-ln .ap-w { flex: 1; min-width: 0; font-size: 14px; }
+.ap-ln .btn { flex: none; }
+/* ---- 個人頁「更多」 ---- */
+.bar-r { display: inline-flex; gap: 10px; align-items: center; margin-left: auto; }
+#morePop { left: auto; right: 0; min-width: 260px; padding: 10px; }
+#morePop:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+#morePop > .btn { justify-content: flex-start; }
+#morePop .add-scan, #morePop .leave-mark { margin: 0; padding-top: 8px; border-top: 1px solid var(--line); }
+#oneStatus { flex-basis: 100%; }
+#oneStatus:empty { display: none; }
+/* ---- 窄畫面：選單收成按鈕 ---- */
+#sideTog { display: none; }
+@media (max-width: 900px) {
+  #sideTog { display: inline-flex; position: sticky; top: 8px; z-index: 8; margin-bottom: 10px; min-height: 44px; }
+  .app.paged > .side:not(.open) { display: none; }
+  .hy-pad .app.paged > .side:not(.open) { display: flex; }
+  .hy-pad .app.paged > .side:not(.open) > :not(.pad-bar) { display: none !important; }
+  .hy-pad .app.paged > .side:not(.open) { padding: 6px; }
+  .hy-pad .app.paged > .side:not(.open) > .pad-bar { flex: 1 1 100%; margin: 0; max-width: none; }
+  .hy-pad .app.paged > .side:not(.open) > .pad-bar > .muted { flex-basis: auto; }
+  .app.paged > .side { margin-bottom: 14px; }
+  .hy-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .hy-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ap-ln { flex-wrap: wrap; } }
+@media print { #sideTog { display: none !important; } }
+/* ---- 用手指點的裝置：可以點的範圍至少 44 ---- */
+@media (pointer: coarse) {
+  .btn, .btn.small, .lv-chip, .filters select, .filters input[type="search"], table.list th .th-sort { min-height: 44px; }
+  .filters .chk { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  .chk input[type="checkbox"] { width: 22px; height: 22px; }
+  table.list th.ck, table.list td.ck { position: relative; width: 48px; min-width: 48px; padding: 0; text-align: center; }
+  table.list .ck input[type="checkbox"] { width: 22px; height: 22px; vertical-align: middle; }
+  table.list .ck input[type="checkbox"]::before { content: ""; position: absolute; inset: 0; }
+  table.list td.name button { min-height: 44px; min-width: 44px; text-align: left; }
+  table.list td.name button.fold-btn { text-align: center; margin-left: 0; }
+}
 </style>
 </head>
 <body>
@@ -2105,6 +2158,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
 <div id="splash" aria-hidden="true"><svg class="sp-ico"><use href="#hy-logo"/></svg><svg class="sp-en"><use href="#hy-word"/></svg><div class="sp-zh">健康管理平台</div></div>
 <script>(function(){var s=document.getElementById("splash");try{if(sessionStorage.getItem("chc_splash")){s.className="gone";return;}sessionStorage.setItem("chc_splash","1");}catch(e){}s.addEventListener("click",function(){s.className="gone";});})();</script>
 <div class="app paged">
+  <button type="button" class="btn" id="sideTog" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>選單</button>
   <nav class="side" id="sideNav" aria-label="功能選單">
     <div class="side-grp g-home"><p class="side-h">工作總覽</p>
       <button type="button" class="side-i" data-page="todayPanel"><svg class="si-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/></svg><span class="si-t">今日待辦</span><span class="hy-n" hidden></span></button>
@@ -2231,8 +2285,9 @@ dialog.hy-dlg .status { white-space: pre-line; }
         <select id="city" aria-label="縣市"><option value="">全部縣市</option></select>
         <select id="eyear" aria-label="最近健檢年度" title="最近一次健檢是哪一年度"><option value="">全部健檢年度</option></select>
         <select id="edate" aria-label="最近健檢日期" title="最近一次健檢是哪一天（先選年度）" hidden><option value="">全部日期</option></select>
-        <label class="chk" title="最近一次健檢具三高或十年心血管疾病發病風險 10% 以上，且近一年內無過負荷評估紀錄"><input type="checkbox" id="onlyHint"> 僅顯示建議實施過負荷評估者<span id="hintN"></span></label>
+        <label class="chk" title="最近一次健檢具三高或十年心血管疾病發病風險 10% 以上，且近一年內無過負荷評估紀錄"><input type="checkbox" id="onlyHint"> <svg class="hint-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M10 5v6M10 14.2v.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>僅顯示建議實施過負荷評估者<span id="hintN"></span></label>
         <label class="chk"><input type="checkbox" id="hideLeft" checked> 隱藏已離職<span id="leftN"></span></label>
+        <label class="chk"><input type="checkbox" id="allCols"> 全部欄位</label>
       </div>
     </div>
     <div class="lv-filter" id="lvFilter" role="group" aria-label="依最近分級篩選（可以複選）"></div>
@@ -2249,7 +2304,7 @@ dialog.hy-dlg .status { white-space: pre-line; }
     </div>
     <div class="list-topbar" id="listTop" hidden aria-hidden="true"><div></div></div>
     <div class="tbl-wrap list-wrap">
-      <table class="list">
+      <table class="list few" id="listTbl">
         <thead><tr>
           <th scope="col" class="ck"><input type="checkbox" id="ckAll" aria-label="全選（目前顯示的人）"></th>
           <th scope="col" data-sort="id"><button type="button" class="th-sort">職工編號</button></th><th scope="col" data-sort="name"><button type="button" class="th-sort">姓名</button></th>
@@ -2338,6 +2393,18 @@ dialog.hy-dlg .status { white-space: pre-line; }
         <div class="plan-pop" id="planPop" hidden></div>
       </div>
       <button type="button" class="btn" id="apptOne">預約面談</button>
+      <span class="bar-r"><span class="plan-menu" id="moreMenu">
+        <button type="button" class="btn" id="moreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="morePop">更多 <span aria-hidden="true">▾</span></button>
+        <span class="plan-pop" id="morePop" hidden>
+        <button type="button" class="btn" id="foldOne" title="在平台裡看這個人資料夾裡的檔案，點了就開">📂 打開資料夾</button>
+        <button type="button" class="btn" id="expOne">匯出這個人的資料夾</button>
+        <button type="button" class="btn" id="manualExam">手動輸入健檢資料</button>
+      <span class="add-scan">
+        <span>掃描檔種類</span>
+        <select id="addKind" aria-label="掃描檔種類"><option>健檢報告</option><option>過負荷問卷</option><option>健康諮詢</option><option>其他</option></select>
+        <label class="btn" for="addScan">加入這個人的掃描檔</label>
+        <input type="file" id="addScan" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.bmp,.gif,.heic,.webp">
+      </span>
       <span class="leave-mark">
         <button type="button" class="btn" id="leaveBtn">標記為已離職</button>
         <button type="button" class="btn" id="leaveCancel" hidden>取消離職標記</button>
@@ -2348,17 +2415,8 @@ dialog.hy-dlg .status { white-space: pre-line; }
           <button type="button" class="btn" id="leaveNo">取消</button>
         </span>
       </span>
-    </div>
-    <div class="actions bar">
-      <button type="button" class="btn" id="foldOne" title="在平台裡看這個人資料夾裡的檔案，點了就開">📂 打開資料夾</button>
-      <button type="button" class="btn" id="expOne">匯出這個人的資料夾</button>
-      <button type="button" class="btn" id="manualExam">手動輸入健檢資料</button>
-      <span class="add-scan">
-        <span>掃描檔種類</span>
-        <select id="addKind" aria-label="掃描檔種類"><option>健檢報告</option><option>過負荷問卷</option><option>健康諮詢</option><option>其他</option></select>
-        <label class="btn" for="addScan">加入這個人的掃描檔</label>
-        <input type="file" id="addScan" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.bmp,.gif,.heic,.webp">
-      </span>
+        </span>
+      </span></span>
       <span class="status" id="oneStatus" role="status" aria-live="polite"></span>
     </div>
     <div id="view"></div>
@@ -16301,6 +16359,7 @@ function winClose(id) {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("planPop").hidden) { planMenu(false); $("planBtn").focus(); return; }
+  if (!$("morePop").hidden) { moreMenu(false); $("moreBtn").focus(); return; }
   if (e.defaultPrevented || !wins.length || document.querySelector("dialog[open]")) return;
   if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
   if (winTop() === soloRoot) return;              // 另外開的分頁：Esc 不會把整個分頁關掉
@@ -16379,9 +16438,17 @@ function topSumUi() {
   s.textContent = `已讀取 ${pool.length} 個檔案・${state.keys ? state.keys.length : 0} 人` + (recDir ? `・紀錄資料夾「${recDir.name}」` : "・還沒選紀錄資料夾");
 }
 $("pageEmptyAgain").addEventListener("click", () => $("srcAgain").click());
+// 窄畫面（平板直拿、手機）：選單收成一個按鈕
+function sideOpen(on) {
+  $("sideNav").classList.toggle("open", on);
+  $("sideTog").setAttribute("aria-expanded", on ? "true" : "false");
+  if (on) window.scrollTo(0, 0);
+}
+$("sideTog").addEventListener("click", () => sideOpen(!$("sideNav").classList.contains("open")));
 $("sideNav").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
+  if (b.dataset.page || b.dataset.act) sideOpen(false);
   if (b.dataset.page) { pageGo(b.dataset.page, true); return; }
   const x = b.dataset.act && $(b.dataset.act);
   if (x && !x.disabled) x.click();
@@ -16583,13 +16650,13 @@ const burnNote = (x) => (x && x.burn ? `過勞量表高負荷（${window.PRView.
 const burnTip = (x) => (x && x.burn ? `${x.burn.src}：${x.burn.text}${x.iv === "需要面談" ? "" : "；表五未列需要面談"}` : "");
 const riskCell = (x) => {
   if (!x) return "";
-  const sub = (cls, color, text, title) => `<span class="${cls}" style="display:block;font-size:.85em;margin-left:0;padding-left:10px;${color}"${title ? ` title="${title}"` : ""}>${esc(text)}</span>`;
+  const sub = (cls, color, text, title) => `<span class="${cls}" style="display:block;font-size:13px;margin-left:0;padding-left:10px;${color}"${title ? ` title="${title}"` : ""}>${esc(text)}</span>`;
   const st = x.status && x.status !== "不需追蹤" ? x.status : "", bad = st === "逾期" || st === "尚未追蹤";
   let out = `<span class="badge ${x.cls}">${esc(x.level)}</span>`;
   if (x.iv && x.iv !== "不需面談") {
     const tags = [x.ivDone ? "已面談" : "", st === "尚未追蹤" ? "待追蹤" : st].filter(Boolean);
     const warn = bad || (!x.ivDone && x.iv === "需要面談"), orange = !warn && !x.ivDone;
-    out += sub(warn ? "warn-t" : orange ? "" : "muted", orange ? "color:#b45309;" : "", `${x.iv}${tags.length ? `（${tags.join("，")}）` : ""}`, "表五：工作負荷 × 心血管疾病風險");
+    out += sub(warn ? "warn-t" : orange ? "" : "muted", orange ? "color:var(--l3);" : "", `${x.iv}${tags.length ? `（${tags.join("，")}）` : ""}`, "表五：工作負荷 × 心血管疾病風險");
   }
   if (x.watch) out += sub("warn-t", "", `⚑ ${x.watch}`, "分數沒到疑似有危害，但員工勾症狀與工作相關：指引建議列觀察名單、仔細評估");
   if (st && !(x.iv && x.iv !== "不需面談")) out += sub(bad ? "warn-t" : "muted", "", x.plan === "異常負荷" && st === "尚未追蹤" ? "待追蹤" : st);
@@ -16626,13 +16693,13 @@ function buildList() {
     const ey = last ? (last.date || "").slice(0, 4) || String(last.year || "") : "", ed = last ? last.date || "" : "";
     return `<tr data-k="${esc(k)}" data-q="${esc(q)}" data-dept="${esc(p.info.dept)}" data-city="${esc(city || "-")}" data-lv="${lv}" data-ey="${esc(ey || "-")}" data-ed="${esc(ed || "-")}"${left ? " data-left" : ""}${hint ? " data-hint" : ""}>` +
       `<td class="ck"><input type="checkbox"${picked.has(k) ? " checked" : ""} aria-label="勾選 ${esc(p.info.name || p.id)}"></td>` +
-      `<td class="num">${esc(p.id)}${(p.oldIds || []).length ? `<span class="muted" style="display:block;font-size:.85em">原 ${esc(p.oldIds.join("、"))}</span>` : ""}</td><td class="name"><button type="button">${esc(p.info.name || "（未填姓名）")}</button><button type="button" class="fold-btn" title="看這個人資料夾裡的檔案" aria-label="打開 ${esc(p.info.name || p.id)} 的資料夾">📁</button>` +
-      `${PR.hasLeft(p, day) ? ` <span class="badge lv0">已離職</span>` : ""}${window.PRView.hintBadge(hint)}</td>` +
+      `<td class="num">${esc(p.id)}${(p.oldIds || []).length ? `<span class="muted" style="display:block;font-size:13px">原 ${esc(p.oldIds.join("、"))}</span>` : ""}</td><td class="name"><button type="button">${esc(p.info.name || "（未填姓名）")}</button><button type="button" class="fold-btn" title="看這個人資料夾裡的檔案" aria-label="打開 ${esc(p.info.name || p.id)} 的資料夾">📁</button>` +
+      `${PR.hasLeft(p, day) ? ` <span class="badge lv0">已離職</span>` : ""}${hint ? ` <span class="hint-w" role="img" title="建議過負荷評估：${esc(hint)}" aria-label="建議過負荷評估"><svg class="hint-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M10 5v6M10 14.2v.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>` : ""}</td>` +
       `<td>${esc(p.info.dept)}</td><td class="city">${esc(city)}</td>` +
       `<td>${last ? (last.level ? `<span class="badge lv${last.level}">${LV[last.level]}</span>` : `<span class="badge lv0">資料不足</span>`) : ""}</td>` +
       `<td class="pri">${last && last.pri ? `<b>${last.pri.s}</b>${last.pri.urg ? ` <span class="badge lv4" title="${esc(last.pri.urg)}">立即聯絡</span>` : ""}` +
-        `<span class="muted" style="display:block;font-size:.85em">${esc([last.pri.urg, last.pri.why].filter(Boolean).join("；"))}</span>` : ""}` +
-        `${burnNote(rk.ow) ? `<span class="warn-t" style="display:block;font-size:.85em" title="${esc(burnTip(rk.ow))}">⚑ ${esc(burnNote(rk.ow))}</span>` : ""}</td>` +
+        `<span class="muted" style="display:block;font-size:13px">${esc([last.pri.urg, last.pri.why].filter(Boolean).join("；"))}</span>` : ""}` +
+        `${burnNote(rk.ow) ? `<span class="warn-t" style="display:block;font-size:13px" title="${esc(burnTip(rk.ow))}">⚑ ${esc(burnNote(rk.ow))}</span>` : ""}</td>` +
       `<td class="risk">${riskCell(rk.ow)}</td><td class="risk">${riskCell(rk.nmq)}</td>` +
       `<td class="num">${last ? esc(window.PRView.roc(last.date) || (last.year ? last.year - 1911 + "年" : "")) : ""}</td>` +
       `<td class="c">${p.exams.length}</td><td class="c">${p.consults.length}</td><td class="c">${p.ow.length}</td><td class="c">${p.files.length}</td></tr>`;
@@ -16692,6 +16759,11 @@ $("q").addEventListener("input", filterList);
   if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(tbl); ro.observe(wrap); }
   window.addEventListener("resize", fit);
 })();
+const COLS_LS = "chc_list_cols";
+const colsUi = () => $("listTbl").classList.toggle("few", !$("allCols").checked);
+try { $("allCols").checked = localStorage.getItem(COLS_LS) === "1"; } catch (e) { /* 用預設 */ }
+colsUi();
+$("allCols").addEventListener("change", () => { colsUi(); try { localStorage.setItem(COLS_LS, $("allCols").checked ? "1" : "0"); } catch (e) { /* 不記也沒關係 */ } });
 $("dept").addEventListener("change", filterList);
 $("grpSel").addEventListener("change", filterList);
 $("city").addEventListener("change", filterList);
@@ -16708,7 +16780,16 @@ $("lvFilter").addEventListener("click", (e) => {
   filterList();
 });
 // 排序：點欄名（再點一次反過來）；預設照職工編號
-let listSort = { key: "", dir: 1 };
+const SORT_LS = "chc_list_sort";
+let listSort = { key: "pri", dir: -1, auto: true };        // 預設：優先分數高的在前；auto＝還沒自己選過排序
+try { const o = JSON.parse(localStorage.getItem(SORT_LS) || "null"); if (o && document.querySelector(`table.list th[data-sort="${o.key}"]`)) listSort = { key: o.key, dir: o.dir < 0 ? -1 : 1 }; } catch (e) { /* 用預設 */ }
+// 產生問卷、下載面談總表的順序：照清單上的排序；沒有自己選過排序就照職工編號
+function rowsOut() {
+  const rows = [...$("rows").children];
+  if (!listSort.auto) return rows;
+  const pos = new Map(state.keys.map((k, i) => [k, i]));
+  return rows.sort((a, b) => pos.get(a.dataset.k) - pos.get(b.dataset.k));
+}
 const LV_ORDER = { none: -1, 0: 0, 1: 1, 2: 2, 3: 3, 4: 4 };
 function sortKey(k, key) {
   const p = state.people.get(k), last = p.exams.length ? p.exams[p.exams.length - 1] : null;
@@ -16755,6 +16836,7 @@ document.querySelectorAll("table.list th[data-sort] .th-sort").forEach((b) => b.
   const cur = listSort.key || "id";
   // 數字、分級、日期第一次點：大的在上面（例：第四級、最近的健檢）；文字：由小到大
   listSort = cur === key ? { key, dir: -listSort.dir } : { key, dir: ["lv", "pri", "owr", "nmqr", "date", "exams", "consults", "ow", "files"].includes(key) ? -1 : 1 };
+  try { localStorage.setItem(SORT_LS, JSON.stringify(listSort)); } catch (e) { /* 不記也沒關係 */ }
   sortRows();
 }));
 function syncAll() {
@@ -16972,7 +17054,7 @@ $("leaveNo").addEventListener("click", () => { const p = currentKey && state.peo
 $("leaveCancel").addEventListener("click", () => saveLeave(currentKey, "", false, $("leaveCancel")));
 $("leaveOk").addEventListener("click", () => {
   const unknown = $("leaveUnknown").checked, d = unknown ? "" : $("leaveDate").value, st = $("oneStatus");
-  if (!unknown && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { st.className = "status err"; st.textContent = "請填離職日；不知道的話勾「不知道離職日」"; $("leaveDate").focus(); return; }
+  if (!unknown && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { st.className = "status err"; st.textContent = "請填離職日；不知道的話勾「不知道離職日」"; moreMenu(true); $("leaveDate").focus(); return; }
   saveLeave(currentKey, d, unknown, $("leaveOk"));
 });
 async function saveLeave(k, d, unknown, btn) {
@@ -17143,7 +17225,7 @@ const pickedList = () => state.keys.filter((k) => picked.has(k)).map((k) => stat
 $("expSel").addEventListener("click", () => run($("expSel"), $("selN"), () => exportPeople(pickedList())));
 // 下載這份名單：畫面上看得到的列（篩選後），順序照目前排序
 $("listXl").addEventListener("click", () => run($("listXl"), $("ivlMsg"), async () => {
-  const want = new Set(whoKeys("ivl")), trs = [...$("rows").children].filter((tr) => want.has(tr.dataset.k));
+  const want = new Set(whoKeys("ivl")), trs = rowsOut().filter((tr) => want.has(tr.dataset.k));
   if (!trs.length) throw new Error("沒有選到人");
   const day = fmtDay(today()), roc = window.PRView.roc;
   const LVF = { 1: "E2EFDA", 2: "FFF2CC", 3: "FCE4D6", 4: "F8CBAD" };
@@ -17285,8 +17367,8 @@ function pasteMatch(text) {
 function whoKeys(pre) {
   const v = (document.querySelector(`input[name="${pre}Who"]:checked`) || {}).value, t = fmtDay(today());
   if (v === "paste") return [...pasteMatch($(pre + "Paste").value).hit];
-  if (v === "all") return [...$("rows").children].map((tr) => tr.dataset.k).filter((k) => { const p = state.people.get(k); return p && !PR.hasLeft(p, t) && inScope(p); });
-  return [...$("rows").children].filter((tr) => (v === "sel" ? picked.has(tr.dataset.k) : !tr.hidden)).map((tr) => tr.dataset.k);
+  if (v === "all") return rowsOut().map((tr) => tr.dataset.k).filter((k) => { const p = state.people.get(k); return p && !PR.hasLeft(p, t) && inScope(p); });
+  return rowsOut().filter((tr) => (v === "sel" ? picked.has(tr.dataset.k) : !tr.hidden)).map((tr) => tr.dataset.k);
 }
 function whoInit(pre, def) {
   const d = $(pre + "Dlg"), rows = [...$("rows").children], t = fmtDay(today());
@@ -20039,6 +20121,12 @@ function planMenu(open) {
   if (!open) $("planPop").querySelectorAll(".pm-grp").forEach((g) => { g.setAttribute("aria-expanded", "false"); $(g.getAttribute("aria-controls")).hidden = true; });
 }
 $("planBtn").addEventListener("click", () => planMenu($("planPop").hidden));
+function moreMenu(open) { $("morePop").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open ? "true" : "false"); }
+$("moreBtn").addEventListener("click", () => moreMenu($("morePop").hidden));
+document.addEventListener("click", (e) => { if (!$("morePop").hidden && !e.target.closest("#moreMenu")) moreMenu(false); });
+for (const id of ["foldOne", "expOne", "manualExam", "leaveOk", "leaveCancel"]) $(id).addEventListener("click", () => moreMenu(false));
+$("addScan").addEventListener("change", () => moreMenu(false));
+if (window.ResizeObserver) new ResizeObserver(() => valsTop()).observe(document.querySelector("#profile .win-body > .bar"));
 document.addEventListener("click", (e) => { if (!$("planPop").hidden && !e.target.closest("#planMenu")) planMenu(false); });
 $("planPop").addEventListener("click", (e) => {
   const g = e.target.closest(".pm-grp");
@@ -21864,7 +21952,12 @@ function renderApptPanel() {
   const nToday = soon.filter((a) => a.date === t).length;
   const D = dueAll();
   $("apptSum").textContent = `今天 ${nToday} 位・7 天內 ${soon.length} 位${D.late.length ? `・逾期未追蹤 ${D.late.length} 筆` : ""}`;
-  $("apptSoon").innerHTML = soon.length ? `<ul class="appt-list appt-soon">${soon.map((a) => apptLi(a, false)).join("")}</ul>`
+  const days = new Map();
+  for (const a of soon) days.set(a.date, (days.get(a.date) || []).concat(a));
+  const line = (a) => `<li class="ap-ln"><span class="ap-t num">${esc(a.time)}</span><b>${esc(a.p.info.name || a.p.id)}</b><span class="num muted">${esc(a.p.id)}</span>` +
+    `<span class="ap-w">${esc(a.topic || "面談")}${a.who ? `<span class="muted">・${esc(a.who)}</span>` : ""}${a.note ? `<span class="muted">（${esc(a.note)}）</span>` : ""}</span>` +
+    `<button type="button" class="btn small" data-appt-see="${esc(a.k)}">健康總覽</button></li>`;
+  $("apptSoon").innerHTML = soon.length ? [...days].map(([d, l]) => `<h3 class="ap-day">${d === t ? "今天 " : ""}${mdOf(d)}（${wdOf(d)}）<span class="hy-cnt">${l.length}</span></h3><ul class="ap-lns">${l.map(line).join("")}</ul>`).join("")
     : `<p class="muted">今天起 7 天內沒有預約。</p>`;
 }
 function openAppt(iso) {
@@ -22916,7 +23009,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151224.1300";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151224.1400";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23175,25 +23268,26 @@ function hyTodayRender() {
     (x.c.nbWhy ? `<div class="appt-note"><b>未繳回原因：</b>${esc(x.c.nbWhy)}${x.c.nbWhyOn ? `<span class="muted">（${esc(rocOf(x.c.nbWhyOn))} 註記）</span>` : ""}</div>` : "") +
     `<div class="appt-btns"><button type="button" class="btn small" data-appt-see="${esc(x.k)}">健康總覽</button><button type="button" class="btn small" data-nb-why="${esc(x.p.id)}" data-cid="${esc(x.c.rid || "")}" data-cdate="${esc(x.c.date)}">${x.c.nbWhy ? "修改未繳回原因" : "填寫未繳回原因"}</button></div></div></li>`;
   const was = {}; box.querySelectorAll("details.hy-sec").forEach((x) => { was[x.id] = x.open; });      // 重畫時維持原本展開、收合的樣子
-  const sec = (id, title, sub, list, empty, open) => `<details class="hy-sec" id="${id}"${(id in was ? was[id] : open) ? " open" : ""}><summary><b>${title}</b> <span class="hy-cnt">${list.length}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</summary>` +
-    (list.length ? `<ul class="appt-list due-list">${list.join("")}</ul>` : `<p class="hy-empty">${empty}</p>`) + "</details>";
+  const sec = (id, title, sub, list, empty, open, top) => `<details class="hy-sec" id="${id}"${(id in was ? was[id] : open) ? " open" : ""}><summary><b>${title}</b> <span class="hy-cnt">${list.length}</span>${sub ? `<span class="muted">${sub}</span>` : ""}</summary>` +
+    (list.length ? `${top || ""}<ul class="appt-list due-list">${list.join("")}</ul>` : `<p class="hy-empty">${empty}</p>`) + "</details>";
   const ago = bkAgo();
   box.innerHTML = `<div class="hy-today-h"><h2>今日待辦</h2><span class="muted">${esc(rocOf(t))}（${esc(wdOf(t))}）</span><span class="sp"></span>` +
     `<button type="button" class="btn small" data-hy-cal>${hyIco(HY_I.cal, "hy-bi")}打開月曆</button></div>` +
     (bkDue() ? `<div class="hy-alert">${hyIco(HY_I.backup)}<span>${ago === null ? "還沒有備份過資料。" : `已經 ${ago} 天沒備份了。`}資料只存在這台電腦，建議至少每週備份一次。</span><button type="button" class="btn small primary" data-hy-backup>現在備份</button></div>` : "") +
-    `<div class="hy-kpis">${card("hyAppt", HY_I.cal, nToday, "今天預約", "info")}${card("hyLate", HY_I.late, D.late.length, "逾期未追蹤", D.late.length ? "bad" : "ok")}` +
+    `<div class="hy-kpis">${card("hyUndated", HY_I.late, D.undated.length, "尚未追蹤、沒有期限", D.undated.length ? "bad" : "ok")}${card("hyAppt", HY_I.cal, nToday, "今天預約", "info")}${card("hyLate", HY_I.late, D.late.length, "逾期未追蹤", D.late.length ? "bad" : "ok")}` +
     `${card("hySoon", HY_I.soon, soon.length, "7 天內到期", soon.length ? "warn" : "ok")}${card("hyNb", HY_I.note, nb.length, "追蹤單未繳回", nb.length ? "warn" : "ok")}</div>` +
     (() => { const ns = noteAll().filter((x) => x.to >= t && x.date <= wk); return ns.length ? sec("hyNote", "工作註記", "今天起 7 天內", ns.map((x) => `<li class="appt-it"><span class="appt-when num">${x.date <= t && x.to >= t ? "今天" : x.date === tmr ? "明天" : `${+x.date.slice(5, 7)}/${+x.date.slice(8)}（${wdOf(x.date)}）`}</span><div class="appt-main"><div class="appt-who"><b>${esc(x.title)}</b> <span class="muted">${esc(noteTime(x))}${x.to > x.date ? `，到 ${esc(rocOf(x.to))}` : ""}</span>${x.block ? ` <span class="badge note-blk">不安排面談</span>` : ""}</div>${x.note ? `<div class="appt-what">${esc(x.note)}</div>` : ""}</div></li>`), "", true) : ""; })() +
+    sec("hyUndated", "尚未追蹤、沒有期限", "", D.undated.map((x) => dueLi(x, false)), "沒有。", false, `<div class="hy-sec-b"><button type="button" class="btn small primary" data-hy-recv>設定健檢報告收到日</button></div>`) +
     sec("hyAppt", "今天、明天的預約", "", appts.map(apLi), "今天、明天沒有預約。", true) +
     sec("hyLate", "逾期未追蹤", "期限已過、還沒有追蹤紀錄", D.late.map((x) => dueLi(x, true)), "目前沒有逾期的。", D.late.length > 0) +
     sec("hySoon", "7 天內到期", "這週內要追蹤的", soon.map((x) => dueLi(x, true)), "這週沒有到期的。", soon.length > 0) +
-    sec("hyNb", "追蹤單未繳回", "健檢後給的異常追蹤單還沒收回來", nb.map(nbLi), "沒有未繳回的追蹤單。", false) +
-    (D.undated.length ? `<p class="hy-foot muted">另外有 ${D.undated.length} 筆「尚未追蹤、沒有期限」（例如還沒設定健檢報告收到日），在月曆最上面。</p>` : "");
+    sec("hyNb", "追蹤單未繳回", "健檢後給的異常追蹤單還沒收回來", nb.map(nbLi), "沒有未繳回的追蹤單。", false);
 }
 function hyTodayClick(e) {
   const j = e.target.closest("[data-hy-jump]");
   if (j) { e.preventDefault(); const s = document.getElementById(j.dataset.hyJump); if (s) { s.open = true; s.scrollIntoView({ behavior: "smooth", block: "start" }); } return; }
   if (e.target.closest("[data-hy-cal]")) { $("apptOpen").click(); return; }
+  if (e.target.closest("[data-hy-recv]")) { recvDialog(); return; }
   if (e.target.closest("[data-hy-backup]")) { bkOpen(); return; }
   apptClick(e);                                   // 健康總覽、寫健康諮詢、安排預約、標記已追蹤：跟月曆一樣
 }
@@ -23462,8 +23556,7 @@ function optAfterRefresh() {
   const pv = document.createElement("button");
   pv.type = "button"; pv.className = "btn"; pv.id = "pvOpen"; pv.innerHTML = `${hyIco(HY_I.present, "hy-bi")}小視窗`;
   pv.title = "另開一個小視窗，只顯示這個人的健康資料：可以放旁邊對照、拉到另一個螢幕，或視訊時分享";
-  const lb = $("leaveBtn");
-  lb.parentNode.insertBefore(pv, lb);
+  $("moreMenu").before(pv);
   pv.addEventListener("click", hyPvOpen);
   // 長表單的章節目錄
   let tocT = 0;
