@@ -23009,7 +23009,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151224.1400";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151224.1435";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23789,13 +23789,7 @@ function nhDialog(k) {
     `<label class="ap-f">收到報告日（還沒收到就留空）<input type="date" id="nhRecv" value="${esc(h.recv || "")}"></label>` +
     `<label class="ap-f">備註<input type="text" id="nhNote" maxlength="100" value="${esc(h.note || "")}"></label><p class="status" id="nhDMsg" role="status" aria-live="polite"></p>` +
     `</div><div class="dlg-foot"><button type="submit" class="btn primary" id="nhSave">儲存</button></div></form>`;
-  // 只勾一般體格檢查 → 備註自動寫「不用特作」（自己改過的備註不動；勾了特殊就把自動寫的拿掉）
-  const NH_AUTO = "不用特作";
-  const nhNoteSync = () => {
-    const g = dlg.querySelector('input[name="nhT"][value="一般"]').checked, sp = dlg.querySelector('input[name="nhT"][value="特殊"]').checked, nt = $("nhNote");
-    if (g && !sp) { if (!nt.value.trim()) nt.value = NH_AUTO; } else if (nt.value.trim() === NH_AUTO) nt.value = "";
-  };
-  dlg.querySelectorAll('input[name="nhT"]').forEach((r) => r.addEventListener("change", () => { $("nhW").hidden = !dlg.querySelector('input[name="nhT"][value="特殊"]').checked; nhNoteSync(); }));
+  dlg.querySelectorAll('input[name="nhT"]').forEach((r) => r.addEventListener("change", () => { $("nhW").hidden = !dlg.querySelector('input[name="nhT"][value="特殊"]').checked; }));
   dlg.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
     const tys = [...dlg.querySelectorAll('input[name="nhT"]:checked')].map((x) => x.value), sp = tys.includes("特殊"), ws = [...$("nhW").querySelectorAll("input[type=checkbox]:checked")].map((x) => x.value), other = $("nhOther").value.trim();
@@ -23823,6 +23817,8 @@ function nhDialog(k) {
       (async () => {
         try {
           const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("新進人員體檢");
+          // 列印：A4 橫向、窄邊界、所有欄放進一頁寬
+          ws.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 } };
           const heads = ["部門代號", "工號", "姓名", "到職日", "職稱", "現況", "新進人員特殊健檢", "工作地點", "單位", "姓別", "繳交期限", "收到報告日", "備註"];
           const widths = [12, 10, 11, 12, 17, 12, 34, 22, 20, 8, 12, 13, 34];
           ws.columns = widths.map((w) => ({ width: w }));
