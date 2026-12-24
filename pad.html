@@ -22866,7 +22866,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151224.1110";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151224.1120";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23674,7 +23674,7 @@ function nhDialog(k) {
     const b = e.target.closest("[data-nh-edit]");
     if (b) { nhDialog(b.dataset.nhEdit); return; }
     if (e.target.id === "nhCsv") {
-      const L = nhList(), q = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+      const L = nhList(), q = (v) => { const t = String(v == null ? "" : v); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
       const rows = [["部門代號", "工號", "姓名", "到職日", "職稱", "現況", "新進人員特殊健檢", "備註", "工作地點", "姓別", "繳交期限", "收到報告日"]];
       for (const [lab, list] of [["逾期未繳", L.late], ["待繳", L.wait], ["已繳", L.done]]) for (const x of list) { const r0 = x.p.roster || {}; rows.push([x.p.info.dept || "", x.p.id, x.p.info.name || "", rocOf(x.hire), r0.title || "", lab, nhCsvSp(x.h), x.h ? x.h.note : "", r0.city || "", r0.sex || x.p.info.sex || "", rocOf(x.due), x.h && x.h.recv ? rocOf(x.h.recv) : ""]); }
       save(new TextEncoder().encode("\ufeff" + rows.map((r) => r.map(q).join(",")).join("\r\n")), `新進人員體檢_${fmtDay(today())}.csv`, "text/csv");
