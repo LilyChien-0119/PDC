@@ -22866,7 +22866,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151223.1330";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151224.1110";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23562,6 +23562,18 @@ function hyScopeSave() {
 // ====================== 新進人員體檢：到職 30 天內要繳健檢報告 ======================
 // 名單：人事名冊的到職日在「往前看」天數內的在職人員。到職日起 30 天內還沒登錄收到報告 → 待繳；超過 30 天還沒登錄 → 逾期未繳（一直留在名單上）。
 // 每人一筆「新進體檢」紀錄：檢查類型（一般體格檢查／特殊健檢＋作業類別）、收到報告日（登錄了就從名單移到「已繳」）
+// 匯出 CSV 的「新進人員特殊健檢」欄：□粉 □噪 □安 □游，其他特殊作業自動接在後面；沒有特殊作業、安非他命檢查 → 無須特檢
+const NH_SHORT = { "鉻酸及其鹽類（或重鉻酸及其鹽類）": "鉻酸", "汞及其無機化合物": "汞", "錳及其化合物": "錳", "特定化學物質（其他）": "特化" };
+function nhCsvSp(h) {
+  if (!h || !h.types || !h.types.length) return "□粉 □噪 □安 □游";
+  const sp = h.types.includes("特殊"), am = h.types.includes("安非");
+  if (!sp && !am) return "無須特檢";
+  const ws = sp ? h.works : [], bx = (on, t) => (on ? "☑" : "□") + t;
+  const out = [bx(ws.includes("粉塵"), "粉"), bx(ws.includes("噪音"), "噪"), bx(am, "安"), bx(ws.includes("游離輻射"), "游")];
+  for (const w of ws) if (!["粉塵", "噪音", "游離輻射", "其他"].includes(w)) out.push("☑" + (NH_SHORT[w] || w));
+  if (sp && (ws.includes("其他") || h.other)) out.push("☑其他" + (h.other ? "：" + h.other : ""));
+  return out.join(" ");
+}
 const NH_DAYS = 30, NH_LOOK = "hy_nh_look";
 const NH_WORKS = ["噪音", "粉塵", "游離輻射", "鉻酸及其鹽類（或重鉻酸及其鹽類）", "汞及其無機化合物", "錳及其化合物", "高溫", "鉛", "有機溶劑", "特定化學物質（其他）", "其他"];
 function nhIso(v) {
@@ -23577,7 +23589,7 @@ const nhLook = () => { try { const v = +localStorage.getItem(NH_LOOK); return [9
 function nhTypeText(h) {
   if (!h || !h.types || !h.types.length) return "未標記";
   const sp = h.types.includes("特殊") ? `特殊健檢${h.works.length || h.other ? "：" + [...h.works, h.other && !h.works.includes("其他") ? h.other : ""].filter(Boolean).join("、") : ""}` : "";
-  return [h.types.includes("一般") ? "一般體格檢查" : "", sp].filter(Boolean).join("＋");
+  return [h.types.includes("一般") ? "一般體格檢查" : "", h.types.includes("安非") ? "安非他命檢查" : "", sp].filter(Boolean).join("＋");
 }
 function nhList() {
   const t = fmtDay(today()), from = nhAdd(t, -nhLook()), out = { wait: [], late: [], done: [] };
@@ -23606,7 +23618,7 @@ function nhRender() {
     (kind === "done" ? `<td class="num">${esc(rocOf(x.h.recv))}</td>` : `<td class="num">${esc(rocOf(x.due))}</td><td>${kind === "late" ? `<span class="badge late">逾期 ${x.days - NH_DAYS} 天</span>` : `<span class="badge fx-pend">第 ${x.days} 天，還剩 ${NH_DAYS - x.days} 天</span>`}</td>`) +
     `<td>${x.h && x.h.types && x.h.types.length ? esc(nhTypeText(x.h)) : `<span class="muted">未標記</span>`}</td><td><button type="button" class="btn small" data-nh-edit="${esc(x.k)}">${kind === "done" ? "修改" : "登錄"}</button></td></tr>`;
   const tbl = (list, kind) => list.length ? `<div class="tbl-wrap"><table class="nh-tb"><thead><tr><th>職工編號</th><th>姓名</th><th>單位</th><th>到職日</th>${kind === "done" ? "<th>收到報告日</th>" : "<th>繳交期限</th><th>狀態</th>"}<th>檢查類型</th><th></th></tr></thead><tbody>${list.map((x) => row(x, kind)).join("")}</tbody></table></div>` : `<p class="muted">沒有</p>`;
-  const cnt = (list) => { const m = new Map(); for (const x of list) { const ty = (x.h && x.h.types) || []; for (const l of ty.length ? ty.map((v) => (v === "一般" ? "一般體格檢查" : "特殊健檢")) : ["未標記"]) m.set(l, (m.get(l) || 0) + 1); } return [...m].map(([a, b]) => `${a} ${b} 人`).join("、") || "無"; };
+  const cnt = (list) => { const m = new Map(); for (const x of list) { const ty = (x.h && x.h.types) || []; for (const l of ty.length ? ty.map((v) => (v === "一般" ? "一般體格檢查" : v === "安非" ? "安非他命檢查" : "特殊健檢")) : ["未標記"]) m.set(l, (m.get(l) || 0) + 1); } return [...m].map(([a, b]) => `${a} ${b} 人`).join("、") || "無"; };
   box.innerHTML = `<style>.nh-tb{width:100%;border-collapse:collapse;table-layout:auto}.nh-tb th,.nh-tb td{padding:6px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}.nh-tb th{width:1%;font-weight:600;color:var(--muted)}.nh-tb th:nth-last-child(2),.nh-tb td:nth-last-child(2){white-space:normal;width:auto}.nh-see{color:var(--brand,#1b6b3a);text-decoration:underline}.nh-tb th:last-child,.nh-tb td:last-child{width:1%}</style><div class="hy-today-h"><h2>新進人員體檢</h2><span class="muted">到職日起 ${NH_DAYS} 天內要繳健檢報告</span></div>` +
     `<div class="hy-card"><p class="hy-hint">只列人事名冊裡到職日在最近 <select id="nhLook" aria-label="往前看幾天">${[90, 180, 365].map((v) => `<option value="${v}"${v === nhLook() ? " selected" : ""}>${v}</option>`).join("")}</select> 天內的在職人員。收到報告後按「登錄」填收到報告日，就會從待繳、逾期移到「已繳」。檢查類型（一般或特殊健檢）也在登錄時標記。` +
     `${(state.summary.roster_files || []).length ? "" : `<br><b>還沒有加入人事名冊，沒有到職日可以算。</b>`}</p>` +
@@ -23628,17 +23640,25 @@ function nhDialog(k) {
   dlg.innerHTML = `<form class="appt-form" novalidate><div class="dlg-bar"><b>新進人員體檢</b><span class="sp"></span><button type="button" class="btn small" data-nh-close>不存，關閉</button></div><div class="dlg-body">` +
     `<p class="muted" style="margin:0">${esc(p.info.name || p.id)}（${esc(p.id)}）・到職日 ${esc(rocOf(nhIso((p.roster || {}).hire || p.info.hire)))}</p>` +
     `<fieldset class="f-sec"><legend>檢查類型</legend><label class="hy-chk"><input type="checkbox" name="nhT" value="一般"${h.types.includes("一般") ? " checked" : ""}> <span>一般體格檢查</span></label>` +
+    `<label class="hy-chk"><input type="checkbox" name="nhT" value="安非"${h.types.includes("安非") ? " checked" : ""}> <span>安非他命檢查</span></label>` +
     `<label class="hy-chk"><input type="checkbox" name="nhT" value="特殊"${h.types.includes("特殊") ? " checked" : ""}> <span>特殊健康檢查</span></label>` +
     `<div id="nhW" class="f-wrap"${h.types.includes("特殊") ? "" : " hidden"}>${NH_WORKS.map((w) => `<label class="f-ck"><input type="checkbox" value="${esc(w)}"${h.works.includes(w) ? " checked" : ""}> ${esc(w)}</label>`).join("")}<input type="text" class="f-in" id="nhOther" maxlength="40" placeholder="其他：說明作業" value="${esc(h.other || "")}"></div></fieldset>` +
     `<label class="ap-f">收到報告日（還沒收到就留空）<input type="date" id="nhRecv" value="${esc(h.recv || "")}"></label>` +
     `<label class="ap-f">備註<input type="text" id="nhNote" maxlength="100" value="${esc(h.note || "")}"></label><p class="status" id="nhDMsg" role="status" aria-live="polite"></p>` +
     `</div><div class="dlg-foot"><button type="submit" class="btn primary" id="nhSave">儲存</button></div></form>`;
-  dlg.querySelectorAll('input[name="nhT"]').forEach((r) => r.addEventListener("change", () => { $("nhW").hidden = !dlg.querySelector('input[name="nhT"][value="特殊"]').checked; }));
+  // 只勾一般體格檢查 → 備註自動寫「不用特作」（自己改過的備註不動；勾了特殊就把自動寫的拿掉）
+  const NH_AUTO = "不用特作";
+  const nhNoteSync = () => {
+    const g = dlg.querySelector('input[name="nhT"][value="一般"]').checked, sp = dlg.querySelector('input[name="nhT"][value="特殊"]').checked, nt = $("nhNote");
+    if (g && !sp) { if (!nt.value.trim()) nt.value = NH_AUTO; } else if (nt.value.trim() === NH_AUTO) nt.value = "";
+  };
+  dlg.querySelectorAll('input[name="nhT"]').forEach((r) => r.addEventListener("change", () => { $("nhW").hidden = !dlg.querySelector('input[name="nhT"][value="特殊"]').checked; nhNoteSync(); }));
   dlg.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
     const tys = [...dlg.querySelectorAll('input[name="nhT"]:checked')].map((x) => x.value), sp = tys.includes("特殊"), ws = [...$("nhW").querySelectorAll("input[type=checkbox]:checked")].map((x) => x.value), other = $("nhOther").value.trim();
-    if (!tys.length) { $("nhDMsg").className = "status err"; $("nhDMsg").textContent = "請選檢查類型（一般體格檢查、特殊健康檢查，可複選）"; return; }
+    if (!tys.length) { $("nhDMsg").className = "status err"; $("nhDMsg").textContent = "請選檢查類型（一般體格檢查、安非他命檢查、特殊健康檢查，可複選）"; return; }
     if (sp && !ws.length && !other) { $("nhDMsg").className = "status err"; $("nhDMsg").textContent = "特殊健康檢查請勾選作業類別"; return; }
+    nhNoteSync();
     const recv = $("nhRecv").value;
     const rec = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": `新進體檢-${p.id}`, "種類": "新進體檢", "職工編號": p.id, "姓名": p.info.name || "", "日期": recv || fmtDay(today()), "存檔時間": nowText(new Date()),
       "內容": { "類型": tys, "特殊作業": sp ? ws : [], "其他說明": sp ? other : "", "收到報告日": recv, "備註": $("nhNote").value.trim() } };
@@ -23655,8 +23675,8 @@ function nhDialog(k) {
     if (b) { nhDialog(b.dataset.nhEdit); return; }
     if (e.target.id === "nhCsv") {
       const L = nhList(), q = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-      const rows = [["狀態", "職工編號", "姓名", "單位", "到職日", "繳交期限", "收到報告日", "檢查類型", "備註"]];
-      for (const [lab, list] of [["逾期未繳", L.late], ["待繳", L.wait], ["已繳", L.done]]) for (const x of list) rows.push([lab, x.p.id, x.p.info.name || "", (x.p.roster || {}).deptName || x.p.info.deptName || "", rocOf(x.hire), rocOf(x.due), x.h && x.h.recv ? rocOf(x.h.recv) : "", nhTypeText(x.h), x.h ? x.h.note : ""]);
+      const rows = [["部門代號", "工號", "姓名", "到職日", "職稱", "現況", "新進人員特殊健檢", "備註", "工作地點", "姓別", "繳交期限", "收到報告日"]];
+      for (const [lab, list] of [["逾期未繳", L.late], ["待繳", L.wait], ["已繳", L.done]]) for (const x of list) { const r0 = x.p.roster || {}; rows.push([x.p.info.dept || "", x.p.id, x.p.info.name || "", rocOf(x.hire), r0.title || "", lab, nhCsvSp(x.h), x.h ? x.h.note : "", r0.city || "", r0.sex || x.p.info.sex || "", rocOf(x.due), x.h && x.h.recv ? rocOf(x.h.recv) : ""]); }
       save(new TextEncoder().encode("\ufeff" + rows.map((r) => r.map(q).join(",")).join("\r\n")), `新進人員體檢_${fmtDay(today())}.csv`, "text/csv");
     }
   });
