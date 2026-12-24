@@ -11385,7 +11385,8 @@ async function scanRoot(entries, cache, onProgress) {
     }
     else if (rec["種類"] === "新進體檢") {       // 新進人員體檢：檢查類型（一般／特殊）、收到報告日（每人一筆，改了蓋過去）
       const c = rec["內容"] || {};
-      p.nh = { types: (Array.isArray(c["類型"]) ? c["類型"] : [c["類型"]]).map(recText).filter(Boolean), works: Array.isArray(c["特殊作業"]) ? c["特殊作業"].map(recText) : [], other: recText(c["其他說明"]), recv: iso(recText(c["收到報告日"])), note: recText(c["備註"]), rid: id, saved: recText(rec["存檔時間"]) };
+      const nh0 = { types: (Array.isArray(c["類型"]) ? c["類型"] : [c["類型"]]).map(recText).filter(Boolean), works: Array.isArray(c["特殊作業"]) ? c["特殊作業"].map(recText) : [], other: recText(c["其他說明"]), recv: iso(recText(c["收到報告日"])), note: recText(c["備註"]), rid: id, saved: recText(rec["存檔時間"]) };
+      if (!p.nh || String(nh0.saved || "") >= String(p.nh.saved || "")) p.nh = nh0;     // 同一個人有好幾筆（改了收到報告日會多一筆）：以存檔時間最晚的為準
     }
     else if (rec["種類"] === "追蹤期限調整") {    // 逾期／到期的追蹤改期限：哪一項（計畫＋原本的期限）改到哪一天
       const c = rec["內容"] || {};
@@ -22866,7 +22867,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151224.1200";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151224.1210";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
