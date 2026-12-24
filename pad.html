@@ -2729,11 +2729,11 @@ const NUMERIC_RULES = {
   },
   "飯前血糖": {
     "欄位": ["飯前血糖", "飯前血醣"],
-    "規則": [[4, ">", 150], [3, ">=", 126], [2, ">=", 100], [2, "<", 70]],
+    "規則": [[4, ">", 150], [4, "<", 51], [3, ">=", 126], [2, ">=", 100], [2, "<", 70]],      // <51：明顯低血糖
   },
   "HbA1c": {
     "欄位": ["醣化血色素", "HbA1c", "醣化血色素HbA1 C (glycosylate)", "醣化血色素HbA1C"],
-    "規則": [[4, ">=", 8.0], [3, ">=", 6.5], [2, ">=", 6.1]],
+    "規則": [[4, ">=", 8.0], [3, ">=", 6.5], [2, ">=", 5.7]],      // 5.7～6.4：糖尿病前期（國健署）
   },
   "SGPT": {
     "欄位": ["麩氨酸丙酮酸轉胺脢sGPT", "SGPT", "ALT", "轉胺脢SGPT"],
@@ -3362,6 +3362,18 @@ function applyRules(value, rules) {
   return 1;
 }
 
+// 報告寫「<60」「>150」：判級時當成剛好小於／大於那個數（「≦」「≧」就是那個數）
+function edgeValue(raw, v) {
+  const m = /^[^\d]*?([<>])\s*(=?)\s*\d/.exec(String(raw).normalize("NFKC"));
+  return !m || m[2] ? v : m[1] === "<" ? v - 1e-6 : v + 1e-6;
+}
+// 只寫「<60」：實際可能更低 → 有沒有可能是更嚴重的等級
+function edgeWorse(raw, v, rules, level) {
+  const m = /^[^\d]*?([<>≦≧≤≥])/.exec(String(raw).normalize("NFKC"));
+  if (!m) return 0;
+  const low = "<≦≤".includes(m[1]);
+  return Math.max(0, ...rules.filter(([lv, op, cut]) => lv > level && (low ? op[0] === "<" && cut < v : op[0] === ">" && cut > v)).map(([lv]) => lv));
+}
 function highSideRules(item, sex) {
   const r = NUMERIC_RULES[item];
   const rules = r["規則"] || (sex ? r[sex] : null) || [];
@@ -3581,6 +3593,7 @@ function gradePerson(row, cols) {
   };
 
   // 1. 數值項目
+  const lowSide = new Set();                     // 第三、四級是因為「偏低」（例如低血糖）：不算三高
   for (const [item, r] of Object.entries(NUMERIC_RULES)) {
     const raw = val(r["欄位"]);
     let v;
@@ -3600,7 +3613,11 @@ function gradePerson(row, cols) {
     values[item] = v;
     let text = `${item} ${show(raw)}`;
     if (r["類型"] !== "尿液" && toNumber(raw) !== v) text += `（換算 ${show(round2(v))}）`;
-    add(item, applyRules(v, rules), text);
+    const gv = r["類型"] === "尿液" ? v : edgeValue(raw, v), lv = applyRules(gv, rules);
+    add(item, lv, text);
+    if (lv >= THREE_HIGHS_MIN_LEVEL && highSideLevel(item, gv, sex) < THREE_HIGHS_MIN_LEVEL) lowSide.add(item);
+    const worse = r["類型"] === "尿液" ? 0 : edgeWorse(raw, v, rules, lv);
+    if (worse) reviews.push([item, show(raw), `報告只寫範圍，沒有確切數值，實際可能為第${worse}級`]);
   }
 
   // 2. 過去病史
@@ -3720,7 +3737,7 @@ function gradePerson(row, cols) {
   const anyHabitCol = Object.values(HABIT_COLS).some((c) => val(c) !== null);
   const highs = [];
   for (const [name, items] of Object.entries(THREE_HIGHS)) {
-    const hit = items.some((it) => (levels[it] || 0) >= THREE_HIGHS_MIN_LEVEL);   // 已含「控制良好」的降級
+    const hit = items.some((it) => (levels[it] || 0) >= THREE_HIGHS_MIN_LEVEL && !lowSide.has(it));   // 已含「控制良好」的降級
     const d = { "高血壓": "高血壓", "高血糖": "糖尿病", "高血脂": "高血脂" }[name];
     if (hit || (hasDisease[d] && !controlled[d])) highs.push(name);     // 控制良好的病史不算三高
   }
@@ -12087,7 +12104,7 @@ const OW_HINT_HIST = { "高血壓": ["高血壓病史", "病史：高血壓"], "
 function owHint(p, ref) {
   if (!ref || hasLeft(p, ref) || !p.exams.length) return "";
   const e = p.exams[p.exams.length - 1], lv = e.lv || {}, f = e.f || [];
-  const highs = Object.entries(HG.THREE_HIGHS).filter(([name, items]) => items.some((it) => (lv[it] || 0) >= HG.THREE_HIGHS_MIN_LEVEL) ||
+  const highs = Object.entries(HG.THREE_HIGHS).filter(([name, items]) => items.some((it) => (lv[it] || 0) >= HG.THREE_HIGHS_MIN_LEVEL && !(it === "飯前血糖" && +(e.v || {})[it] < 70)) ||      // 低血糖不算三高
     f.some(([, t]) => OW_HINT_HIST[name].some((x) => t.startsWith(x)) && !t.endsWith("（控制良好）"))).map(([n]) => n);
   const why = [];
   if (highs.length) why.push(`健檢結果具${highs.join("、")}`);
@@ -23265,7 +23282,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151224.1600";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151224.1630";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
