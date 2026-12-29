@@ -2774,6 +2774,7 @@ const NUMERIC_RULES = {
   "eGFR": {
     "欄位": ["腎絲球過濾率(GFR)概估值", "eGFR", "腎絲球過濾率(eGFR)"],
     "規則": [[4, "<", 30], [3, "<", 60]],             // 三a期（45～59）也算第三級
+    "年輕第二級": [40, 70],                          // 40 歲以下、eGFR 60～70：第2級
   },
 };
 
@@ -3623,7 +3624,10 @@ function gradePerson(row, cols) {
     values[item] = v;
     let text = `${item} ${show(raw)}`;
     if (r["類型"] !== "尿液" && toNumber(raw) !== v) text += `（換算 ${show(round2(v))}）`;
-    const gv = r["類型"] === "尿液" ? v : edgeValue(raw, v), lv = applyRules(gv, rules);
+    const gv = r["類型"] === "尿液" ? v : edgeValue(raw, v);
+    let lv = applyRules(gv, rules);
+    const yg = r["年輕第二級"];
+    if (yg && lv < 2 && age !== null && age <= yg[0] && gv <= yg[1]) { lv = 2; text += `（${show(age)}歲）`; }
     add(item, lv, text);
     if (lv >= THREE_HIGHS_MIN_LEVEL && highSideLevel(item, gv, sex) < THREE_HIGHS_MIN_LEVEL) lowSide.add(item);
     const worse = r["類型"] === "尿液" ? 0 : edgeWorse(raw, v, rules, lv);
@@ -4111,6 +4115,7 @@ function rulesSummary(headers, reportDate) {
   for (const [item, r] of Object.entries(NUMERIC_RULES)) {
     let txt = "規則" in r ? rulesText(r["規則"], r["類型"] === "尿液")
       : "男：" + rulesText(r["男"]) + "\n女：" + rulesText(r["女"]);
+    if (r["年輕第二級"]) txt += `\n${r["年輕第二級"][0]}歲以下：${item} ${r["規則"].find((x) => x[0] === 3)[2]}～${r["年輕第二級"][1]} → 第2級`;
     if (item === "BMI") txt += `\nBMI ${BMI_COMBO[0]}～${BMI_COMBO[1] - 0.1}：同時有三高（同菸酒檳榔的三高）才算第3級，否則第2級`;
     out.push([item, found(r["欄位"]), txt]);
   }
@@ -23296,7 +23301,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151229.1410";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151229.1425";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
