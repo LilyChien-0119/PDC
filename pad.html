@@ -22017,7 +22017,10 @@ function dueAll() {
       } else if (x.plan === "人因性危害" && x.need && !x.done.length) add({ plan: "人因性危害", date: "", text: `人因性危害（${x.level}）：尚未追蹤` });
     }
     const lc = (d.consults || []).filter((c) => c.date).slice(-1)[0];
-    if (lc && lc.followup && (lc.closed !== "已結案" || lc.keep)) add({ plan: "健康諮詢", date: lc.followup, text: `健康諮詢再追蹤（${roc(lc.date)} 諮詢${lc.clinic ? `；${lc.clinic}` : ""}${lc.cancer ? `；癌症${lc.cancer}` : ""}）` });
+    // 就醫情形：諮詢之後追蹤單繳回時填的比較新，跟健康總覽一樣
+    const lcNb = lc && (d.consults || []).filter((c) => c.back && c.backClinic && c.back >= lc.date).sort((x, y) => (x.back < y.back ? -1 : 1)).pop();
+    const lcClinic = lcNb ? (lcNb.backClinic === "已就醫" ? "已就醫（定期回診）" : lcNb.backClinic) : lc ? lc.clinic || "" : "";
+    if (lc && lc.followup && (lc.closed !== "已結案" || lc.keep)) add({ plan: "健康諮詢", date: lc.followup, text: `健康諮詢再追蹤（${roc(lc.date)} 諮詢${lcClinic ? `；${lcClinic}` : ""}${lc.cancer ? `；癌症${lc.cancer}` : ""}）` });
     const lo = (d.ow || []).filter((o) => o.date && o.form).slice(-1)[0];
     const iv = lo && /^\d{4}-\d{2}-\d{2}$/.test(String(lo.form.c.iv_next || "")) ? lo.form.c.iv_next : "";
     if (iv && iv >= t) add({ plan: "醫師面談", date: iv, text: "醫師面談追蹤（面談結果表的預定日）" });
@@ -23293,7 +23296,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151229.0930";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151229.1410";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
