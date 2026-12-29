@@ -2032,7 +2032,15 @@ dialog.hy-dlg .status { white-space: pre-line; }
 @media (max-width: 640px) { .cal-top { justify-content: center; } .cal-who { display: none; } }
 .day-h-vis { color: var(--brand); }
 .day-h-note { color: #2f6b45; }
-.day-h-f8 { color: #7a5230; } .day-h-f8 .btn { float: right; margin-top: -3px; }
+.day-h-f8 { color: #7a5230; } .day-h-f8 .btn { margin: -4px -4px -4px 0; }
+/* 右邊當天清單：每一區一條標題列（左邊色條、數量靠右），一眼分得出區塊 */
+#apptDay .day-h { align-items: center; margin: 12px 0 6px; padding: 7px 10px 7px 12px; border-radius: 8px; font-size: 14.5px; line-height: 1.3;
+  background: color-mix(in srgb, currentColor 7%, var(--panel)); box-shadow: inset 3px 0 0 currentColor; }
+#apptDay .day-h .muted { margin-left: auto; font-size: 13px; text-align: right; }
+#apptDay .appt-day-head { gap: 10px; padding-bottom: 12px; }
+#apptDay .appt-day-head b { font-size: 18px; }
+#apptDay .appt-day-head + .day-h { margin-top: 14px; }
+#apptDay .appt-it.appt-give { margin: 2px 0; padding-left: 10px; padding-right: 10px; }
 .cal-it.cal-f8, .cal-cnt.cal-cnt-f8 { background: #f0e4d4; color: #6b4626; } .cal-it.cal-f8 { font-weight: 600; } .cal-tg-f8 { --tb: #f0e4d4; --tc: #a9794c; }
 :root { --nt: #4A5568; --nt-bg: #E7EAEF; } @media (prefers-color-scheme: dark) { :root { --nt: #C3CBD8; --nt-bg: #353D4A; } }
 .cal-it.cal-note { background: #f1f9f3; color: #24543a; box-shadow: inset 0 0 0 1px #a9d3b6; font-weight: 600; } .cal-it.cal-note.blk { background: #cdead5; color: #1d4a31; box-shadow: inset 4px 0 0 #4c9c69; padding-left: 9px; }
@@ -22830,7 +22838,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151229.0910";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151229.0920";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24811,7 +24819,7 @@ function csBuild(o) {
 // 一個月的總結：到今天為止做過的才算，還沒到的另外寫
 function csMonth(list, o, t0, mask) {
   const iv = (xs) => { let n = 0, end = -1; for (const [a, b] of xs.filter(([x, y]) => y > x).sort((x, y) => x[0] - y[0])) { n += Math.max(0, b - Math.max(a, end)); end = Math.max(end, b); } return n; };   // 同時段不重複算
-  const hr = (m) => `${Math.round(m / 6) / 10} 小時`, S = { vd: 0, vAll: 0, vNo: 0, vNext: 0, by: {}, f8: 0, co: {}, done: 0, ids: new Set(), care: 0, sent: 0, dby: { 職醫: 0, 職護: 0 }, wait: 0, cs: 0, csBy: { 職醫: 0, 職護: 0 }, ev: 0, items: {}, band: 0, er: 0 };
+  const hr = (m) => `${Math.round(m / 6) / 10} 小時`, S = { vd: 0, vAll: 0, vNo: 0, vNext: 0, by: {}, f8: 0, co: {}, done: 0, ids: new Set(), care: 0, sent: 0, dby: { 職醫: 0, 職護: 0 }, wait: 0, cs: 0, csBy: { 職醫: 0, 職護: 0 }, ev: 0, items: {}, band: 0, er: 0, evBy: {} };
   const care = new Set();
   for (const [d, x] of list) {
     const past = d <= t0;
@@ -24824,7 +24832,7 @@ function csMonth(list, o, t0, mask) {
     for (const rec of x.f8) { const c = rec["內容"] || {}, co = String(c.company || "").trim() || hyCo(); S.f8++; S.co[co] = (S.co[co] || 0) + 1; }
     S.sent += x.sent;
     for (const e of x.ppl) { if (!e.done) { S.wait++; continue; } S.done++; S.ids.add(e.p.id); S.dby[e.by]++; for (const i of csCats(e.did.size ? e.did : e.plan)) S.items[i] = (S.items[i] || 0) + 1; }
-    for (const c of x.rec) { if (c.kind === "consult") { S.cs++; S.csBy[/醫/.test(c.c.role || "") ? "職醫" : "職護"]++; } else if (c.kind !== "track") S.ev++; }
+    for (const c of x.rec) { if (c.kind === "consult") { S.cs++; S.csBy[/醫/.test(c.c.role || "") ? "職醫" : "職護"]++; } else if (c.kind !== "track") { S.ev++; S.evBy[c.name] = (S.evBy[c.name] || 0) + 1; } }
     for (const n of x.note) if (n.num && past && !care.has(n.rid)) { care.add(n.rid); S.er += n.er; S.band += n.band; S.care += n.num; }
   }
   const two = (a) => ["職醫", "職護"].filter((w) => a[w]).map((w) => `${w} ${a[w]}`).join("、");
@@ -24833,7 +24841,7 @@ function csMonth(list, o, t0, mask) {
   const cards = card("cb", S.vd, "天", "臨場服務", [S.vNext ? `另已安排 ${S.vNext} 天` : "", ...Object.entries(S.by).map(([w, y]) => `${w} ${y.d} 天`)].filter(Boolean).join("<br>")) +
     card("cb", h1(S.vAll), "小時", "臨場總時數", [...(() => { const a = S.by["職醫"] ? h1(S.by["職醫"].m) : 0, b = Math.round((h1(S.vAll) - a) * 10) / 10; return [a ? `職醫 ${a} 小時` : "", b > 0 ? `職護 ${b} 小時` : ""]; })(), S.vNo ? `${S.vNo} 天沒填時間，未計入` : ""].filter(Boolean).join("<br>")) +
     card("ca", S.done, "人次", "面談、評估", [S.done ? `共 ${S.ids.size} 人` : "", two(S.dby), S.wait ? `已約未完成 ${S.wait}` : ""].filter(Boolean).join("<br>")) +
-    card("ca", S.cs, "筆", "健康諮詢紀錄", two(S.csBy)) + card("ca", S.ev, "份", "評估問卷", "") + card("cg", S.sent, "人次", "追蹤/衛教單", "") +
+    card("ca", S.cs, "筆", "健康諮詢紀錄", two(S.csBy)) + card("ca", S.ev, "份", "評估問卷", Object.entries(S.evBy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} <span style="white-space:nowrap">${n} 份</span>`).join("<br>")) + card("cg", S.sent, "人次", "追蹤/衛教單", "") +
     card("cf", S.f8, "份", "附表八", [...Object.entries(S.co).map(([c, n]) => `${esc(c)} ${n} 份`)].join("<br>")) +
     card("ct", S.band, "人", "傷口包紮", "") + card("ct", S.er, "人", "緊急送醫", "");
   return { line: [`臨場 ${S.vd} 天、${h1(S.vAll)} 小時`, `面談 ${S.done} 人次`, `健康諮詢紀錄 ${S.cs} 筆`, `附表八 ${S.f8} 份`, S.care ? `包紮送醫 ${S.care} 人` : ""].filter(Boolean).join("｜"),
