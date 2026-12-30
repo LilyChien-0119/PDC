@@ -5259,7 +5259,8 @@ function noticeInfoOf(rec) {
     person: { name: rec["姓名"] || "", dept: rec["部門代碼"] || "", id: rec["職工編號"] || "", sex: rec["性別"] || "", birth: "" },
     examDate: x.date, vals, cvd: [cvd && !/%/.test(cvd) ? `${cvd}%` : cvd, bad("十年心血管風險")], xray: [v("胸部X光"), bad("X光")],
     depts: chosen.filter((d) => CONSULT_DEPT.includes(d)), deptOther: chosen.filter((d) => !CONSULT_DEPT.includes(d)).join("、"),
-    advice: String(rec["給同仁的建議"] || ""), other: String(rec["追蹤單其他"] || "") };
+    advice: String(rec["給同仁的建議"] || ""), other: String(rec["追蹤單其他"] || ""),
+    nurse: rec["紀錄者"] !== "職醫" && "紀錄者姓名" in rec ? String(rec["紀錄者姓名"] || "").trim() : undefined, revisit: String(rec["建議回診日期"] || "") };
 }
 // info：{ day（通知日期）, due（繳交期限）, level（健康管理分級 1～4）, person: { name, dept, id, sex, birth（YYYY-MM-DD）},
 //         examDate（YYYY-MM-DD）, vals: [[範本上的項目名稱, 值, 異常]], cvd: [值, 異常], xray: [文字, 異常],
@@ -5559,6 +5560,34 @@ async function noticeTagDocx(z, companies) {
 const NOTICE_BREAK = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr>' +
   '<w:r><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>';
 // sheets：接在追蹤單後面的衛教單張（每一頁一張圖，整頁大小）
+// 「建議回診日期：＿＿＿年＿＿＿月＿＿＿日」：有填日期就換成民國年月日（字可能拆在好幾段裡）
+function revisitFill(xml, iso) {
+  const m0 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!m0) return xml;
+  for (let at = xml.indexOf("回診日期"); at >= 0; at = xml.indexOf("回診日期", at + 4)) {
+    const y = revisitAt(xml, at, m0);
+    if (y !== null) return y;
+  }
+  return xml;
+}
+function revisitAt(xml, at, m0) {
+  at = xml.lastIndexOf("<w:t", at);
+  if (at < 0) return null;
+  const pEnd = xml.indexOf("</w:p>", at), seg = xml.slice(at, pEnd < 0 ? xml.length : pEnd);
+  const ts = [...seg.matchAll(/(<w:t(?: [^>]*)?>)([^<]*)(<\/w:t>)/g)];
+  let all = "", map = [];
+  ts.forEach((t, k) => { for (let j = 0; j < t[2].length; j++) map.push([k, j]); all += t[2]; });
+  const m = /回診日期\s*[：:]?\s*([＿_\s\d]*年[＿_\s\d]*月[＿_\s\d]*日)/.exec(all);
+  if (!m) return null;
+  const a = m.index + m[0].length - m[1].length, b = m.index + m[0].length;
+  const txt = ts.map((t) => t[2].split(""));
+  for (let q = a; q < b; q++) txt[map[q][0]][map[q][1]] = "";
+  txt[map[a][0]][map[a][1]] = `${+m0[1] - 1911}年${+m0[2]}月${+m0[3]}日`;
+  let out = "", last = 0;
+  ts.forEach((t, k) => { out += seg.slice(last, t.index) + t[1] + txt[k].join("") + t[3]; last = t.index + t[0].length; });
+  out += seg.slice(last);
+  return xml.slice(0, at) + out + xml.slice(at + seg.length);
+}
 async function buildNoticeDocx(infos, sheets) {
   const zin = await root.JSZip.loadAsync(b64Bytes((root.hyTpl && root.hyTpl("notice")) || NOTICE_TEMPLATE));
   const doc = await zin.file("word/document.xml").async("string");
@@ -5569,7 +5598,8 @@ async function buildNoticeDocx(infos, sheets) {
     const h = await zin.file(n).async("string");
     if (h.replace(/<[^>]+>/g, "").includes("{{")) zin.file(n, coTitle(noticeCode(h, infos[0]), infos[0].company));
   }
-  let out = doc.slice(0, a) + infos.map((i) => coTitle(fill(body, i), i.company)).join(NOTICE_BREAK) + doc.slice(b), media = [];
+  const nz = (x, i) => revisitFill(typeof i.nurse === "string" ? x.split("{{CO_NURSE}}").join(xmlText(i.nurse || "＿＿＿＿")) : x, i.revisit);
+  let out = doc.slice(0, a) + infos.map((i) => coTitle(nz(fill(body, i), i), i.company)).join(NOTICE_BREAK) + doc.slice(b), media = [];
   if (sheets && sheets.length) [out, media] = attachPages(out, sheets);
   return docxPack(zin, out, media);
 }
@@ -20645,7 +20675,7 @@ function followRule(level, clinic, cancer) {
 }
 // 員工健康檢查異常追蹤單（存檔時跟諮詢表一起產生）：帶入最近一次健檢的數值（異常的紅字）、這次諮詢勾的建議科別；
 // 通知日期＝諮詢日期，繳交期限＝一個月後
-function noticeInfo(p, content, dateStr) {
+function noticeInfo(p, content, dateStr, role) {
   const e = p.exams.length ? p.exams[p.exams.length - 1] : null, d = (e && e.d) || {}, lv = (e && e.lv) || {};
   const V = window.PRView, sex = p.info.sex || "";
   const bad = (it) => (lv[it] ? lv[it] >= 2 : it in d && V.outOfRef(d[it], V.refOf(it, sex)) === true);
@@ -20662,7 +20692,8 @@ function noticeInfo(p, content, dateStr) {
     examDate: e ? e.date || "" : "", vals, cvd: [cvd && !/%/.test(cvd) ? `${cvd}%` : cvd, bad("十年心血管風險")],
     xray: [show("胸部X光"), !!(lv["胸部X光"] && lv["胸部X光"] >= 2)],
     depts: chosen.filter((x) => O.CONSULT_DEPT.includes(x)), deptOther: chosen.filter((x) => !O.CONSULT_DEPT.includes(x)).join("、"),
-    advice: String((content || {})["給同仁的建議"] || ""), other: String((content || {})["追蹤單其他"] || "") };
+    advice: String((content || {})["給同仁的建議"] || ""), other: String((content || {})["追蹤單其他"] || ""),
+    nurse: role !== "職醫" && content && "紀錄者姓名" in content ? String(content["紀錄者姓名"] || "").trim() : undefined, revisit: String((content || {})["建議回診日期"] || "") };
 }
 const examLevel = (p) => { const e = p && p.exams.length ? p.exams[p.exams.length - 1] : null; return e ? e.level || 0 : 0; };
 function consultFollow(el, tipOnly) {
@@ -20818,7 +20849,7 @@ function renderConsult(el, p, ui) {
     `<label class="btn small" for="csAttIn">加入照片或 PDF</label>` +
     `<p class="f-note">勾「列印」的照片、PDF 才會印在諮詢表最後（預設不印），可以選一頁一張或一頁兩張；按住左邊的 ⋮⋮ 拖曳可以調整順序。儲存時原檔會存進這個人的資料夾。</p></div>` +
     `<p class="att-sum"></p></fieldset>` +
-    `<fieldset class="f-sec"><legend>建議回診科別</legend><div class="f-wrap">${O.CONSULT_DEPT.map((d, i) => ck("dep_" + i, d)).join("")}</div>其他 ${txt("dep_t", "f-m")}</fieldset>` +
+    `<fieldset class="f-sec"><legend>建議回診科別</legend><div class="f-wrap">${O.CONSULT_DEPT.map((d, i) => ck("dep_" + i, d)).join("")}</div>其他 ${txt("dep_t", "f-m")}　建議回診日期 <input type="date" class="f-in" data-k="revisit"></fieldset>` +
     `<fieldset class="f-sec"><legend>給同仁的建議</legend>${kwBar("advice")}${area("advice", 3)}<p class="f-note">記在紀錄裡；勾的回診科別會帶到員工健康檢查異常追蹤單。</p></fieldset>` +
     `<fieldset class="f-sec cs-nsend"><legend>是否發送追蹤單</legend>${rdo("notice_send", ["是", "否"])}<p class="f-note">選「是」：存檔時產生員工健康檢查異常追蹤單，並列入「追蹤單未繳回」追蹤；選「否」（預設）：不產生追蹤單、不追蹤。</p><label class="cs-nother" hidden>其他（例如受傷） ${txt("notice_other", "f-w")}</label></fieldset>` +
     `<fieldset class="f-sec"><legend>健康衛教</legend><div class="f-wrap">${O.CONSULT_EDU.filter(([tok]) => tok !== "ed_other").map(([tok, l]) => ck(tok, l)).join("")}</div>其他 ${txt("ed_t", "f-m")}</fieldset>` +
@@ -21279,7 +21310,7 @@ function consultContent(ui, p) {
     files[c] = Object.keys(ui).filter((x) => x.startsWith(`ho_f::${c}::`)).map((x) => x.slice(`ho_f::${c}::`.length));
   }
   return { "部門代碼": p.info.dept || "", "單位": deptOf(p), "性別": p.info.sex || "", "地點": ui.loc || "", "地點說明": ui.loc_t || "", "分機": ui.ext || "",
-    "狀況": status, "同仁諮詢內容": ui.content || "", "處理情形": ui.handle || "", "建議回診科別": depts.join("、"),
+    "狀況": status, "同仁諮詢內容": ui.content || "", "處理情形": ui.handle || "", "建議回診科別": depts.join("、"), "建議回診日期": ui.revisit || "",
     "給同仁的建議": ui.advice || "", "健康衛教": edu.join("、"), "面談/衛教方式": ui.rec_only ? "" : O.CONSULT_METHOD.filter((x, i) => ui["mt_" + i]).map((x) => x[1]).join("、") || ui.method || "", "僅作紀錄": ui.rec_only ? "是" : "",
     "衛教單張": cats.length ? "是" : "否", "附單張": cats.join("、"), "附單張檔案": files,
     "結案": ui.keep ? "未結案" : ui.close || "", "再追蹤日期": ui.follow || "", "就醫情形": ui.clinic || "", "不結案": ui.keep ? "是" : "",
@@ -21295,7 +21326,7 @@ function consultNames(rec) {
   const hrec = { "日期": HG.parseDate(rec["日期"]), "職工編號": rec["職工編號"], "姓名": rec["姓名"], "部門代碼": c["單位"] || c["部門代碼"] || "",
     "性別": c["性別"] || "", "分機": c["分機"] || "", "地點": c["地點"] || "", "地點說明": c["地點說明"] || "", "狀況": c["狀況"] || [],
     "同仁狀況": (c["狀況"] || []).map((x) => x[0]).join("、"), "同仁諮詢內容": c["同仁諮詢內容"] || "", "處理情形": c["處理情形"] || "",
-    "建議回診科別": c["建議回診科別"] || "", "給同仁的建議": c["給同仁的建議"] || "", "健康衛教": c["健康衛教"] || "",
+    "建議回診科別": c["建議回診科別"] || "", "建議回診日期": c["建議回診日期"] || "", "給同仁的建議": c["給同仁的建議"] || "", "健康衛教": c["健康衛教"] || "",
     "面談/衛教方式": c["面談/衛教方式"] || "", "衛教單張": c["衛教單張"] || "", "附單張": c["附單張"] || "", "結案": c["結案"] || "",
     "再追蹤日期": c["再追蹤日期"] ? HG.parseDate(c["再追蹤日期"]) : null, "就醫情形": c["就醫情形"] || "", "不結案": c["不結案"] || "",
     "癌症": c["癌症"] || "", "紀錄者": rec["紀錄者"] || "職護", "紀錄者姓名": c["紀錄者姓名"] || "", "公司": c["公司"] || "" };
@@ -21333,7 +21364,7 @@ async function consultWord(p, blank) {
   if (!wantNotice(noticeOf)) return `已下載 ${name}（這筆選了不發送追蹤單；還沒存檔，要存檔請按「儲存」）${skipNote}`;
   // 追蹤單（給同仁的建議、建議回診科別會帶進去）一起下載
   const nn = HG.noticeFileName(name);
-  save(await HG.buildNoticeDocx([noticeInfo(p, noticeOf, $("edDate").value)]), nn, DOCX);
+  save(await HG.buildNoticeDocx([noticeInfo(p, noticeOf, $("edDate").value, role)]), nn, DOCX);
   return `已下載 ${name}、${nn}（還沒存檔；要存檔請按「儲存」）${skipNote}`;
 }
 // 健康諮詢 → 壓縮檔（紀錄 .json、諮詢表、員工健康檢查異常追蹤單、衛教單張）→ { bytes, note }
@@ -21365,7 +21396,7 @@ async function buildConsultZip(rec, live, withOriginals, wordApart) {
     for (let i = 0; i < list.length; i++) { const f = fileOf(list[i], i); if (f && list[i]["檔名"]) items.push([`${stem}/${list[i]["檔名"]}`, new Uint8Array(await f.arrayBuffer())]); }
     if (list.length) note += "（附件原檔也在壓縮檔裡，請一起放進這個人的資料夾）";
   }
-  const notices = p ? [noticeInfo(p, c, rec["日期"])] : [HG.noticeInfoOf(hrec)];
+  const notices = p ? [noticeInfo(p, c, rec["日期"], rec["紀錄者"])] : [HG.noticeInfoOf(hrec)];
   // 附的衛教單張：接在追蹤單後面（同一個 Word，一起印給員工）
   const ho = hos.length ? await hoSheets(hos) : { sheets: [], skip: [] };
   if (ho.skip.length) note += `（衛教單張沒有接上：${ho.skip.join("、")}）`;
@@ -23301,7 +23332,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151229.1425";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151230.1010";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
