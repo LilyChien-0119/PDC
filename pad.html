@@ -14532,6 +14532,15 @@ const REF = {
   "K他命": ["<100", "<100"]
 };
 const refOf = (it, sex) => { const r = REF[it]; return r ? (sex === "女" ? r[1] || r[0] : r[0] || r[1]) : ""; };
+// 有分級的項目：歷年健檢報告也寫出標準值（只顯示，判斷異常照分級）
+const REF_SHOW = {
+  "BMI": ["18.5-24.0", "18.5-24.0"], "腰圍": ["≦90", "≦80"], "收縮壓": ["90-140", "90-140"], "舒張壓": ["60-90", "60-90"],
+  "總膽固醇": ["<200", "<200"], "三酸甘油酯": ["<150", "<150"], "LDL": ["<130", "<130"], "HDL": [">40", ">50"],
+  "白血球": ["3.92-9.24", "3.92-9.24"], "血色素": ["13.1-17.9", "11.8-15.9"], "血小板": ["171-400", "171-400"],
+  "飯前血糖": ["70-99", "70-99"], "HbA1c": ["4-6", "4-6"], "SGPT": ["<45", "<34"], "SGOT": ["11-34", "11-34"],
+  "尿潛血": ["-，+/-", "-，+/-"], "尿蛋白": ["-，+/-", "-，+/-"], "尿酸": ["3.3-7.7", "2.5-6.2"], "肌酸酐": ["0.6-1.2", "0.6-1.2"], "eGFR": ["≧60", "≧60"],
+};
+const refShow = (it, sex) => { const r = REF_SHOW[it]; return refOf(it, sex) || (r ? (sex === "女" ? r[1] || r[0] : r[0] || r[1]) : ""); };
 // 有沒有超出標準值：true／false；看不出來（例如寫文字）就 null
 function outOfRef(v, ref) {
   if (!ref || v === null || v === undefined || String(v).trim() === "") return null;
@@ -14801,7 +14810,7 @@ function renderPerson(data, el, opts) {
       html += `<tr class="grp" id="pr-g${gi}"><th colspan="${ncol}" scope="rowgroup"><span>${esc(g)}</span></th></tr>`;
       for (const it of its) {
         const id = canTrend(it) ? `pr-t${++tid}` : "";
-        const rf = graded(it) ? "" : refOf(it, sex);
+        const rf = refShow(it, sex);
         html += `<tr><th scope="row">${esc(it)}${units[it] ? `<span class="unit">${esc(units[it])}</span>` : ""}${rf ? `<span class="unit ref">標準值 ${esc(rf.replace(/，/g, "、"))}</span>` : ""}</th>` +
           exams.map((e, i) => { const lv = e.lv && e.lv[it]; const has = e.d && it in e.d; const bad = has && oor(e, it);
             return `<td class="c${lv && lv >= 2 ? ` lv${lv}` : ""}${bad ? " oor" : ""}${nowCls(i, exams.length)}"${bad ? ` title="超出標準值 ${esc(rf)}"` : ""}>${has ? esc(fmt(e.d[it])) : "—"}</td>`; }).join("") +
@@ -23458,7 +23467,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151230.1150";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151230.1200";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
