@@ -22684,7 +22684,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     e.preventDefault();
     const k = pick(), d = $("apDate").value, t = timeOf();
     const topic = [...dlg.querySelectorAll("input[name=apTopic]:checked")].map((x) => x.value).concat($("apTopicO").value.trim() ? [$("apTopicO").value.trim()] : []).join("、");
-    const miss = [!k && "對象（請從清單選，或打職工編號）", !d && "日期", !t && "時間", !topic && "面談主題"].filter(Boolean);
+    const miss = [!k && "對象（請從清單選，或打職工編號）", !d && "日期", !topic && "面談主題"].filter(Boolean);
     if (miss.length) { $("apMsg").className = "status err"; $("apMsg").textContent = `還沒填：${miss.join("、")}`; return; }
     const no = rec && rec["日期"] === d && c["時間"] === t ? null : apptTaken(d, rec ? rec["編號"] : "")(hmMin(t));     // 原本就約這個時間、只改別的：照樣可以存
     if (no) { $("apMsg").className = "status err"; $("apMsg").textContent = `此時段${no.why}，請改選其他時間`; return; }
@@ -22764,6 +22764,11 @@ function trackDialog({ key, plan, rec = null }) {
   dlg.showModal();
   $("tkDate").focus();
 }
+// 這個檔在電腦上還在不在（自己去資料夾刪掉之後，平台記憶裡的還在）；不知道的當成還在
+async function fileGone(e) {
+  if (!e._h || typeof e._h.getFile !== "function") return false;
+  try { await e._h.getFile(); return false; } catch (err) { return !!err && err.name === "NotFoundError"; }
+}
 // 刪掉一筆紀錄：把紀錄資料夾裡這一筆（編號相同）的檔案刪掉。不在紀錄資料夾裡的（例如放在總資料夾）沒辦法從網頁刪，列出位置請自己刪
 async function deleteRecord(rid) {
   const gone = [], stuck = [];
@@ -22771,7 +22776,9 @@ async function deleteRecord(rid) {
     const e = pool[i], r = cache.get(e.file);
     if (!r || r.kind !== "record" || r.rec["編號"] !== rid) continue;
     try {
-      if (await removePoolFile(e)) { gone.push(e.rel); pool.splice(i, 1); } else stuck.push(e.rel);
+      if (await removePoolFile(e)) { gone.push(e.rel); pool.splice(i, 1); }
+      else if (await fileGone(e)) { gone.push(e.rel); pool.splice(i, 1); }        // 已經自己刪掉了：平台也不要再用
+      else stuck.push(e.rel);
     } catch (err) {
       if (err && err.name === "NotFoundError") { gone.push(e.rel); pool.splice(i, 1); } else { console.error(err); stuck.push(e.rel); }
     }
@@ -23467,7 +23474,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151230.1200";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151230.1220";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
