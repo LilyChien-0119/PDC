@@ -44,6 +44,7 @@ if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: f
     list: () => list.slice(), cur: () => cur, name: () => (list.find((x) => x.id === cur) || {}).name || "",
     save: (l) => { list = l; raw.set(LIST, JSON.stringify(l)); },
     cfgOf: (id) => { try { return JSON.parse(raw.get(`ws:${id}:hy_cfg`) || "null"); } catch (e) { return null; } },
+    db: (id) => open0(id === "w1" ? "pr-records" : `pr-records__${id}`, 1),
     go: (id) => { raw.set(CUR, id); const u = new URL(location.href); u.searchParams.set("ws", id); u.hash = ""; location.href = u.toString(); },
     wipe: (id) => {                                   // 刪掉工作區：這個瀏覽器記的設定、資料夾權限（資料夾裡的檔案不會動）
       const p = `ws:${id}:`, ks = [];
@@ -5560,6 +5561,19 @@ async function noticeTagDocx(z, companies) {
 const NOTICE_BREAK = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr>' +
   '<w:r><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr><w:br w:type="page"/></w:r></w:p>';
 // sheets：接在追蹤單後面的衛教單張（每一頁一張圖，整頁大小）
+// 「職護：」：照這筆健康諮詢填的職護姓名（留空白＝一條線）。範本裡直接打了自己名字的也一起換掉
+function nurseFill(xml, nurse) {
+  if (typeof nurse !== "string") return xml;
+  const v = xmlText(nurse || "＿＿＿＿");
+  let out = xml.split("{{CO_NURSE}}").join(v);
+  const me = String((root.hyMe && root.hyMe().name) || "").trim();
+  if (me && me !== nurse) {
+    const e = xmlText(me).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`(職護\\s*[：:]\\s*)${e}`, "g"), `$1${v}`)                                   // 同一段字裡
+      .replace(new RegExp(`(職護\\s*[：:]\\s*<\\/w:t>(?:(?!<w:t[ >])[\\s\\S]){0,800}?<w:t(?: [^>]*)?>)\\s*${e}\\s*(?=<\\/w:t>)`, "g"), `$1${v}`);   // 名字在下一段
+  }
+  return out;
+}
 // 「建議回診日期：＿＿＿年＿＿＿月＿＿＿日」：有填日期就換成民國年月日（字可能拆在好幾段裡）
 function revisitFill(xml, iso) {
   const m0 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
@@ -5598,7 +5612,11 @@ async function buildNoticeDocx(infos, sheets) {
     const h = await zin.file(n).async("string");
     if (h.replace(/<[^>]+>/g, "").includes("{{")) zin.file(n, coTitle(noticeCode(h, infos[0]), infos[0].company));
   }
-  const nz = (x, i) => revisitFill(typeof i.nurse === "string" ? x.split("{{CO_NURSE}}").join(xmlText(i.nurse || "＿＿＿＿")) : x, i.revisit);
+  const nz = (x, i) => revisitFill(nurseFill(x, i.nurse), i.revisit);
+  if (infos.length === 1 && typeof infos[0].nurse === "string") for (const n of Object.keys(zin.files).filter((x) => /^word\/(header|footer)\d*\.xml$/.test(x))) {      // 頁首、頁尾也有「職護：」
+    const h = await zin.file(n).async("string"), h2 = nurseFill(h, infos[0].nurse);
+    if (h2 !== h) zin.file(n, h2);
+  }
   let out = doc.slice(0, a) + infos.map((i) => coTitle(nz(fill(body, i), i), i.company)).join(NOTICE_BREAK) + doc.slice(b), media = [];
   if (sheets && sheets.length) [out, media] = attachPages(out, sheets);
   return docxPack(zin, out, media);
@@ -10129,10 +10147,59 @@ function rosterProblem(headers) {
 // 衛教單張資料夾（資料夾名稱有「衛教」）：裡面的檔是健康諮詢附單張用的，不是個人掃描檔
 const isHandoutDir = (s) => /衛教/.test(String(s).normalize("NFC"));
 const inHandoutDir = (rel) => String(rel).split(/[\\/]/).slice(0, -1).some(isHandoutDir);
+// 壓縮檔裡的 .json（照檔名排序）：只讀檔尾的目錄和那幾個 .json；看不懂的格式回傳 null（改用 JSZip）
+async function zipJsons(file) {
+  if (typeof DecompressionStream !== "function" || !file.slice) return null;
+  const size = file.size || 0;
+  if (size < 22) return null;
+  const tailLen = Math.min(size, 65557), tail = new Uint8Array(await file.slice(size - tailLen).arrayBuffer());
+  const dv = new DataView(tail.buffer);
+  let e = -1;
+  for (let i = tail.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) return null;
+  const cnt = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  if (cnt === 0xffff || cdOff === 0xffffffff || cdOff + cdSize > size) return null;           // ZIP64：交給 JSZip
+  const cd = new Uint8Array(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), cv = new DataView(cd.buffer);
+  const ents = [];
+  for (let p = 0, k = 0; k < cnt; k++) {
+    if (p + 46 > cd.length || cv.getUint32(p, true) !== 0x02014b50) return null;
+    const flag = cv.getUint16(p + 8, true), method = cv.getUint16(p + 10, true), csize = cv.getUint32(p + 20, true);
+    const nl = cv.getUint16(p + 28, true), xl = cv.getUint16(p + 30, true), cl = cv.getUint16(p + 32, true), lo = cv.getUint32(p + 42, true);
+    const name = new TextDecoder(flag & 0x800 ? "utf-8" : "utf-8").decode(cd.subarray(p + 46, p + 46 + nl));
+    if (/\.json$/i.test(name) && !name.endsWith("/")) {
+      if (flag & 1 || (method !== 0 && method !== 8) || csize === 0xffffffff || lo === 0xffffffff) return null;   // 加密、其他壓縮法、ZIP64
+      ents.push({ name, method, csize, lo });
+    }
+    p += 46 + nl + xl + cl;
+  }
+  ents.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const out = [];
+  for (const x of ents) {
+    const lh = new DataView(await file.slice(x.lo, x.lo + 30).arrayBuffer());
+    if (lh.getUint32(0, true) !== 0x04034b50) return null;
+    const start = x.lo + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+    const raw = file.slice(start, start + x.csize);
+    const bytes = x.method === 0 ? new Uint8Array(await raw.arrayBuffer())
+      : new Uint8Array(await new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    out.push(new TextDecoder("utf-8").decode(bytes));
+  }
+  return out;
+}
 // 健康諮詢存成的壓縮檔：讀裡面的紀錄（.json）→ { kind: "record", rec }；不是的話 {}
 async function zipRecord(rel, file) {
   const base = String(rel).split(/[\\/]/).pop();
   if (base.startsWith(PR_OUT_PREFIX) || /^HealthYou(備份|外出資料包|平板帶回)_/.test(base) || (file.size || 0) > RECORD_ZIP_MAX) return {};
+  try {                                          // 快的讀法：只讀壓縮檔裡的 .json，不讀整個檔（附的 Word、單張圖片可能很大）
+    const fast = await zipJsons(file);
+    if (fast) {
+      for (const t of fast) {
+        let r;
+        try { r = JSON.parse(t.replace(/^\uFEFF/, "")); } catch (e) { continue; }
+        if (r && typeof r === "object" && !Array.isArray(r) && r["格式"] === RECORD_FORMAT && RECORD_KINDS.includes(r["種類"])) return { kind: "record", rec: r };
+      }
+      return {};
+    }
+  } catch (e) { /* 改用一般的讀法 */ }
   try {
     const zip = await root.JSZip.loadAsync(await file.arrayBuffer());
     const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir && /\.json$/i.test(n)).sort();
@@ -17860,8 +17927,15 @@ async function fdOpen(f) {
 }
 // 紀錄資料夾的完整路徑（瀏覽器拿不到，第一次請使用者貼一次；依資料夾名稱記住）
 const RECPATH_KEY = "chc_recdir_path";
-const recPathGet = () => { try { return (JSON.parse(localStorage.getItem(RECPATH_KEY) || "{}") || {})[recDir ? recDir.name : ""] || ""; } catch (e) { return ""; } };
-const recPathSet = (v) => { try { const o = JSON.parse(localStorage.getItem(RECPATH_KEY) || "{}") || {}; o[recDir.name] = v; localStorage.setItem(RECPATH_KEY, JSON.stringify(o)); } catch (e) { /* 存不了就下次再問 */ } };
+// 紀錄資料夾的完整位置：跟著事業單位設定（匯出匯入、自動備份都會帶）；以前只存在這個瀏覽器的也還讀得到
+const recPathGet = () => { const n = recDir ? recDir.name : ""; try { return ((hyCfg().recPath || {})[n]) || (JSON.parse(localStorage.getItem(RECPATH_KEY) || "{}") || {})[n] || ""; } catch (e) { return ""; } };
+const recPathSet = (v) => {
+  try { const o = JSON.parse(localStorage.getItem(RECPATH_KEY) || "{}") || {}; o[recDir.name] = v; localStorage.setItem(RECPATH_KEY, JSON.stringify(o)); } catch (e) { /* 存不了就下次再問 */ }
+  try { if (hyCfgSaved()) { const c = hyCfg(); c.recPath = Object.assign({}, c.recPath, { [recDir.name]: v }); hyCfgSave(c); if (recDir && typeof bkWrite === "function") bkWrite().catch(() => {}); } } catch (e) { /* 存不了就下次再問 */ }
+};
+// 以前只存在瀏覽器裡的位置：搬進事業單位設定（下次備份、匯出就會帶著）
+try { const o = JSON.parse(localStorage.getItem(RECPATH_KEY) || "{}") || {}, c = hyCfgSaved() ? hyCfg() : null;
+  if (c && Object.keys(o).some((k) => !(c.recPath || {})[k])) { c.recPath = Object.assign({}, o, c.recPath); hyCfgSave(c); } } catch (e) { /* 下次再搬 */ }
 function foldToast(msg, err) {
   let t = document.getElementById("foldToast");
   if (!t) { t = document.createElement("div"); t.id = "foldToast"; t.setAttribute("role", "status");
@@ -18313,10 +18387,61 @@ async function srcPick(kind) {
   st.className = "status"; st.textContent = "讀取資料夾中…";
   const out = [];
   for (const h of hs) out.push(...(await srcFiles(h)));
+  if (kind === "dir" && (await srcCfg(out, hs[0]))) return;
   const n = addEntries(out);
   srcUi();
   if (n) await refresh(kind === "dir" ? `加入資料夾「${hs[0].name}」` : `加入 ${n} 個檔案`);
   else st.textContent = "這些檔案已經加入過了";
+}
+// 加入的資料夾裡有設定檔（匯出的事業單位設定、設定備份）：一起讀，不用另外匯入。true＝要重新載入／換工作區
+async function srcCfg(files, h) {
+  const st = $("status"), list = [];
+  for (const x of files) {
+    if (!/^HealthYou設定.*\.json$/i.test(x.file.name)) continue;
+    try { const o = JSON.parse(await x.file.text()); if (o && (o["格式"] === "Health You 事業單位設定" || o["格式"] === BK_FMT) && o["設定"] && Array.isArray(o["設定"].units)) list.push(o); } catch (e) { /* 不是設定檔 */ }
+  }
+  if (!list.length) return false;
+  const names = [...new Set(list.map(cfgFileName))];
+  if (names.length > 1) { st.className = "status err"; st.textContent = `資料夾裡有 ${names.map((n) => `「${n}」`).join("、")}的設定檔，不知道要用哪一家，設定沒有讀。一個資料夾請只放一家的設定檔`; return false; }
+  const nm = names[0], o = list.sort((a, b) => String(b["存檔時間"] || "").localeCompare(String(a["存檔時間"] || "")))[0];
+  if (!hyCfgSaved()) { cfgApplyFile(o); st.textContent = `已讀到「${nm}」的設定，頁面重新載入中…`; return true; }
+  const here = HYWS.name() === nm || bkMine() === nm;
+  if (here) return false;
+  if (!window.confirm(`這個資料夾是「${nm}」的，目前工作區是「${HYWS.name()}」。\n要換到「${nm}」的工作區嗎？\n（按取消：資料照樣讀進目前的工作區）`)) return false;
+  let w = HYWS.list().find((x) => x.name === nm);
+  if (!w) {                                       // 還沒有這家的工作區：新增一個，設定換過去後讀
+    let n = 1; while (HYWS.list().some((x) => x.id === `w${n}`)) n++;
+    w = { id: `w${n}`, name: nm };
+    HYWS.save(HYWS.list().concat(w));
+    localStorage.setItem("hy_ws_pending", JSON.stringify({ id: w.id, o }));
+  }
+  // 這個資料夾記到那個工作區，換過去就直接讀（瀏覽器已經允許過）；那邊已經有同一個資料夾就不重複
+  const wsDb = (fn) => new Promise((res) => {
+    try {
+      const rq = HYWS.db(w.id);
+      rq.onupgradeneeded = () => rq.result.createObjectStore("h");
+      rq.onerror = () => res(null);
+      rq.onsuccess = () => { try { fn(rq.result, res); } catch (e) { rq.result.close(); res(null); } };
+    } catch (e) { res(null); }
+  });
+  const had = await wsDb((db, res) => { const g = db.transaction("h").objectStore("h").get(SRC_KEY); g.onsuccess = () => { db.close(); res(Array.isArray(g.result) ? g.result : []); }; g.onerror = () => { db.close(); res([]); }; }) || [];
+  let dup = false;
+  for (const x of had) { try { if (await x.isSameEntry(h)) { dup = true; break; } } catch (e) { /* 不同 */ } }
+  if (!dup) await wsDb((db, res) => { const tx = db.transaction("h", "readwrite"); tx.objectStore("h").put(had.concat(h), SRC_KEY); tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => { db.close(); res(); }; });
+  srcs = srcs.filter((x) => x !== h); srcStore();
+  st.textContent = `換到「${nm}」的工作區中…`;
+  HYWS.go(w.id);
+  return true;
+}
+// 剛換過來的新工作區：套用資料夾裡的設定
+function srcCfgPending() {
+  try {
+    const x = JSON.parse(localStorage.getItem("hy_ws_pending") || "null");
+    if (!x || x.id !== HYWS.cur()) return false;
+    localStorage.removeItem("hy_ws_pending");
+    if (hyCfgSaved() || !x.o) return false;
+    cfgApplyFile(x.o); return true;
+  } catch (e) { return false; }
 }
 // 讀取上次的資料：記住的資料夾、檔案＋紀錄資料夾（ask：使用者按了按鈕，可以跳出允許的視窗）
 async function srcRestore(ask) {
@@ -18363,6 +18488,7 @@ async function srcRestore(ask) {
 }
 // 打開網頁：記得上次的資料夾 → 已經允許就直接讀，沒有就顯示「讀取上次的資料」
 async function srcBoot() {
+  if (srcCfgPending()) return;
   if (!canDir) return recAgainInit();
   $("privacyNote").textContent = "資料只在這台電腦的瀏覽器裡處理，不會上傳到網路。瀏覽器問「要上傳檔案嗎」「要讓網站查看檔案嗎」是固定的字眼，檔案不會傳出去。" +
     "用「加入整個資料夾」「加入檔案」或拖進來的會記住：重新整理網頁、換新版的網頁檔之後，按「讀取上次的資料」就好；資料夾裡有新的檔，按「重新讀取資料夾」。";
@@ -23332,7 +23458,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151230.1010";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151230.1150";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -24438,6 +24564,28 @@ function mhSelfAutoTag(xml, numbering) {
   const miss = [["姓名", "P:name"], ["過去疾病史", "X:sa_hx"], ["家族病史", "X:sa_fh"], ["風險因子", "X:sa_r"], ["自覺徵狀", "X:sa_sy"], ["勞工簽名", "S:sig_sa_emp"]].filter(([, k]) => !all.includes(k)).map(([n]) => n);
   return { xml, found: found.size, miss };
 }
+// 把設定檔（匯出的事業單位設定、或紀錄資料夾裡的設定備份）套到目前的工作區，存好後重新載入
+function cfgApplyFile(o) {
+  // 範本：設定檔有帶就用設定檔的，沒帶（舊版設定檔）就保留目前上傳的
+  const c = Object.assign({}, o["設定"], { tpl: Object.assign({}, hyCfg().tpl || {}, o["設定"].tpl || {}), tplMeta: Object.assign({}, hyCfg().tplMeta || {}, o["設定"].tplMeta || {}) });
+  // 工作區名稱：目前還是「預設工作區」→ 改成設定檔的工作區名稱（沒有就用母公司簡稱）
+  const us = Array.isArray(c.units) ? c.units : [];
+  const nm = String(o["工作區名稱"] || "").trim() && o["工作區名稱"] !== "預設工作區" ? String(o["工作區名稱"]).trim()
+    : String(((us.find((u) => u && u.t === "母公司") || us[0]) || {}).s || "").trim();
+  if (o["左側選單"] && Array.isArray(o["左側選單"].groups)) sideSave(o["左側選單"]);       // 左邊選單的排列、名稱、隱藏（設定檔有帶才換）
+  let note = "";
+  if (nm && HYWS.name() === "預設工作區") {
+    HYWS.save(HYWS.list().map((w) => (w.id === HYWS.cur() ? Object.assign({}, w, { name: nm }) : w)));
+    note = `，工作區名稱已改為「${nm}」`;
+  }
+  cfgSaveNow(c, `設定已匯入目前工作區${note}${o["設定"].tpl && Object.keys(o["設定"].tpl).length ? "（含 Word 範本）" : ""}${o["左側選單"] && o["左側選單"].groups ? "（含左邊選單排列）" : ""}，頁面重新載入中…`);
+}
+// 設定檔是哪一家的（工作區名稱；沒有就用母公司簡稱）
+function cfgFileName(o) {
+  const us = Array.isArray((o["設定"] || {}).units) ? o["設定"].units : [];
+  return String(o["工作區名稱"] || "").trim() && o["工作區名稱"] !== WS_DEF ? String(o["工作區名稱"]).trim()
+    : String(((us.find((u) => u && u.t === "母公司") || us[0]) || {}).s || "").trim();
+}
 function cfgCollect() {
   const box = $("cfgPanel"), c = hyCfg();
   const units = [...box.querySelectorAll(".cf-units tbody tr")].map((tr) => ({ t: tr.querySelector(".cf-t").value, s: tr.querySelector(".cf-s").value.trim(), f: tr.querySelector(".cf-f").value.trim(), k: tr.querySelector(".cf-k").value.trim(), d: tr.querySelector(".cf-d").value.trim(), l: tr.querySelector(".cf-l").value.split(/\n/).map((x) => x.trim()).filter((x) => x && x !== "其他") })).filter((u) => u.s);
@@ -24524,19 +24672,7 @@ function cfgInit() {
       try {
         const o = JSON.parse(await f.text());
         if (!o || (o["格式"] !== "Health You 事業單位設定" && o["格式"] !== BK_FMT) || !o["設定"]) throw new Error("檔案格式不符，非 Health You 設定檔");
-        // 範本：設定檔有帶就用設定檔的，沒帶（舊版設定檔）就保留目前上傳的
-        const c = Object.assign({}, o["設定"], { tpl: Object.assign({}, hyCfg().tpl || {}, o["設定"].tpl || {}), tplMeta: Object.assign({}, hyCfg().tplMeta || {}, o["設定"].tplMeta || {}) });
-        // 工作區名稱：目前還是「預設工作區」→ 改成設定檔的工作區名稱（沒有就用母公司簡稱）
-        const us = Array.isArray(c.units) ? c.units : [];
-        const nm = String(o["工作區名稱"] || "").trim() && o["工作區名稱"] !== "預設工作區" ? String(o["工作區名稱"]).trim()
-          : String(((us.find((u) => u && u.t === "母公司") || us[0]) || {}).s || "").trim();
-        if (o["左側選單"] && Array.isArray(o["左側選單"].groups)) sideSave(o["左側選單"]);       // 左邊選單的排列、名稱、隱藏（設定檔有帶才換）
-        let note = "";
-        if (nm && HYWS.name() === "預設工作區") {
-          HYWS.save(HYWS.list().map((w) => (w.id === HYWS.cur() ? Object.assign({}, w, { name: nm }) : w)));
-          note = `，工作區名稱已改為「${nm}」`;
-        }
-        cfgSaveNow(c, `設定已匯入目前工作區${note}${o["設定"].tpl && Object.keys(o["設定"].tpl).length ? "（含 Word 範本）" : ""}${o["左側選單"] && o["左側選單"].groups ? "（含左邊選單排列）" : ""}，頁面重新載入中…`);
+        cfgApplyFile(o);
       } catch (err) { $("cfMsg").className = "status err"; $("cfMsg").textContent = err.message || String(err); }
     }
   });
