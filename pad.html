@@ -22651,6 +22651,8 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     $("apWarn").textContent = [hitB.length ? `⚠ 這${hitB.some((x) => !x.start) ? "天" : "個時段"}已註記不安排面談：${hitB.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : blk.length ? `當日不安排面談時段：${blk.map((x) => `${x.title}（${noteTime(x)}）`).join("；")}` : "", same.length ? `這個時段已經有預約：${same.map((a) => `${a.p.info.name || a.p.id}（${a.topic || "面談"}）`).join("、")}` : ""].filter(Boolean).join("\n");
   };
   const timeOf = () => ($("apHour").value && $("apMin").value ? `${$("apHour").value}:${$("apMin").value}` : "");
+  // 只勾「發送追蹤/衛教單」：不用約時間，平台不幫忙帶
+  const onlyGive = () => { const t = [...dlg.querySelectorAll("input[name=apTopic]:checked")].map((x) => x.value); return t.length === 1 && t[0] === APPT_GIVE && !$("apTopicO").value.trim(); };
   let auto = !rec && !tm;                         // 時間是平台帶的（自己選過就不再幫忙換）
   const setTime = (t) => {
     const [h, m] = t ? t.split(":") : ["", ""], sel = $("apMin");
@@ -22665,7 +22667,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   };
   const slots = (fresh) => {                      // fresh：換了日期、面談者 → 重新帶最早的空檔
     const d = $("apDate").value, by = (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護", S = apptSlots(d, by, rec ? rec["編號"] : "");
-    if (fresh && auto) { const x = S.list.find((y) => !y.who && !y.past && !y.blk); setTime(x ? x.t : ""); }
+    if (fresh && auto) { const x = onlyGive() ? null : S.list.find((y) => !y.who && !y.past && !y.blk); setTime(x ? x.t : ""); }
     grey(d);
     const now = timeOf(), free = S.list.filter((x) => !x.who && !x.past && !x.blk).length;
     $("apSlots").innerHTML = !S.set ? "" : !S.list.length ? `<p class="ap-sl-h">星期${wdOf(d)}沒有設定面談時段，要約的話請自己選時間。</p>`
@@ -22679,6 +22681,7 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     slots(false); });
   $("apDate").addEventListener("change", () => slots(true)); $("apMin").addEventListener("change", () => { auto = false; slots(false); });
   dlg.querySelectorAll("input[name=apBy]").forEach((x) => x.addEventListener("change", () => slots(true)));
+  dlg.querySelectorAll("input[name=apTopic]").forEach((x) => x.addEventListener("change", () => { if (auto) slots(true); }));
   slots(true);
   dlg.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -23474,7 +23477,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151230.1220";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151231.1125";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
