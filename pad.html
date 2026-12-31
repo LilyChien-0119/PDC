@@ -23486,7 +23486,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151231.1740";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151231.1750";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -25781,9 +25781,13 @@ function csMonth(list, o, t0, mask) {
   for (const [d, x] of list) {
     const past = d <= t0;
     if (x.vis.length && !past) S.vNext++;
+    // 職護自己面談的時間：已完成、面談者是職護的預約，開始到結束（沒填結束照每人面談分鐘數）；職醫臨場的時段不另外算
+    const nAp = past ? (x.appt || []).filter((a) => (a.who || "職護") === "職護" && a.status === "完成" && Number.isFinite(hmMin(a.time)))
+      .map((a) => { const s0 = hmMin(a.time), e0 = hmMin(a.end); return [s0, e0 > s0 ? e0 : s0 + apptLen()]; }) : [];
+    if (!x.vis.length && nAp.length) S.vAll += iv(nAp);
     if (x.vis.length && past) {
       S.vd++;
-      const all = x.vis.map((v) => [hmMin(v.start), hmMin(v.end)]); S.vAll += iv(all); if (all.some(([a, b]) => !(b > a))) S.vNo++;
+      const all = x.vis.map((v) => [hmMin(v.start), hmMin(v.end)]); S.vAll += iv(all.concat(nAp)); if (all.some(([a, b]) => !(b > a))) S.vNo++;
       for (const w of ["職醫", "職護"]) { const l = x.vis.filter((v) => v.bys.includes(w)); if (l.length) { const y = S.by[w] || (S.by[w] = { d: 0, m: 0 }); y.d++; if (w === "職醫") y.m += iv(l.map((v) => [hmMin(v.start), hmMin(v.end)])); } }
     }
     for (const rec of x.f8) { const c = rec["內容"] || {}, co = String(c.company || "").trim() || hyCo(); S.f8++; S.co[co] = (S.co[co] || 0) + 1; }
