@@ -10108,7 +10108,7 @@ function trackFromRecord(rec, src) {
 function apptFromRecord(rec, src) {
   const c = rec["內容"] && typeof rec["內容"] === "object" ? rec["內容"] : {};
   const t = (k) => recText(c[k]);
-  return { date: iso(recText(rec["日期"])), time: t("時間"), topic: t("主題").split("、").map((x) => (x.trim() === "復工評估" ? "工作適性復/配工" : x)).join("、"), who: t("面談者"), note: t("備註"),
+  return { date: iso(recText(rec["日期"])), time: t("時間"), end: t("結束"), topic: t("主題").split("、").map((x) => (x.trim() === "復工評估" ? "工作適性復/配工" : x)).join("、"), who: t("面談者"), note: t("備註"),
     status: t("狀態") || "預約", src, rid: recText(rec["編號"]) };
 }
 
@@ -14433,7 +14433,7 @@ function focusHtml(data, opts) {
   // 預約面談：還沒到（含今天）、還沒取消或完成的
   const appts = (data.appts || []).filter((a) => a.status === "預約" && a.date && a.date >= ref);
   const ap = appts.length ? `<div class="fx-col fx-wide fx-appt"><h3>預約面談</h3><ul>` + appts.map((a) =>
-    `<li><span class="num">${esc(roc(a.date))}（${wday(a.date)}）${esc(a.time)}</span> ${esc(a.topic || "面談")}` +
+    `<li><span class="num">${esc(roc(a.date))}（${wday(a.date)}）${esc(a.time)}${a.time && a.end ? `–${esc(a.end)}` : ""}</span> ${esc(a.topic || "面談")}` +
     (a.who ? `<span class="muted">（${esc(a.who)}）</span>` : "") + (a.note ? `<span class="muted">：${esc(a.note)}</span>` : "") +
     (a.date === ref ? ` <span class="badge fx-soon">今天</span>` : "") + "</li>").join("") + "</ul></div>" : "";
   return `<div class="pr-focus">${ap}<div class="fx-col"><h3>健檢分級</h3>${exam}</div><div class="fx-col"><h3>過負荷評估</h3>${owh}</div>` +
@@ -15113,7 +15113,7 @@ function renderPerson(data, el, opts) {
   const met = (data.appts || []).filter((a) => a.status === "完成").slice().reverse();
   if (met.length) {
     html += `<h3 class="pr-sub">面談紀錄</h3><ul class="pr-met">` + met.map((a) =>
-      `<li><span class="num">${esc(roc(a.date) || "未填日期")}${a.date ? `（${wday(a.date)}）` : ""}${a.time ? " " + esc(a.time) : ""}</span>` +
+      `<li><span class="num">${esc(roc(a.date) || "未填日期")}${a.date ? `（${wday(a.date)}）` : ""}${a.time ? " " + esc(a.time) + (a.end ? `–${esc(a.end)}` : "") : ""}</span>` +
       `<span>${esc(a.topic || "面談")}</span>${a.who ? `<span class="tag">${esc(a.who)}</span>` : ""}` +
       (a.note ? `<span class="muted">${esc(a.note)}</span>` : "") + "</li>").join("") + "</ul>";
   }
@@ -22142,6 +22142,8 @@ function noTalkSet() {
 }
 const apptSent = (a) => a.status === "完成" && String(a.topic || "").split("、").includes(APPT_GIVE);
 const apptOnlyGive = (a) => { const l = String(a.topic || "").split("、").filter(Boolean); return l.length > 0 && l.every((t) => t === APPT_GIVE); };
+// 預約的時間：有結束時間就寫「開始–結束」
+const apTm = (a) => `${a.time || ""}${a.time && a.end ? `–${a.end}` : ""}`;
 function allAppts() {
   const out = [];
   if (!state) return out;
@@ -22396,7 +22398,7 @@ function apptLi(a, full) {
     else if (a.status === "預約") btns += st("完成", "完成") + st("取消預約", "取消");
     else btns += st("改回預約", "預約");
   }
-  return `<li class="appt-it st-${esc(a.status)}${apptSent(a) ? " appt-give" : ""}"><span class="appt-when num">${full ? "" : `${mdOf(a.date)}（${wdOf(a.date)}）`}${esc(a.time)}</span>` +
+  return `<li class="appt-it st-${esc(a.status)}${apptSent(a) ? " appt-give" : ""}"><span class="appt-when num">${full ? "" : `${mdOf(a.date)}（${wdOf(a.date)}）`}${esc(apTm(a))}</span>` +
     `<div class="appt-main"><div class="appt-who"><b>${esc(name)}</b> <span class="num muted">${esc(a.p.id)}</span> ${st}</div>` +
     `<div class="appt-what">${esc(a.topic || "面談")}${a.who ? `<span class="muted">・${esc(a.who)}</span>` : ""}</div>` +
     (a.note ? `<div class="appt-note muted">${esc(a.note)}</div>` : "") + `<div class="appt-btns${full ? " one" : ""}">${btns}</div></div></li>`;
@@ -22412,7 +22414,7 @@ function renderApptPanel() {
   $("apptSum").textContent = `今天 ${nToday} 位・7 天內 ${soon.length} 位${D.late.length ? `・逾期未追蹤 ${D.late.length} 筆` : ""}`;
   const days = new Map();
   for (const a of soon) days.set(a.date, (days.get(a.date) || []).concat(a));
-  const line = (a) => `<li class="ap-ln"><span class="ap-t num">${esc(a.time)}</span><b>${esc(a.p.info.name || a.p.id)}</b><span class="num muted">${esc(a.p.id)}</span>` +
+  const line = (a) => `<li class="ap-ln"><span class="ap-t num">${esc(apTm(a))}</span><b>${esc(a.p.info.name || a.p.id)}</b><span class="num muted">${esc(a.p.id)}</span>` +
     `<span class="ap-w">${esc(a.topic || "面談")}${a.who ? `<span class="muted">・${esc(a.who)}</span>` : ""}${a.note ? `<span class="muted">（${esc(a.note)}）</span>` : ""}</span>` +
     `<button type="button" class="btn small" data-appt-see="${esc(a.k)}">健康總覽</button></li>`;
   $("apptSoon").innerHTML = soon.length ? [...days].map(([d, l]) => `<h3 class="ap-day">${d === t ? "今天 " : ""}${mdOf(d)}（${wdOf(d)}）<span class="hy-cnt">${l.length}</span></h3><ul class="ap-lns">${l.map(line).join("")}</ul>`).join("")
@@ -22465,7 +22467,7 @@ function renderCal() {
         `${recs.length ? `<span class="cal-cnt cal-cnt-rec">${recs.length}</span>` : ""}${dues.length ? `<span class="cal-cnt cal-cnt-due">${dues.length}</span>` : ""}</span>` : "") +
       (nF ? `<span class="cal-it cal-f8" title="${esc(f8s.map((x) => `附表八：${x.time ? `${x.time} ` : ""}${x.co}`).join("\n"))}">${esc(f8Tag(f8s))}</span>` : "") +
       notes.slice(0, nW).map((x) => `<span class="cal-it cal-note${x.block ? " blk" : ""}" title="${esc(noteTip(x))}">${x.block ? "✕ " : ""}${esc(x.title)}</span>`).join("") +
-      list.slice(0, nA).map((a) => `<span class="cal-it${a.status === "完成" ? " done" : ""}${apptSent(a) ? " cal-give" : ""}">${a.status === "完成" ? "✓ " : ""}${esc(a.time)} ${esc(a.p.info.name || a.p.id)}</span>`).join("") +
+      list.slice(0, nA).map((a) => `<span class="cal-it${a.status === "完成" ? " done" : ""}${apptSent(a) ? " cal-give" : ""}">${a.status === "完成" ? "✓ " : ""}${esc(apTm(a))} ${esc(a.p.info.name || a.p.id)}</span>`).join("") +
       nbs.slice(0, nN).map((g) => calMark("cal-nb", g, "繳回")).join("") +
       recs.slice(0, nR).map((g) => sent.has(g.p.id) ? calMark("cal-rec cal-give", g, "", "✓ ") : noTalkSet().has(`${g.p.id}|${iso}`) ? calMark("cal-rec", g, "未面談").replace(g.p.info.name ? /<span class="num">.*?<\/span> / : "", "") : apDone.has(g.p.id) ? calMark("cal-rec cal-ap", g, "", "✓ ") : calMark("cal-rec", g)).join("") +
       dues.slice(0, nD).map((g) => calMark("cal-due", g)).join("") +
@@ -22539,9 +22541,10 @@ const minHm = (n) => `${pad2(Math.floor(n / 60))}:${pad2(n % 60)}`;
 // 這個時間（分鐘）能不能約：已經有人（不分職護、職醫）、註記不安排面談 → 回傳原因；可以約 → null
 const apptLen = () => +(((window.hyMe && window.hyMe().slots) || {}).min) || 30;
 function apptTaken(iso, skipRid) {
-  const len = apptLen(), busy = allAppts().filter((a) => a.date === iso && a.status !== "取消" && a.time && a.rid !== skipRid).map((a) => [hmMin(a.time), a.p.info.name || a.p.id]);
-  return (t) => {
-    const hit = busy.find(([x]) => x < t + len && x + len > t), blk = hit ? null : noteBlock(iso, t, len);
+  const len = apptLen(), busy = allAppts().filter((a) => a.date === iso && a.status !== "取消" && a.time && a.rid !== skipRid)
+    .map((a) => { const x = hmMin(a.time), y = hmMin(a.end); return [x, a.p.info.name || a.p.id, y > x ? y : x + len]; });
+  return (t, tl) => {
+    const L = tl > 0 ? tl : len, hit = busy.find(([x, , y]) => x < t + L && y > t), blk = hit ? null : noteBlock(iso, t, L);
     return hit ? { who: hit[1], why: `已有預約（${hit[1]}）` } : blk ? { blk: blk.title, why: `已註記不安排面談（${blk.title}）` } : null;
   };
 }
@@ -22584,6 +22587,8 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   const h0 = tm ? tm[1].padStart(2, "0") : "", m0 = tm ? tm[2] : "";
   const mins = Array.from({ length: 12 }, (_, i) => pad2(i * 5));
   if (m0 && !mins.includes(m0)) { mins.push(m0); mins.sort(); }
+  const e0 = (/^(\d{1,2}):(\d{2})$/.exec(c["結束"] || "") || [0, "", ""]).slice(1).map((x, i) => (i ? x : x && x.padStart(2, "0"))), minsE = mins.slice();
+  if (e0[1] && !minsE.includes(e0[1])) { minsE.push(e0[1]); minsE.sort(); }
   const opt = (v, sel) => `<option value="${v}"${v === sel ? " selected" : ""}>${v}</option>`;
   // 面談主題：可以勾好幾個，清單沒有的打在「其他」；存成「、」連起來的一串（舊的單一主題也讀得回來）
   const tp0 = String(c["主題"] || "").split("、").map((x) => x.trim()).filter(Boolean).map((x) => (x === "復工評估" ? "工作適性復/配工" : x));   // 以前叫「復工評估」
@@ -22595,7 +22600,9 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
     `<div class="ap-row"><label class="ap-f">日期<input type="date" id="apDate" value="${esc(rec ? rec["日期"] : date || fmtDay(today()))}"></label>` +
     `<div class="ap-f"><span id="apTimeL">時間（24 小時制）</span><span class="ap-time" role="group" aria-labelledby="apTimeL">` +
     `<select id="apHour" aria-label="時"><option value="">時</option>${Array.from({ length: 24 }, (_, i) => opt(pad2(i), h0)).join("")}</select>` +
-    `<b aria-hidden="true">:</b><select id="apMin" aria-label="分"><option value="">分</option>${mins.map((m) => opt(m, m0)).join("")}</select></span></div></div>` +
+    `<b aria-hidden="true">:</b><select id="apMin" aria-label="分"><option value="">分</option>${mins.map((m) => opt(m, m0)).join("")}</select>` +
+    `<b aria-hidden="true">～</b><select id="apEH" aria-label="結束時"><option value="">時</option>${Array.from({ length: 24 }, (_, i) => opt(pad2(i), e0[0])).join("")}</select>` +
+    `<b aria-hidden="true">:</b><select id="apEM" aria-label="結束分"><option value="">分</option>${minsE.map((m) => opt(m, e0[1])).join("")}</select></span></div></div>` +
     `<div class="ap-slots" id="apSlots"></div>` +
     `<p class="ap-vis" id="apVis" role="status"></p>` +
     `<fieldset class="ap-f ap-topics"><legend>面談主題（可以勾好幾個）</legend><div class="ap-tp">` +
@@ -22685,16 +22692,18 @@ function apptDialog({ rec = null, key = "", date = "" } = {}) {
   slots(true);
   dlg.querySelector("form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const k = pick(), d = $("apDate").value, t = timeOf();
+    const k = pick(), d = $("apDate").value, t = timeOf(), te = $("apEH").value && $("apEM").value ? `${$("apEH").value}:${$("apEM").value}` : "";
     const topic = [...dlg.querySelectorAll("input[name=apTopic]:checked")].map((x) => x.value).concat($("apTopicO").value.trim() ? [$("apTopicO").value.trim()] : []).join("、");
     const miss = [!k && "對象（請從清單選，或打職工編號）", !d && "日期", !topic && "面談主題"].filter(Boolean);
     if (miss.length) { $("apMsg").className = "status err"; $("apMsg").textContent = `還沒填：${miss.join("、")}`; return; }
-    const no = rec && rec["日期"] === d && c["時間"] === t ? null : apptTaken(d, rec ? rec["編號"] : "")(hmMin(t));     // 原本就約這個時間、只改別的：照樣可以存
+    if (te && !t) { $("apMsg").className = "status err"; $("apMsg").textContent = "有結束時間，也請選開始時間"; return; }
+    if (te && hmMin(te) <= hmMin(t)) { $("apMsg").className = "status err"; $("apMsg").textContent = "結束時間要晚於開始時間"; return; }
+    const no = rec && rec["日期"] === d && c["時間"] === t && (c["結束"] || "") === te ? null : apptTaken(d, rec ? rec["編號"] : "")(hmMin(t), te ? hmMin(te) - hmMin(t) : 0);     // 原本就約這個時間、只改別的：照樣可以存
     if (no) { $("apMsg").className = "status err"; $("apMsg").textContent = `此時段${no.why}，請改選其他時間`; return; }
     const p = state.people.get(k), now = new Date();
     const out = { "格式": "個人健康檔案紀錄", "版本": 1, "編號": rec ? rec["編號"] : newId(now), "種類": "預約面談",
       "職工編號": p.id, "姓名": p.info.name || "", "日期": d, "存檔時間": nowText(now),
-      "內容": { "時間": t, "主題": topic, "面談者": (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護",
+      "內容": { "時間": t, "結束": te, "主題": topic, "面談者": (dlg.querySelector("input[name=apBy]:checked") || {}).value || "職護",
         "備註": $("apNote").value.trim(), "狀態": rec ? (c["狀態"] || "預約") : "預約" } };
     run($("apSave"), $("apMsg"), async () => {
       const msg = await saveAppt(out);
@@ -22794,7 +22803,7 @@ async function deleteRecord(rid) {
 async function saveAppt(rec, verb) {
   const msg = await saveRecord(rec);
   await refresh();
-  const what = `${rocOf(rec["日期"])} ${rec["內容"]["時間"]} ${rec["姓名"] || rec["職工編號"]}`;
+  const what = `${rocOf(rec["日期"])} ${apTm({ time: rec["內容"]["時間"], end: rec["內容"]["結束"] })} ${rec["姓名"] || rec["職工編號"]}`;
   const line = verb ? `${verb}：${what}（${msg.startsWith("已存進") ? msg.replace(/^已存進/, "已更新原本的預約檔，在") : msg}）` : `預約面談 ${what}：${msg}`;
   if (apptOn) {                                  // 月曆開著（可能在個人健康總覽底下）：跳到那一天
     calSel = rec["日期"]; calYM = [+calSel.slice(0, 4), +calSel.slice(5, 7)];
@@ -23477,7 +23486,7 @@ async function docImport() {
 $("docOpen").addEventListener("click", docDlgOpen);
 
 // ====================== 平台優化：備份還原、版本、今日待辦、資料檢查、年度成果摘要、給醫師看的視窗、長表單導覽、第一次使用 ======================
-const HY_VER = "1151231.1125";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
+const HY_VER = "1151231.1740";                 // 這一版平台（產生的日期時間）：職醫填寫頁跟它同一版
 const PHONE_MIN = "11512175";           // 手機頁最低要這一版（QR 網址帶過去，手機頁比它舊會提醒）
 const hyVerText = (v) => { const m = /^(\d{3})(\d{2})(\d{2})\.(\d{2})(\d{2})$/.exec(v || ""); return m ? `${m[1]}.${m[2]}.${m[3]} ${m[4]}:${m[5]}` : v || ""; };
 const hyIco = (p, cls) => `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -23728,7 +23737,7 @@ function hyTodayRender() {
   const D = dueAll(), soon = D.upcoming.filter((x) => x.date <= wk), nb = hyNoticeOpen();
   const nToday = appts.filter((a) => a.date === t).length;
   const card = (id, ico, n, label, tone) => `<a class="hy-kpi tone-${tone}" href="#${id}" data-hy-jump="${id}"><span class="hy-kpi-i">${hyIco(ico)}</span><span class="hy-kpi-n">${n}</span><span class="hy-kpi-l">${label}</span></a>`;
-  const apLi = (a) => `<li class="appt-it"><span class="appt-when num">${a.date === t ? "今天" : "明天"} ${esc(a.time || "")}</span><div class="appt-main"><div class="appt-who"><b>${esc(a.p.info.name || a.p.id)}</b> <span class="num muted">${esc(a.p.id)}</span>` +
+  const apLi = (a) => `<li class="appt-it"><span class="appt-when num">${a.date === t ? "今天" : "明天"} ${esc(apTm(a))}</span><div class="appt-main"><div class="appt-who"><b>${esc(a.p.info.name || a.p.id)}</b> <span class="num muted">${esc(a.p.id)}</span>` +
     `${a.status && a.status !== "預約" ? ` <span class="badge ${a.status === "完成" ? "fx-done" : "fx-pend"}">${esc(a.status)}</span>` : ""}</div><div class="appt-what">${esc([a.topic, a.who].filter(Boolean).join("・") || "預約面談")}${a.note ? `<span class="muted">（${esc(a.note)}）</span>` : ""}</div>` +
     `<div class="appt-btns"><button type="button" class="btn small" data-appt-see="${esc(a.k)}">健康總覽</button><button type="button" class="btn small" data-due-consult="${esc(a.k)}">寫健康諮詢</button></div></div></li>`;
   const nbLi = (x) => `<li class="appt-it"><span class="appt-when num">${esc(rocOf(x.c.date))}</span><div class="appt-main"><div class="appt-who"><b>${esc(x.p.info.name || x.p.id)}</b> <span class="num muted">${esc(x.p.id)}</span> ` +
@@ -25685,7 +25694,7 @@ function csBuild(o) {
     const m = new Map();
     for (const a of x.appt) {
       if (!m.has(a.k)) m.set(a.k, []);
-      m.get(a.k).push({ p: a.p, time: a.time || "", by: a.who || "職護", plan: String(a.topic || "").split("、").filter(Boolean), did: new Set(), done: a.status === "完成", note: String(a.note || "").trim() });
+      m.get(a.k).push({ p: a.p, time: apTm(a), by: a.who || "職護", plan: String(a.topic || "").split("、").filter(Boolean), did: new Set(), done: a.status === "完成", note: String(a.note || "").trim() });
     }
     for (const c of x.rec) {
       if (csNoTalk(c)) continue;
